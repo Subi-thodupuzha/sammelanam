@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ml"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>സംസ്ഥാന സമ്മേളനം</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--c1:#064e3b;--c2:#d4a017}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Malayalam',system-ui,sans-serif;background:#f3f6f4;color:#14231d}
+main{max-width:520px;margin:auto;padding:12px}
+header{background:linear-gradient(150deg,var(--c1),#021f18);color:#fff;text-align:center;padding:26px 16px;border-bottom:5px solid var(--c2);border-radius:0 0 28px 28px}
+h1{margin:6px 0;color:var(--c2);font-size:1.6rem}h3{color:var(--c1)}
+.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 3px 12px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.count b{display:block;font-size:1.6rem;color:var(--c1)}
+button,.btn{background:var(--c1);color:#fff;border:0;border-bottom:3px solid var(--c2);border-radius:12px;padding:12px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.grid button{padding:20px 8px;font-weight:700}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 10px;border:1px solid #bbb;border-radius:10px;font:inherit}
+input[type=color]{height:44px;padding:2px}
+section{display:none}section.on{display:block}
+#notice{background:var(--c2);color:#000}
+canvas,img.full{width:100%;border-radius:12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.8rem;white-space:nowrap}td,th{border:1px solid #ddd;padding:6px}
+#qr img,#qr canvas{margin:10px auto}
+</style></head><body>
+<header><div id="org"></div><h1 id="title"></h1><div id="slogan"></div><p id="when"></p><div id="venue"></div></header>
+<main>
+<section id="home" class="on">
+ <div class="card" id="notice"></div>
+ <div class="card count" id="count"></div>
+ <div class="grid">
+  <button data-go="reg">📝 രജിസ്ട്രേഷൻ</button><button data-go="find">🔍 സെർച്ച്</button>
+  <button data-go="loc">📍 സമ്മേളന നഗരി</button><button data-go="poster">🖼 പോസ്റ്റർ</button>
+  <button data-go="gallery">📸 ഗ്യാലറി</button><button data-go="admin">🔐 അഡ്മിൻ</button>
+ </div>
+</section>
+
+<section id="reg"><div class="card"><h3>രജിസ്ട്രേഷൻ</h3>
+ <form id="rf">
+  <input name="name" placeholder="Full Name" required>
+  <select name="district" required></select>
+  <input name="sub" placeholder="Sub District" required>
+  <input name="school" placeholder="School Name" required>
+  <input name="mobile" placeholder="Mobile (10 അക്കം)" pattern="[0-9]{10}" inputmode="numeric" required>
+  <input name="email" type="email" placeholder="Email">
+  <button>രജിസ്റ്റർ ചെയ്യുക</button>
+ </form><p id="closed" hidden>രജിസ്ട്രേഷൻ അവസാനിച്ചു.</p></div>
+</section>
+
+<section id="find"><div class="card"><h3>രജിസ്ട്രേഷൻ തിരയുക</h3>
+ <input id="q" placeholder="മൊബൈൽ നമ്പർ"><button id="findBtn">തിരയുക</button></div></section>
+
+<section id="ticket"><div class="card" style="text-align:center"><div id="info"></div><div id="qr"></div><p>ഈ സ്ക്രീൻഷോട്ട് സൂക്ഷിക്കുക</p></div></section>
+
+<section id="loc"><div class="card"><h3>സമ്മേളന നഗരി</h3>
+ <iframe id="map" width="100%" height="300" style="border:0"></iframe>
+ <a class="btn" id="dir" target="_blank">🧭 വഴി കാണിക്കുക</a></div></section>
+
+<section id="poster"><div class="card"><h3>ഞാനും പങ്കെടുക്കും</h3>
+ <input type="file" id="photo" accept="image/*">
+ <input id="pname" placeholder="പേര്">
+ <label>സൂം<input type="range" id="zoom" min="1" max="3" step="0.05" value="1"></label>
+ <canvas id="cv" width="1080" height="1350"></canvas>
+ <button id="dl">⬇ ഡൗൺലോഡ്</button></div></section>
+
+<section id="gallery"><div id="pics"></div></section>
+
+<section id="admin">
+ <div class="card" id="login"><h3>അഡ്മിൻ ലോഗിൻ</h3><input id="pw" type="password" placeholder="പാസ്‌വേഡ്"><button id="loginBtn">ലോഗിൻ</button></div>
+ <div id="panel" hidden>
+  <div class="card"><h3>ഡാഷ്ബോർഡ്</h3><p id="stats"></p>
+   <div class="scroll"><table id="list"></table></div><button id="csv">📊 Excel (CSV)</button></div>
+  <div class="card"><h3>എഡിറ്റ് ചെയ്യുക</h3><form id="sf"></form></div>
+  <div class="card"><h3>ഗ്യാലറി</h3><textarea id="urls" rows="4" placeholder="ഓരോ വരിയിലും ഒരു ഫോട്ടോ ലിങ്ക് (https://...)"></textarea><button id="saveUrls">സേവ്</button></div>
+ </div>
+</section>
+<button id="back" data-go="home" hidden>← ഹോം</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല')}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S=Object.assign({org:'സംഘടനയുടെ പേര്',title:'സംസ്ഥാന സമ്മേളനം',slogan:'പുതുയുഗം പുത്തൻ പ്രതീക്ഷകൾ',date:'2027-01-10T09:00',venue:'ട്രേഡ് സെന്റർ, കോഴിക്കോട്',notice:'രജിസ്ട്രേഷൻ ആരംഭിച്ചു',c1:'#064e3b',c2:'#d4a017',open:'yes',pass:'123456'},load('settings',{}));
+let R=load('regs',[]),G=load('pics',[]);
+const labels={org:'സംഘടന',title:'തലക്കെട്ട്',slogan:'മുദ്രാവാക്യം',date:'തീയതി, സമയം',venue:'വേദി',notice:'അറിയിപ്പ്',c1:'പ്രധാന നിറം',c2:'രണ്ടാം നിറം',open:'രജിസ്ട്രേഷൻ തുറന്നോ (yes/no)',pass:'അഡ്മിൻ പാസ്‌വേഡ്'};
+
+function apply(){
+ for(const k of ['org','title','slogan','venue','notice'])$(k).textContent=S[k];
+ $('notice').hidden=!S.notice;
+ $('when').textContent=new Date(S.date).toLocaleDateString('ml-IN',{dateStyle:'long'});
+ document.title=S.title;
+ document.documentElement.style.setProperty('--c1',S.c1);
+ document.documentElement.style.setProperty('--c2',S.c2);
+ $('rf').hidden=S.open!=='yes';$('closed').hidden=S.open==='yes';
+ const v=encodeURIComponent(S.venue);
+ $('map').src='https://maps.google.com/maps?q='+v+'&output=embed';
+ $('dir').href='https://www.google.com/maps/dir/?api=1&destination='+v;
+ $('pics').innerHTML=G.length?G.map(u=>`<div class="card"><img class="full" src="${esc(u)}"></div>`).join(''):'<div class="card">ഫോട്ടോകൾ ഇല്ല</div>';
+ draw();
+}
+function tick(){
+ let t=Math.max(0,(new Date(S.date)-Date.now())/1000|0);
+ const p=[['ദിവസം',t/86400|0],['മണിക്കൂർ',t/3600%24|0],['മിനിറ്റ്',t/60%60|0],['സെക്കൻഡ്',t%60]];
+ $('count').innerHTML=p.map(([l,n])=>`<div><b>${n}</b>${l}</div>`).join('');
+}
+function go(id){
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ $('back').hidden=id==='home';scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+const D='തിരുവനന്തപുരം,കൊല്ലം,പത്തനംതിട്ട,ആലപ്പുഴ,കോട്ടയം,ഇടുക്കി,എറണാകുളം,തൃശ്ശൂർ,പാലക്കാട്,മലപ്പുറം,കോഴിക്കോട്,വയനാട്,കണ്ണൂർ,കാസർഗോഡ്'.split(',');
+$('rf').district.innerHTML='<option value="">ജില്ല തിരഞ്ഞെടുക്കുക</option>'+D.map(d=>`<option>${d}</option>`).join('');
+
+function ticket(r){
+ $('info').innerHTML=`<h3>${esc(r.id)}</h3><b>${esc(r.name)}</b><br>${esc(r.school)}, ${esc(r.district)}`;
+ $('qr').innerHTML='';
+ if(window.QRCode)new QRCode($('qr'),{text:r.id,width:200,height:200});
+ $('pname').value=r.name;draw();go('ticket');
+}
+$('rf').onsubmit=e=>{
+ e.preventDefault();
+ const r=Object.fromEntries(new FormData(e.target));
+ if(R.some(x=>x.mobile===r.mobile))return alert('ഈ നമ്പർ നേരത്തെ രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്');
+ r.name=r.name.toUpperCase();r.school=r.school.toUpperCase();r.gift=false;
+ r.id='REG-'+String(Math.max(0,...R.map(x=>+x.id.slice(4)))+1).padStart(4,'0');
+ R.push(r);save('regs',R);e.target.reset();ticket(r);
+};
+$('findBtn').onclick=()=>{const r=R.find(x=>x.mobile===$('q').value.trim());r?ticket(r):alert('കണ്ടെത്തിയില്ല')};
+
+let img=null;
+function draw(){
+ const c=$('cv').getContext('2d');
+ c.fillStyle=S.c1;c.fillRect(0,0,1080,1350);
+ c.save();c.beginPath();c.arc(540,620,340,0,7);c.fillStyle='#fff';c.fill();c.clip();
+ if(img){const s=Math.max(680/img.width,680/img.height)*$('zoom').value,w=img.width*s,h=img.height*s;c.drawImage(img,540-w/2,620-h/2,w,h)}
+ c.restore();
+ c.textAlign='center';c.fillStyle=S.c2;
+ const text=(t,y,n)=>{c.font=`bold ${n}px sans-serif`;c.fillText(t,540,y,1000)};
+ text(S.title,130,70);text('ഞാനും പങ്കെടുക്കും',1080,75);
+ c.fillStyle='#fff';text(S.org,210,42);text($('pname').value,1170,55);text(S.venue,1270,40);
+}
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;draw()};i.src=URL.createObjectURL(f)};
+$('pname').oninput=$('zoom').oninput=draw;
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=$('cv').toDataURL('image/png');a.download='poster.png';a.click()};
+
+function admin(){
+ $('stats').textContent=`ആകെ: ${R.length} · ഗിഫ്റ്റ് നൽകിയത്: ${R.filter(r=>r.gift).length}`;
+ $('list').innerHTML='<tr><th>ID<th>പേര്<th>സ്കൂൾ<th>ജില്ല<th>മൊബൈൽ<th>ഗിഫ്റ്റ്<th></tr>'+R.map((r,i)=>`<tr><td>${esc(r.id)}<td>${esc(r.name)}<td>${esc(r.school)}<td>${esc(r.district)}<td>${esc(r.mobile)}<td><input type="checkbox" data-g="${i}" ${r.gift?'checked':''}><td><button data-d="${i}">🗑</button></tr>`).join('');
+ $('sf').innerHTML=Object.keys(labels).map(k=>`<label>${labels[k]}<input name="${k}" type="${k[0]==='c'?'color':k==='date'?'datetime-local':'text'}" value="${esc(S[k])}"></label>`).join('')+'<button>💾 സേവ്</button>';
+ $('urls').value=G.join('\n');
+}
+$('loginBtn').onclick=()=>{if($('pw').value!==S.pass)return alert('തെറ്റായ പാസ്‌വേഡ്');$('login').hidden=true;$('panel').hidden=false;$('pw').value='';admin()};
+$('list').onclick=e=>{
+ const {g,d}=e.target.dataset;
+ if(g)R[g].gift=e.target.checked;
+ else if(d&&confirm('ഇല്ലാതാക്കണോ?')){R.splice(d,1)}
+ else return;
+ save('regs',R);admin();
+};
+$('sf').onsubmit=e=>{e.preventDefault();S=Object.fromEntries(new FormData(e.target));save('settings',S);apply();alert('സേവ് ചെയ്തു')};
+$('saveUrls').onclick=()=>{G=$('urls').value.split('\n').map(s=>s.trim()).filter(Boolean);save('pics',G);apply();alert('സേവ് ചെയ്തു')};
+$('csv').onclick=()=>{
+ const k=['id','name','district','sub','school','mobile','email','gift'];
+ const q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+[k,...R.map(r=>k.map(x=>r[x]))].map(row=>row.map(q).join(',')).join('\n')],{type:'text/csv'}));
+ a.download='registrations.csv';a.click();
+};
+apply();tick();setInterval(tick,1000);
+</script></body></html>
