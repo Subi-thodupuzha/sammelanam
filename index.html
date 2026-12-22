@@ -113,7 +113,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല')}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SCRIPT_URL=''; // Google Apps Script വെബ് ആപ്പ് ലിങ്ക്
-let S=Object.assign({v:0,short:'KATF',org:'കേരള അറബിക്\nടീച്ചേഴ്സ് ഫെഡറേഷൻ',num:'69-ാം',title:'സംസ്ഥാന സമ്മേളനം',slogan:'പുതുയുഗം പുത്തൻ പ്രതീക്ഷകൾ',month:'2027 ജനുവരി',days:'10,11,12',date:'2027-01-10T09:00',venue:'സി.എച്ച് നഗർ, ട്രേഡ് സെന്റർ, കോഴിക്കോട്',notice:'',ticker:'ട്രേഡ് സെന്റർ, കോഴിക്കോട് ✦ പുതുയുഗം, പുത്തൻ പ്രതീക്ഷകൾ ✦ KATF 69-ാം സംസ്ഥാന സമ്മേളനം',videos:'',c1:'#2b0a4e',c2:'#ffd93d',open:'yes',logo1:'',logo2:'',flag:'',pics:[]},load('site2',{}));
+let S=Object.assign({v:0,short:'MEHFIE IRFAN 2027',org:'മദ്രസ നൂറുൽ ഇർഫാൻ അറബിക് കോളേജ്',num:'Th',title:'സമ്മേളനം',slogan:'സൂഫികൾ ദീനിന്റെ കാവലാൾ ',month:'2027 ഏപ്രിൽ ',days:'18,19,20',date:'2027-01-10T09:00',venue:'കുന്നത്തേരി , ആലുവ ',notice:'',ticker:'കുന്നത്തേരി , ആലുവ  ✦ പുതുയുഗം, പുത്തൻ പ്രതീക്ഷകൾ ✦ KATF 69-ാം സംസ്ഥാന സമ്മേളനം',videos:'',c1:'#2b0a4e',c2:'#ffd93d',open:'yes',logo1:'',logo2:'',flag:'',pics:[]},load('site2',{}));
 let R=load('regs',[]);
 const labels={short:'ചുരുക്കപ്പേര്',org:'സംഘടന',num:'സമ്മേളന നമ്പർ',title:'തലക്കെട്ട്',slogan:'മുദ്രാവാക്യം',month:'വർഷം, മാസം',days:'തീയതികൾ (കോമ ഇട്ട്)',date:'കൗണ്ട്ഡൗൺ സമയം',venue:'വേദി',notice:'അറിയിപ്പ്',ticker:'സ്ക്രോൾ വരികൾ',videos:'വീഡിയോ ലിങ്കുകൾ (ഓരോ വരിയിൽ ഒന്ന്)',c1:'പ്രധാന നിറം',c2:'രണ്ടാം നിറം',open:'രജിസ്ട്രേഷൻ (yes/no)'};
 function keep(){S.v=Date.now();save('site2',S);apply()}
