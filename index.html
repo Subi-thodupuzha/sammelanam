@@ -56,13 +56,32 @@
     img.classList.add('hidden');
     if (svg) svg.classList.remove('hidden');
   };
+
+  window.handleCampusImgFallback = function () {
+    const img = document.getElementById('hero-campus-photo');
+    const fallbackBox = document.getElementById('hero-campus-fallback');
+    if (!img) return;
+    const fallbacks = ['images (3)_3.png', 'images (3)_2.png', 'images (3).png', 'campus.png', 'campus.jpg'];
+    const idx = parseInt(img.dataset.fbIdx || '0', 10);
+    if (idx < fallbacks.length) {
+      img.dataset.fbIdx = String(idx + 1);
+      img.src = fallbacks[idx];
+      return;
+    }
+    img.classList.add('hidden');
+    if (fallbackBox) {
+      fallbackBox.classList.remove('hidden');
+      fallbackBox.classList.add('flex');
+    }
+  };
 </script>
 
 <style>
-  body {
+  html, body {
       font-family: 'Noto Sans Malayalam', 'Poppins', sans-serif;
       background-color: #f8fafc;
       overflow-x: hidden;
+      max-width: 100%;
     }
 
     /* Hero Royal Purple-Magenta Gradient with Starfield */
@@ -154,16 +173,16 @@
 
     <!-- Top Curved White Header Card with Dual Logos & Slogan -->
   <div class="relative z-10 max-w-xl mx-auto px-3 sm:px-4">
-    <div class="bg-white text-slate-900 rounded-b-3xl shadow-xl px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b-2 border-amber-300">
+    <div class="bg-white text-slate-900 rounded-b-3xl shadow-xl px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b-2 border-amber-300 overflow-hidden">
       <!-- Left Logo: Madrasa Noorul Irfan Arabic College Crest -->
-      <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-full bg-white border border-emerald-200 flex items-center justify-center shrink-0 overflow-hidden shadow-xs p-0.5">
+      <div class="w-12 h-12 sm:w-16 sm:h-16 min-w-[48px] max-w-[48px] sm:min-w-[64px] sm:max-w-[64px] rounded-full bg-white border border-emerald-200 flex items-center justify-center shrink-0 overflow-hidden shadow-xs p-0.5">
         <img
           id="header-left-logo"
           src="noorul irfan-_2.png"
           data-alt-src="noorul irfan-.png"
           onerror="handleLogoFallback('left')"
           alt="Madrasa Noorul Irfan Arabic College Logo"
-          class="w-full h-full object-contain"
+          class="w-full h-full max-w-full max-h-full object-contain block"
         />
         <svg id="header-left-svg" viewBox="0 0 140 140" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg">
           <!-- Outer Green Pointed Arch Frame -->
@@ -199,24 +218,24 @@
       </div>
 
       <!-- Center Slogan -->
-      <div class="text-center px-1">
-        <p id="hero-slogan" class="font-malayalam font-extrabold text-sm sm:text-lg text-royal-950 tracking-tight leading-snug">
+      <div class="flex-1 min-w-0 text-center px-1">
+        <p id="hero-slogan" class="font-malayalam font-extrabold text-xs sm:text-lg text-royal-950 tracking-tight leading-snug">
           സൂഫികൾ ദീനിന്റെ കാവലാൾ
         </p>
-        <p class="text-[10px] sm:text-xs font-poppins font-semibold text-emerald-700 tracking-wider uppercase">
+        <p class="text-[10px] sm:text-xs font-poppins font-semibold text-emerald-700 tracking-wider uppercase truncate">
           Aluva • Kunnatheri
         </p>
       </div>
 
       <!-- Right Logo: Diamond Jubilee & 7th Convocation 60 Seal -->
-      <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-full bg-white border border-amber-300 flex items-center justify-center shrink-0 overflow-hidden shadow-xs p-0.5">
+      <div class="w-12 h-12 sm:w-16 sm:h-16 min-w-[48px] max-w-[48px] sm:min-w-[64px] sm:max-w-[64px] rounded-full bg-white border border-amber-300 flex items-center justify-center shrink-0 overflow-hidden shadow-xs p-0.5">
         <img
           id="header-right-logo"
           src="WhatsApp Image 2026-09-23 at 2.15.17 AM_2.jpeg"
           data-alt-src="WhatsApp Image 2026-09-23 at 2.15.17 AM.jpeg"
           onerror="handleLogoFallback('right')"
           alt="Diamond Jubilee & 7th Convocation 60 Seal"
-          class="w-full h-full object-contain"
+          class="w-full h-full max-w-full max-h-full object-contain block"
         />
         <svg id="header-right-svg" viewBox="0 0 140 140" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -256,32 +275,46 @@
     </div>
   </div>
 
-    <!-- Hero Main Title & Venue -->
-    <div class="relative z-10 max-w-3xl mx-auto px-4 pt-6 sm:pt-8 text-center">
-      <!-- College Emblem + Name -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3">
-        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-300/15 border border-amber-300/40 flex items-center justify-center text-amber-300 shadow-lg shrink-0">
-          <i class="fa-solid fa-mosque text-xl sm:text-2xl"></i>
-        </div>
-        <div class="text-center sm:text-left">
-          <h1 id="hero-college-name" class="font-poppins font-extrabold text-xl sm:text-3xl md:text-4xl tracking-tight text-white drop-shadow">
-            Madrasa Noorul Irfan Arabic College
-          </h1>
-          <p id="hero-college-place" class="font-poppins font-bold text-sm sm:text-lg text-amber-300 tracking-wide">
-            Aluva, Kunnatheri
-          </p>
+    <!-- Top College Campus Photo Frame (Original Photo Unaltered) -->
+    <div class="relative z-10 max-w-xl mx-auto px-3 sm:px-4 pt-3.5 sm:pt-4">
+      <div class="rounded-2xl overflow-hidden border-2 border-amber-300/80 shadow-2xl bg-royal-950/60">
+        <img
+          id="hero-campus-photo"
+          src="images (3)_4.png"
+          onerror="handleCampusImgFallback()"
+          alt="Madrasa Noorul Irfan Arabic College Campus"
+          class="w-full h-44 sm:h-56 object-cover block"
+        />
+        <div id="hero-campus-fallback" class="hidden h-40 sm:h-48 flex-col items-center justify-center text-center px-4 bg-gradient-to-r from-royal-950/90 via-royal-900/90 to-royal-800/90 space-y-2">
+          <i class="fa-solid fa-building-columns text-amber-300 text-2xl"></i>
+          <p class="font-poppins font-bold text-xs sm:text-sm text-white">Madrasa Noorul Irfan Arabic College, Aluva</p>
+          <label class="px-3.5 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-royal-950 font-malayalam font-bold text-xs cursor-pointer shadow">
+            <i class="fa-solid fa-camera mr-1"></i> കോളേജ് ഫോട്ടോ തിരഞ്ഞെടുക്കുക
+            <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'campusPhoto')" class="hidden" />
+          </label>
         </div>
       </div>
+    </div>
 
-      <!-- Diamond Jubilee & 7th Convocation Title -->
-      <div class="mt-4 sm:mt-5">
-        <h2 id="hero-event-title" class="font-malayalam font-black text-2xl sm:text-4xl md:text-[2.65rem] text-white leading-tight drop-shadow-md">
+    <!-- Hero Main Title & Venue -->
+    <div class="relative z-10 max-w-3xl mx-auto px-4 pt-4 sm:pt-5 text-center">
+      <!-- College Name & Place -->
+      <h1 id="hero-college-name" class="font-poppins font-black text-xl sm:text-3xl md:text-4xl text-white tracking-tight drop-shadow-md leading-tight">
+        Madrasa Noorul Irfan Arabic College
+      </h1>
+      <p id="hero-college-place" class="font-poppins font-extrabold text-sm sm:text-lg text-amber-300 tracking-wide uppercase mt-0.5 drop-shadow-xs">
+        Aluva, Kunnatheri
+      </p>
+
+      <!-- Conference Title: Diamond Jubilee & 7th Convocation -->
+      <div class="mt-2.5 sm:mt-3 inline-block px-4 py-1.5 rounded-2xl bg-white/10 backdrop-blur-xs border border-amber-300/35 shadow-md">
+        <h2 id="hero-event-title" class="font-malayalam font-black text-lg sm:text-2xl md:text-3xl text-white tracking-tight leading-snug">
           ഡയമണ്ട് ജൂബിലി &amp; 7th കോൺവൊക്കേഷൻ
         </h2>
       </div>
 
       <!-- Dates Row: 2027 ഏപ്രിൽ 16, 17, 18 -->
-      <div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <div class="mt-3.5 sm:mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
         <span id="hero-date-month" class="font-malayalam font-extrabold text-lg sm:text-2xl text-amber-300 tracking-wide">
           2027 ഏപ്രിൽ
         </span>
@@ -297,36 +330,36 @@
       </p>
 
       <!-- Live Countdown Timer + PWA Install Card -->
-      <div class="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-        <div class="inline-flex items-center gap-1.5 sm:gap-2 bg-white/10 backdrop-blur-xs px-2.5 py-2 rounded-2xl border border-white/20 shadow-xl">
+      <div class="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5">
+        <div class="inline-flex items-center gap-1 sm:gap-2 bg-white/10 backdrop-blur-xs px-2 sm:px-2.5 py-2 rounded-2xl border border-white/20 shadow-xl">
           <!-- Days -->
-          <div class="w-14 sm:w-16 py-1.5 rounded-xl bg-crimson-600 border border-rose-300/40 text-center shadow">
-            <div id="cd-days" class="font-poppins font-black text-lg sm:text-2xl leading-none">000</div>
-            <div class="font-malayalam font-bold text-[10px] sm:text-[11px] text-rose-100 mt-1">ദിവസം</div>
+          <div class="w-12 sm:w-16 py-1.5 rounded-xl bg-crimson-600 border border-rose-300/40 text-center shadow">
+            <div id="cd-days" class="font-poppins font-black text-base sm:text-2xl leading-none">000</div>
+            <div class="font-malayalam font-bold text-[9px] sm:text-[11px] text-rose-100 mt-1">ദിവസം</div>
           </div>
-          <span class="text-white font-black text-sm">•</span>
+          <span class="text-white font-black text-xs sm:text-sm">•</span>
           <!-- Hours -->
-          <div class="w-14 sm:w-16 py-1.5 rounded-xl bg-crimson-600 border border-rose-300/40 text-center shadow">
-            <div id="cd-hours" class="font-poppins font-black text-lg sm:text-2xl leading-none">00</div>
-            <div class="font-malayalam font-bold text-[10px] sm:text-[11px] text-rose-100 mt-1">മണിക്കൂർ</div>
+          <div class="w-12 sm:w-16 py-1.5 rounded-xl bg-crimson-600 border border-rose-300/40 text-center shadow">
+            <div id="cd-hours" class="font-poppins font-black text-base sm:text-2xl leading-none">00</div>
+            <div class="font-malayalam font-bold text-[9px] sm:text-[11px] text-rose-100 mt-1">മണിക്കൂർ</div>
           </div>
-          <span class="text-white font-black text-sm">•</span>
+          <span class="text-white font-black text-xs sm:text-sm">•</span>
           <!-- Minutes -->
-          <div class="w-14 sm:w-16 py-1.5 rounded-xl bg-crimson-600 border border-rose-300/40 text-center shadow">
-            <div id="cd-mins" class="font-poppins font-black text-lg sm:text-2xl leading-none">00</div>
-            <div class="font-malayalam font-bold text-[10px] sm:text-[11px] text-rose-100 mt-1">മിനിറ്റ്</div>
+          <div class="w-12 sm:w-16 py-1.5 rounded-xl bg-crimson-600 border border-rose-300/40 text-center shadow">
+            <div id="cd-mins" class="font-poppins font-black text-base sm:text-2xl leading-none">00</div>
+            <div class="font-malayalam font-bold text-[9px] sm:text-[11px] text-rose-100 mt-1">മിനിറ്റ്</div>
           </div>
-          <span class="text-white font-black text-sm">•</span>
+          <span class="text-white font-black text-xs sm:text-sm">•</span>
           <!-- Seconds -->
-          <div class="w-14 sm:w-16 py-1.5 rounded-xl bg-crimson-600 border border-rose-300/40 text-center shadow">
-            <div id="cd-secs" class="font-poppins font-black text-lg sm:text-2xl leading-none">00</div>
-            <div class="font-malayalam font-bold text-[10px] sm:text-[11px] text-rose-100 mt-1">സെക്കൻഡ്</div>
+          <div class="w-12 sm:w-16 py-1.5 rounded-xl bg-crimson-600 border border-rose-300/40 text-center shadow">
+            <div id="cd-secs" class="font-poppins font-black text-base sm:text-2xl leading-none">00</div>
+            <div class="font-malayalam font-bold text-[9px] sm:text-[11px] text-rose-100 mt-1">സെക്കൻഡ്</div>
           </div>
         </div>
 
         <!-- Install App Button -->
-        <button onclick="triggerInstallPrompt()" class="bg-white hover:bg-amber-50 text-slate-900 px-3.5 py-2.5 rounded-2xl shadow-xl border-2 border-emerald-400 flex flex-col items-center justify-center min-w-[78px] transition active:scale-95 cursor-pointer">
-          <i class="fa-solid fa-mobile-screen-button text-emerald-600 text-lg sm:text-xl"></i>
+        <button onclick="triggerInstallPrompt()" class="bg-white hover:bg-amber-50 text-slate-900 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl shadow-xl border-2 border-emerald-400 flex flex-col items-center justify-center min-w-[70px] sm:min-w-[78px] transition active:scale-95 cursor-pointer">
+          <i class="fa-solid fa-mobile-screen-button text-emerald-600 text-base sm:text-xl"></i>
           <span class="font-poppins font-extrabold text-[10px] text-emerald-700 leading-tight mt-0.5">INSTALL</span>
           <span class="font-malayalam font-bold text-[10px] text-slate-700 leading-tight">ആപ്പ്</span>
         </button>
@@ -849,6 +882,10 @@
               <label class="font-malayalam font-bold block mb-1">Right Logo അപ്‌ലോഡ്</label>
               <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'rightLogo')" class="w-full text-xs" />
             </div>
+            <div class="sm:col-span-2">
+              <label class="font-malayalam font-bold block mb-1">മുകളിലെ കോളേജ് ഫോട്ടോ അപ്‌ലോഡ് (Top Campus Photo)</label>
+              <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'campusPhoto')" class="w-full text-xs" />
+            </div>
 
             <!-- Poster & Selfie Frame Templates Upload Section -->
             <div class="sm:col-span-2 border-t pt-4 mt-1 space-y-3">
@@ -1115,6 +1152,7 @@
         adminPin: '2027',
         leftLogo: '',
         rightLogo: '',
+        campusPhoto: '',
         campaignFrame: '',
         selfieFrame: '',
         winnerFrame: '',
@@ -1336,6 +1374,12 @@
         const rSvg = document.getElementById('header-right-svg');
         if (rImg) { rImg.src = s.rightLogo; rImg.classList.remove('hidden'); }
         if (rSvg) rSvg.classList.add('hidden');
+      }
+      if (s.campusPhoto) {
+        const cImg = document.getElementById('hero-campus-photo');
+        const cFb = document.getElementById('hero-campus-fallback');
+        if (cImg) { cImg.src = s.campusPhoto; cImg.classList.remove('hidden'); }
+        if (cFb) { cFb.classList.add('hidden'); cFb.classList.remove('flex'); }
       }
 
       renderMarquee();
@@ -2388,6 +2432,17 @@
         showToast('ചിത്രം അപ്ഡേറ്റ് ചെയ്തു!', 'success');
       };
       reader.readAsDataURL(file);
+    }
+
+    function resetCampusPhoto() {
+      appState.settings.campusPhoto = '';
+      saveAppState();
+      const cImg = document.getElementById('hero-campus-photo');
+      if (cImg) {
+        delete cImg.dataset.triedAlt;
+        cImg.src = 'images (3)_4.png';
+      }
+      showToast('കോളേജ് ഫോട്ടോ റീസെറ്റ് ചെയ്തു.', 'info');
     }
 
     function renderAdminLists() {
