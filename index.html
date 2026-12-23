@@ -95,7 +95,7 @@ figure{margin:12px 0}
 
 <section id="gallery"><div id="pics"></div></section>
 
-<section id="admin">
+F<section id="admin">
  <div class="card" id="login"><h3>അഡ്മിൻ ലോഗിൻ</h3><input id="pw" type="password" placeholder="പാസ്‌വേഡ്"><button id="loginBtn">ലോഗിൻ</button></div>
  <div id="panel" hidden>
   <div class="card"><h3>ഡാഷ്ബോർഡ്</h3><p id="stats"></p>
@@ -123,7 +123,7 @@ function apply(){
  for(const k of ['logo1','logo2','flag']){$(k).hidden=!S[k];if(S[k])$(k).src=S[k]}
  $('notice').hidden=!S.notice;
  $('when').innerHTML=esc(S.month)+S.days.split(',').map(d=>`<i>${esc(d)}</i>`).join('');
- document.title=S.short+' '+S.title;
+ docuFnt.title=S.short+' '+S.title;
  document.documentElement.style.setProperty('--c1',S.c1);
  document.documentElement.style.setProperty('--c2',S.c2);
  $('rf').hidden=S.open!=='yes';$('closed').hidden=S.open==='yes';
@@ -213,3 +213,24 @@ $('csv').onclick=()=>{
 };
 apply();fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.v>S.v){Object.assign(S,d);apply()}}).catch(()=>{});tick();setInterval(tick,1000);
 </script></body></html>
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBVEq50phpsjczHhH5gGPMFDVUYjYwpnOw",
+  authDomain: "noorul-irfan-sammeelanam-2027.firebaseapp.com",
+  projectId: "noorul-irfan-sammeelanam-2027",
+  storageBucket: "noorul-irfan-sammeelanam-2027.firebasestorage.app",
+  messagingSenderId: "1000706962070",
+  appId: "1:1000706962070:web:425a3eeb3649dc0def48b7",
+  measurementId: "G-ZKHMLLLHC3"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
