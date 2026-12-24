@@ -77,16 +77,20 @@
 
     window.handleFooterLogoFallback = function () {
       const img = document.getElementById('footer-irfan-logo');
-      const svg = document.getElementById('footer-irfan-svg');
+      const placeholder = document.getElementById('footer-irfan-placeholder');
       if (!img) return;
-      const altSrc = img.getAttribute('data-alt-src');
-      if (altSrc && !img.dataset.triedAlt) {
-        img.dataset.triedAlt = '1';
-        img.src = altSrc;
+      const fallbacks = ['irfan2027.png', 'irfan2027_3.png', 'irfan2027_2.png', './irfan2027_4.png', './irfan2027.png'];
+      const idx = parseInt(img.dataset.fbIdx || '0', 10);
+      if (idx < fallbacks.length) {
+        img.dataset.fbIdx = String(idx + 1);
+        img.src = fallbacks[idx];
         return;
       }
       img.classList.add('hidden');
-      if (svg) svg.classList.remove('hidden');
+      if (placeholder) {
+        placeholder.classList.remove('hidden');
+        placeholder.classList.add('inline-flex');
+      }
     };
 
     // Instant fallback navigation before Firebase module finishes loading
@@ -409,9 +413,9 @@
   <!-- 2. MAIN CONTENT AREA (HOME MENU GRID + ALL SUB-VIEWS)                 -->
   <!-- ===================================================================== -->
   <main class="flex-1 graph-grid-bg pb-24">
-    <!-- HOME VIEW: 6-CARD MENU GRID & MARQUEE -->
+    <!-- HOME VIEW: 6-CARD MENU GRID + NOTICES & MARQUEE -->
     <section id="view-home" class="max-w-4xl mx-auto px-4 -mt-4 sm:-mt-6 relative z-20 space-y-6">
-      <!-- 6-Card Bilingual Menu Grid -->
+      <!-- Bilingual Menu Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-5">
         <!-- 1. MEHFIL-E-IRFAN (മെഹ്‌ഫിലെ ഇർഫാൻ) -->
         <button onclick="openMehfilTab('register')" class="menu-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer">
@@ -918,7 +922,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW: CAMPAIGN POSTER (ക്യാമ്പയിൻ പോസ്റ്റർ)                           -->
+    <!-- VIEW: CAMPAIGN POSTER (ക്യാമ്പയിൻ പോസ്റ്റർ - SINGLE & GROUP)          -->
     <!-- =================================================================== -->
     <section id="view-campaign" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-4">
       <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-5">
@@ -926,11 +930,24 @@
           <h2 class="font-malayalam font-black text-xl text-royal-950"><i class="fa-solid fa-bullhorn text-purple-700 mr-2"></i>ക്യാമ്പയിൻ പോസ്റ്റർ നിർമ്മാണം</h2>
           <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
         </div>
+
+        <!-- Single Photo (ഞാൻ പങ്കെടുക്കും) vs Group Photo (ഞങ്ങൾ പങ്കെടുക്കും) Selector -->
+        <div class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+          <button type="button" id="camp-mode-single-btn" onclick="setCampaignMode('single')" class="py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-user"></i>
+            <span>ഞാൻ പങ്കെടുക്കും <span class="hidden sm:inline font-poppins text-[11px] font-semibold opacity-85">(Single)</span></span>
+          </button>
+          <button type="button" id="camp-mode-group-btn" onclick="setCampaignMode('group')" class="py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-users"></i>
+            <span>ഞങ്ങൾ പങ്കെടുക്കും <span class="hidden sm:inline font-poppins text-[11px] font-semibold opacity-85">(Group)</span></span>
+          </button>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <div class="space-y-3.5">
             <div>
-              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</label>
-              <input type="file" accept="image/*" onchange="loadImageIntoCropper(event, 'campaign')" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
+              <label id="campaign-photo-label" class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. നിങ്ങളുടെ സിംഗിൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</label>
+              <input id="campaign-file-input" type="file" accept="image/*" onchange="loadImageIntoCropper(event, 'campaign')" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
             </div>
             <div id="campaign-cropper-box" class="hidden bg-slate-900 rounded-xl p-3 space-y-2">
               <div class="max-h-60 overflow-hidden">
@@ -944,14 +961,14 @@
               </div>
             </div>
             <div>
-              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. നിങ്ങളുടെ പേര്</label>
+              <label id="campaign-name-label" class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. നിങ്ങളുടെ പേര്</label>
               <input id="campaign-name-input" oninput="renderCampaignPoster()" type="text" placeholder="പേര് ടൈപ്പ് ചെയ്യുക" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam" />
             </div>
             <div>
               <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">3. സ്ഥലം / പദവി</label>
               <input id="campaign-place-input" oninput="renderCampaignPoster()" type="text" placeholder="ഉദാ: ആലുവ, കുന്നത്തേരി" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam" />
             </div>
-            <button onclick="downloadCanvas('campaign-canvas', 'Noorul-Irfan-Campaign-Poster.png')" class="w-full py-3 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
+            <button onclick="downloadCampaignPoster()" class="w-full py-3 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
               <i class="fa-solid fa-download mr-1.5"></i> ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
             </button>
           </div>
@@ -1049,7 +1066,7 @@
               </div>
             </div>
 
-            <!-- Header Campus Photo & Dual Logos Upload Section -->
+            <!-- Header Campus Photo, Dual Logos & Footer Image Upload Section -->
             <div class="space-y-3.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h4 class="font-malayalam font-extrabold text-sm text-royal-950">
@@ -1070,14 +1087,14 @@
                     ആപ്പിന്റെ മുകളിലുള്ള കോളേജിന്റെ വലിയ ഫോട്ടോ മാറ്റുക
                   </label>
                   <p class="font-malayalam text-[11px] text-slate-500">
-                    പുതിയ ഫോട്ടോ തിരഞ്ഞെടുത്താലുടൻ ആപ്പിന്റെ മുകളിൽ തത്സമയം മാറുന്നതാണ്.
+                    പുതിയ ഫോട്ടോ തിരഞ്ഞെടുത്താലുടൻ ആപ്പിന്റെ മുകൾഭാഗത്ത് എല്ലാവർക്കും തത്സമയം അപ്ഡേറ്റ് ആകും.
                   </p>
-                  <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'campusPhoto')" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
+                  <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'campusPhoto')" class="w-full text-xs file:mr-2.5 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
                 </div>
               </div>
 
-              <!-- Left & Right Logos -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+              <!-- Left, Right & Footer Typography Logos -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="block font-malayalam font-bold text-xs mb-1">ഇടതുവശത്തെ ലോഗോ മാറ്റുക (Left Logo)</label>
                   <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'leftLogo')" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white file:font-bold cursor-pointer" />
@@ -1086,40 +1103,61 @@
                   <label class="block font-malayalam font-bold text-xs mb-1">വലതുവശത്തെ ലോഗോ മാറ്റുക (Right Logo)</label>
                   <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'rightLogo')" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-bold cursor-pointer" />
                 </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block font-malayalam font-bold text-xs">ഫൂട്ടർ ഇർഫാൻ 2027 ഇമേജ്</label>
+                    <button type="button" onclick="resetFooterLogo()" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset</button>
+                  </div>
+                  <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'footerLogo')" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-700 file:text-white file:font-bold cursor-pointer" />
+                </div>
               </div>
             </div>
 
-            <!-- Campaign, Selfie & Winner Poster Frame Templates -->
+            <!-- Campaign (Single & Group), Selfie & Winner Poster Frame Templates -->
             <div class="space-y-3 p-4 rounded-2xl bg-purple-50/70 border border-purple-200">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-1">
                 <h4 class="font-malayalam font-extrabold text-sm text-royal-950">
-                  <i class="fa-solid fa-wand-magic-sparkles text-royal-700 mr-1.5"></i> ക്യാമ്പയിൻ &amp; സെൽഫി പോസ്റ്റർ ഫ്രെയിമുകൾ മാറ്റുക
+                  <i class="fa-solid fa-wand-magic-sparkles text-royal-700 mr-1.5"></i> ക്യാമ്പയിൻ (Single &amp; Group) &amp; സെൽഫി ഫ്രെയിമുകൾ മാറ്റുക
                 </h4>
-                <span class="text-[11px] font-malayalam text-slate-600">സമയാസമയം പുതിയ പോസ്റ്റർ ഫ്രെയിം അപ്‌ലോഡ് ചെയ്യാം</span>
+                <span class="text-[11px] font-malayalam text-slate-600">ഫോട്ടോ ഭാഗം സുതാര്യമായ (Transparent PNG) ഫ്രെയിമുകൾ അപ്‌ലോഡ് ചെയ്യുക</span>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Campaign Frame -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- 1. Campaign Single Frame (ഞാൻ പങ്കെടുക്കും) -->
                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="font-malayalam font-extrabold text-xs text-royal-950">1. ക്യാമ്പയിൻ പോസ്റ്റർ ഫ്രെയിം</span>
+                    <span class="font-malayalam font-extrabold text-xs text-royal-950">1. ഞാൻ പങ്കെടുക്കും (Single Photo Frame)</span>
                     <button type="button" onclick="resetAssetFrame('campaignFrame')" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset Default</button>
                   </div>
                   <div class="w-full h-36 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
-                    <img id="preview-campaignFrame" alt="Campaign Frame Preview" class="hidden w-full h-full object-contain" />
-                    <span id="placeholder-campaignFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">Default Campaign Frame സജീവമാണ്</span>
+                    <img id="preview-campaignFrame" alt="Single Campaign Frame Preview" class="hidden w-full h-full object-contain" />
+                    <span id="placeholder-campaignFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">Default Single Frame സജീവമാണ് (800×960 PNG)</span>
                   </div>
                   <input type="file" accept="image/*" onchange="uploadPosterTemplate(event, 'campaignFrame')" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
                   <label class="flex items-center gap-2 text-[11px] font-malayalam text-slate-700 cursor-pointer">
                     <input id="set-campaign-show-text" type="checkbox" checked class="rounded text-royal-900" />
-                    <span>ഫ്രെയിമിന് മുകളിൽ പേരും സ്ഥലവും എഴുതുക</span>
+                    <span>ക്യാമ്പയിൻ ഫ്രെയിമിന് മുകളിൽ പേരും സ്ഥലവും എഴുതുക</span>
                   </label>
                 </div>
 
-                <!-- Selfie Frame -->
+                <!-- 2. Campaign Group Frame (ഞങ്ങൾ പങ്കെടുക്കും - Wide Group Photo) -->
+                <div class="bg-white p-3.5 rounded-xl border border-purple-200 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-malayalam font-extrabold text-xs text-crimson-700">2. ഞങ്ങൾ പങ്കെടുക്കും (Group Photo Frame)</span>
+                    <button type="button" onclick="resetAssetFrame('campaignGroupFrame')" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset Default</button>
+                  </div>
+                  <div class="w-full h-36 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
+                    <img id="preview-campaignGroupFrame" alt="Group Campaign Frame Preview" class="hidden w-full h-full object-contain" />
+                    <span id="placeholder-campaignGroupFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">Default Group Frame സജീവമാണ് (നീളത്തിലുള്ള ഗ്രൂപ്പ് ഫോട്ടോ 16:9)</span>
+                  </div>
+                  <input type="file" accept="image/*" onchange="uploadPosterTemplate(event, 'campaignGroupFrame')" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-crimson-600 file:text-white file:font-bold cursor-pointer" />
+                  <p class="text-[10px] font-malayalam text-slate-500">നീളത്തിലുള്ള ഗ്രൂപ്പ് ഫോട്ടോയ്ക്ക് അനുയോജ്യമായ Transparent PNG ഫ്രെയിം അപ്‌ലോഡ് ചെയ്യുക.</p>
+                </div>
+
+                <!-- 3. Selfie Frame -->
                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="font-malayalam font-extrabold text-xs text-amber-800">2. സെൽഫി പോസ്റ്റർ ഫ്രെയിം</span>
+                    <span class="font-malayalam font-extrabold text-xs text-amber-800">3. സെൽഫി പോസ്റ്റർ ഫ്രെയിം</span>
                     <button type="button" onclick="resetAssetFrame('selfieFrame')" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset Default</button>
                   </div>
                   <div class="w-full h-36 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
@@ -1133,10 +1171,10 @@
                   </label>
                 </div>
 
-                <!-- Winner Frame -->
+                <!-- 4. Winner Frame -->
                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="font-malayalam font-extrabold text-xs text-emerald-800">3. വിജയികളുടെ പോസ്റ്റർ ഫ്രെയിം</span>
+                    <span class="font-malayalam font-extrabold text-xs text-emerald-800">4. വിജയികളുടെ പോസ്റ്റർ ഫ്രെയിം</span>
                     <button type="button" onclick="resetAssetFrame('winnerFrame')" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset Default</button>
                   </div>
                   <div class="w-full h-36 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
@@ -1212,7 +1250,6 @@
 
         <!-- ADMIN TAB: NOTICES & DAY PROGRAMS MANAGER -->
         <div id="adm-panel-notices-prog" class="hidden bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-6">
-          <!-- Notices Manager -->
           <div class="space-y-3">
             <h3 class="font-malayalam font-extrabold text-base text-royal-950">
               <i class="fa-solid fa-bullhorn text-crimson-600 mr-1.5"></i> പുതിയ നോട്ടീസ് ചേർക്കുക (Notices)
@@ -1230,7 +1267,6 @@
             <div id="admin-notices-list" class="space-y-2 pt-1"></div>
           </div>
 
-          <!-- Day Programs Manager -->
           <div class="border-t pt-4 space-y-3">
             <h3 class="font-malayalam font-extrabold text-base text-royal-950">
               <i class="fa-solid fa-calendar-days text-emerald-600 mr-1.5"></i> പുതിയ ഡേ പ്രോഗ്രാം ചേർക്കുക (Day Programs)
@@ -1361,31 +1397,21 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- APP FOOTER WITH IRFAN 2027 LOGO & COLLEGE ADDRESS                   -->
+    <!-- APP FOOTER WITH IRFAN 2027 TYPOGRAPHY IMAGE & COLLEGE ADDRESS       -->
     <!-- =================================================================== -->
     <footer class="max-w-4xl mx-auto px-4 pt-8 pb-6 text-center space-y-2">
       <div class="flex justify-center">
         <img
           id="footer-irfan-logo"
-          src="irfan2027_2.png"
-          data-alt-src="irfan2027.png"
+          src="irfan2027_4.png"
           onerror="handleFooterLogoFallback()"
-          alt="Irfan 2027 Logo"
-          class="h-20 sm:h-24 w-auto object-contain drop-shadow-md"
+          alt="Irfan 2027 Typography Image"
+          class="h-24 sm:h-32 max-w-[300px] sm:max-w-[380px] w-auto object-contain drop-shadow-lg mx-auto block"
         />
-        <svg id="footer-irfan-svg" viewBox="0 0 360 120" class="h-20 sm:h-24 w-auto hidden drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="irfanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#F59E0B"/>
-              <stop offset="35%" stop-color="#EC4899"/>
-              <stop offset="68%" stop-color="#0EA5E9"/>
-              <stop offset="100%" stop-color="#7C3AED"/>
-            </linearGradient>
-          </defs>
-          <path d="M55 95 Q180 72 305 88" stroke="#F97316" stroke-width="10" stroke-linecap="round" fill="none"/>
-          <text x="180" y="62" text-anchor="middle" fill="url(#irfanGrad)" stroke="#1E1B4B" stroke-width="3" paint-order="stroke" font-family="Noto Sans Malayalam, sans-serif" font-weight="900" font-size="44">ഇർഫാൻ</text>
-          <text x="180" y="106" text-anchor="middle" fill="#FACC15" stroke="#1E1B4B" stroke-width="3" paint-order="stroke" font-family="Poppins, sans-serif" font-weight="900" font-size="36">2027</text>
-        </svg>
+        <div id="footer-irfan-placeholder" class="hidden items-center gap-2 px-4 py-2.5 rounded-2xl border border-dashed border-purple-300 bg-white/80 text-royal-900 text-xs font-malayalam font-bold">
+          <i class="fa-regular fa-image text-purple-700 text-base"></i>
+          <span>irfan2027_4.png (GitHub / Admin വഴി അപ്‌ലോഡ് ചെയ്യുക)</span>
+        </div>
       </div>
       <p class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide">
         Noorul Irfan Arabic Collage, Kunnatheri, Aluva-6
@@ -1399,9 +1425,6 @@
   <div style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-2xl border-2 border-purple-300">
     <button onclick="openView('home')" title="ഹോം" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-purple-100 text-royal-900 flex items-center justify-center transition cursor-pointer">
       <i class="fa-solid fa-house"></i>
-    </button>
-    <button onclick="openView('campaign')" title="ക്യാമ്പയിൻ പോസ്റ്റർ" class="w-11 h-11 rounded-xl bg-gradient-to-br from-royal-900 to-crimson-600 text-white shadow-lg flex items-center justify-center transition hover:scale-105 cursor-pointer">
-      <i class="fa-solid fa-camera text-base"></i>
     </button>
     <button onclick="openView('admin')" title="അഡ്മിൻ മെനു" class="px-4 h-10 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow">
       <i class="fa-solid fa-user-gear text-amber-300"></i> അഡ്മിൻ
@@ -1522,8 +1545,10 @@
         adminPin: '2027',
         leftLogo: '',
         rightLogo: '',
+        footerLogo: '',
         campusPhoto: '',
         campaignFrame: '',
+        campaignGroupFrame: '',
         selfieFrame: '',
         winnerFrame: '',
         campaignShowTextOnFrame: true,
@@ -1662,23 +1687,25 @@
       notices: [
         {
           id: 'n1',
-          title: 'ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ സ്വാഗതസംഘം അറിയിപ്പ്',
-          date: '2027 ഏപ്രിൽ 16, 17, 18',
-          body: 'മദ്രസ നൂറുൽ ഇർഫാൻ അറബിക് കോളേജ് ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ സമ്മേളനത്തിലേക്ക് ഏവരെയും സ്നേഹപൂർവ്വം സ്വാഗതം ചെയ്യുന്നു.',
+          title: 'മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 രജിസ്ട്രേഷൻ ആരംഭിച്ചു',
+          date: '2027 ഏപ്രിൽ 14, 15',
+          body: 'സബ്ജൂനിയർ, ജൂനിയർ, സീനിയർ, സൂപ്പർ സീനിയർ വിഭാഗങ്ങളിലെ മുഴുവൻ വിദ്യാർത്ഥികളും നിശ്ചിത സമയത്തിനുള്ളിൽ രജിസ്ട്രേഷൻ പൂർത്തിയാക്കേണ്ടതാണ്.',
           important: true
         },
         {
           id: 'n2',
-          title: 'മെഹ്‌ഫിലെ ഇർഫാൻ മത്സരാർത്ഥികൾക്കുള്ള നിർദ്ദേശം',
-          date: '2027 ഏപ്രിൽ 14, 15',
-          body: 'മത്സരാർത്ഥികൾ മത്സര സമയത്തിന് 30 മിനിറ്റ് മുമ്പ് രജിസ്ട്രേഷൻ കൗണ്ടറിൽ റിപ്പോർട്ട് ചെയ്യേണ്ടതാണ്.',
+          title: 'ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ സ്വാഗതസംഘം അറിയിപ്പ്',
+          date: '2027 ഏപ്രിൽ 16, 17, 18',
+          body: 'സമ്മേളന നഗരിയായ നൂറുൽ ഇർഫാൻ നഗറിൽ (കുന്നത്തേരി, ആലുവ) മൂന്ന് ദിവസങ്ങളിലായി വിവിധ വൈജ്ഞാനിക-സാംസ്കാരിക സെഷനുകൾ നടക്കുന്നതാണ്.',
           important: false
         }
       ],
       dayPrograms: [
-        { id: 'dp1', day: 'Day 1 • 2027 ഏപ്രിൽ 16', time: '04:00 PM', title: 'ഡയമണ്ട് ജൂബിലി സമ്മേളന ഉദ്ഘാടന സമ്മേളനം', venue: 'പ്രധാന വേദി • നൂറുൽ ഇർഫാൻ നഗർ' },
-        { id: 'dp2', day: 'Day 2 • 2027 ഏപ്രിൽ 17', time: '10:00 AM', title: 'പണ്ഡിത സമ്മേളനം & പ്രഭാഷണ വേദി', venue: 'പ്രധാന വേദി • നൂറുൽ ഇർഫാൻ നഗർ' },
-        { id: 'dp3', day: 'Day 3 • 2027 ഏപ്രിൽ 18', time: '06:30 PM', title: '7th കോൺവൊക്കേഷൻ സനദ് ദാന സമ്മേളനം & സമാപന ദുആ', venue: 'പ്രധാന വേദി • നൂറുൽ ഇർഫാൻ നഗർ' }
+        { id: 'dp1', day: 'Day 1 • 2027 ഏപ്രിൽ 16', time: '04:00 PM', title: 'ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ ഉദ്ഘാടന സമ്മേളനം', venue: 'Stage 1 - നൂറുൽ ഇർഫാൻ നഗർ' },
+        { id: 'dp2', day: 'Day 1 • 2027 ഏപ്രിൽ 16', time: '07:00 PM', title: 'പ്രമേയ പ്രഭാഷണം & ആത്മീയ മജ്‌ലിസ്', venue: 'പ്രധാന പന്തൽ' },
+        { id: 'dp3', day: 'Day 2 • 2027 ഏപ്രിൽ 17', time: '10:00 AM', title: 'പണ്ഡിത സമ്മേളനം & അക്കാദമിക് സെമിനാർ', venue: 'Stage 1 - നൂറുൽ ഇർഫാൻ നഗർ' },
+        { id: 'dp4', day: 'Day 2 • 2027 ഏപ്രിൽ 17', time: '06:30 PM', title: 'ബുർദ മജ്‌ലിസ് & മദ്ഹ് സദസ്സ്', venue: 'പ്രധാന പന്തൽ' },
+        { id: 'dp5', day: 'Day 3 • 2027 ഏപ്രിൽ 18', time: '04:30 PM', title: '7th സനദ് ദാന സമ്മേളനം & സമാപന ദുആ', venue: 'Stage 1 - നൂറുൽ ഇർഫാൻ നഗർ' }
       ]
     };
 
@@ -1687,12 +1714,12 @@
     let isPointsUnlocked = false;
     let selectedPointsCategory = 'Sub-Junior';
     let selectedPointsItemId = null;
-    let pendingAdminTab = null;
     let currentScheduleFilter = 'All';
-    let currentDayProgFilter = 'All';
+    let currentDayProgramFilter = 'All';
+    let campaignMode = 'single';
     let deferredInstallPrompt = null;
     const croppers = { campaign: null, winner: null };
-    const croppedDataUrls = { campaign: null, winner: null, selfie: null };
+    const croppedDataUrls = { campaign: null, campaignGroup: null, winner: null, selfie: null };
 
     function setFirestoreStatus(connected, label) {
       const dot = document.getElementById('firestore-sync-dot');
@@ -1727,8 +1754,7 @@
         },
         (err) => {
           console.error('Firestore settings error:', err);
-          const label = err?.code === 'permission-denied' ? 'Check Rules' : 'Firestore Offline';
-          setFirestoreStatus(false, label);
+          setFirestoreStatus(false, 'Firestore Offline');
         }
       );
 
@@ -1857,8 +1883,8 @@
       );
     }
 
-    // Helper: Compress uploaded images safely under Firestore's 1MB document limit
-    function compressImageFile(file, maxWidth = 850, quality = 0.78, preservePng = false) {
+    // Helper: Compress uploaded images on Canvas to keep Firestore documents < 1MB
+    function compressImageFile(file, maxWidth = 900, quality = 0.8, preservePng = false) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1874,11 +1900,8 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            let dataUrl = canvas.toDataURL(preservePng ? 'image/png' : 'image/jpeg', quality);
-            if (dataUrl.length > 780000) {
-              dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-            }
-            resolve(dataUrl);
+            const mime = preservePng ? 'image/png' : 'image/jpeg';
+            resolve(canvas.toDataURL(mime, quality));
           };
           img.src = reader.result;
         };
@@ -1966,10 +1989,10 @@
         renderPublicReels();
       } else if (viewName === 'gallery') {
         renderPublicGallery();
-      } else if (viewName === 'campaign') {
-        renderCampaignPoster();
       } else if (viewName === 'notices') {
         renderPublicNoticesAndDayPrograms();
+      } else if (viewName === 'campaign') {
+        renderCampaignPoster();
       } else if (viewName === 'admin') {
         if (isAdminAuthenticated) {
           document.getElementById('admin-login-box')?.classList.add('hidden');
@@ -2013,15 +2036,6 @@
       if (tabName === 'winner-poster') renderWinnerPoster();
       if (tabName === 'add-points' && isPointsUnlocked) renderPointsWorkspace();
       if (tabName === 'standings') renderStandings();
-    }
-
-    function openAdminDirectTab(tabName) {
-      pendingAdminTab = tabName;
-      openView('admin');
-      if (isAdminAuthenticated && pendingAdminTab) {
-        switchAdminTab(pendingAdminTab);
-        pendingAdminTab = null;
-      }
     }
 
     // =========================================================================
@@ -2115,12 +2129,28 @@
         }
         if (rSvg) rSvg.classList.add('hidden');
       }
+      if (s.footerLogo) {
+        const fImg = document.getElementById('footer-irfan-logo');
+        const fPh = document.getElementById('footer-irfan-placeholder');
+        if (fImg) {
+          fImg.src = s.footerLogo;
+          fImg.classList.remove('hidden');
+        }
+        if (fPh) {
+          fPh.classList.add('hidden');
+          fPh.classList.remove('inline-flex');
+        }
+      }
       if (s.campusPhoto) {
         const cImg = document.getElementById('hero-campus-photo');
+        const pImg = document.getElementById('preview-campusPhoto');
         const cFb = document.getElementById('hero-campus-fallback');
         if (cImg) {
           cImg.src = s.campusPhoto;
           cImg.classList.remove('hidden');
+        }
+        if (pImg) {
+          pImg.src = s.campusPhoto;
         }
         if (cFb) {
           cFb.classList.add('hidden');
@@ -2917,103 +2947,40 @@
     }
 
     // =========================================================================
-    // REELS, NOTICES, DAY PROGRAMS & PHOTO GALLERY
+    // CROPPER.JS & HTML5 CANVAS GENERATORS (SINGLE, GROUP, WINNER, SELFIE)
     // =========================================================================
-    function renderPublicReels() {
-      const grid = document.getElementById('public-reels-grid');
-      if (!grid) return;
-      if (!appState.reels.length) {
-        grid.innerHTML = '<p class="col-span-full text-center font-malayalam text-xs text-slate-500 py-6">റീൽസ് വീഡിയോകൾ ഉടൻ അപ്‌ലോഡ് ചെയ്യുന്നതാണ്.</p>';
-        return;
-      }
-      grid.innerHTML = appState.reels.map((r) => {
-        const isUploadedVideo = typeof r.url === 'string' && r.url.startsWith('data:video');
-        if (isUploadedVideo) {
-          return `
-            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-royal-950 text-white shadow space-y-2">
-              <video src="${escapeHtml(r.url)}" controls playsinline class="w-full h-48 object-cover bg-black"></video>
-              <div class="p-3 flex items-center justify-between gap-2">
-                <h4 class="font-malayalam font-extrabold text-xs sm:text-sm">${escapeHtml(r.title)}</h4>
-                <span class="px-2 py-0.5 rounded bg-rose-600 font-poppins font-bold text-[10px] shrink-0">${escapeHtml(r.duration || 'REEL')}</span>
-              </div>
-            </div>
-          `;
-        }
-        return `
-          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="p-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-royal-950 to-royal-800 text-white flex items-center justify-between gap-3 shadow hover:scale-[1.01] transition">
-            <div class="space-y-1">
-              <span class="px-2 py-0.5 rounded bg-rose-600 font-poppins font-bold text-[10px]">REEL • ${escapeHtml(r.duration || '0:45')}</span>
-              <h4 class="font-malayalam font-extrabold text-sm">${escapeHtml(r.title)}</h4>
-            </div>
-            <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-play text-amber-300"></i>
-            </div>
-          </a>
-        `;
-      }).join('');
-    }
+    function setCampaignMode(mode) {
+      campaignMode = mode === 'group' ? 'group' : 'single';
+      const singleBtn = document.getElementById('camp-mode-single-btn');
+      const groupBtn = document.getElementById('camp-mode-group-btn');
+      const photoLbl = document.getElementById('campaign-photo-label');
+      const nameLbl = document.getElementById('campaign-name-label');
+      const nameInp = document.getElementById('campaign-name-input');
+      const fileInp = document.getElementById('campaign-file-input');
 
-    function filterDayProgram(dayPrefix) {
-      currentDayProgFilter = dayPrefix;
-      document.querySelectorAll('.day-prog-btn').forEach((btn) => {
-        const active = (dayPrefix === 'All' && btn.textContent.trim() === 'എല്ലാം') ||
-          (dayPrefix !== 'All' && btn.textContent.includes(dayPrefix));
-        btn.className = active
-          ? 'day-prog-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer'
-          : 'day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer';
-      });
-      renderPublicNoticesAndDayPrograms();
-    }
-
-    function renderPublicNoticesAndDayPrograms() {
-      const noticesList = document.getElementById('public-notices-list');
-      if (noticesList) {
-        if (!appState.notices.length) {
-          noticesList.innerHTML = '<p class="text-center font-malayalam text-xs text-slate-500 py-4">പുതിയ നോട്ടീസുകൾ ലഭ്യമല്ല.</p>';
-        } else {
-          noticesList.innerHTML = appState.notices.map((n) => `
-            <div class="p-3.5 rounded-xl border ${n.important ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-slate-50'} space-y-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(n.title)}</span>
-                <div class="flex items-center gap-1.5">
-                  ${n.important ? '<span class="px-2 py-0.5 rounded bg-crimson-600 text-white font-poppins font-bold text-[10px]">IMPORTANT</span>' : ''}
-                  <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-royal-900 font-malayalam font-bold text-[11px]">${escapeHtml(n.date)}</span>
-                </div>
-              </div>
-              <p class="font-malayalam text-xs text-slate-700 leading-relaxed">${escapeHtml(n.body)}</p>
-            </div>
-          `).join('');
-        }
+      if (campaignMode === 'single') {
+        if (singleBtn) singleBtn.className = 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer';
+        if (groupBtn) groupBtn.className = 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
+        if (photoLbl) photoLbl.textContent = '1. നിങ്ങളുടെ സിംഗിൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (ഞാൻ പങ്കെടുക്കും)';
+        if (nameLbl) nameLbl.textContent = '2. നിങ്ങളുടെ പേര്';
+        if (nameInp) nameInp.placeholder = 'പേര് ടൈപ്പ് ചെയ്യുക';
+      } else {
+        if (groupBtn) groupBtn.className = 'py-2.5 px-3 rounded-xl bg-crimson-600 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer';
+        if (singleBtn) singleBtn.className = 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
+        if (photoLbl) photoLbl.textContent = '1. നീളത്തിലുള്ള ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (ഞങ്ങൾ പങ്കെടുക്കും)';
+        if (nameLbl) nameLbl.textContent = '2. കൂട്ടായ്മയുടെ / ടീമിന്റെ / കുടുംബത്തിന്റെ പേര്';
+        if (nameInp) nameInp.placeholder = 'ഉദാ: അൽ-ഗസ്സാലി വിംഗ് / കുന്നത്തേരി യൂണിറ്റ്';
       }
 
-      const dpList = document.getElementById('public-day-programs-list');
-      if (dpList) {
-        const filtered = appState.dayPrograms.filter((dp) =>
-          currentDayProgFilter === 'All' || (dp.day || '').startsWith(currentDayProgFilter)
-        );
-        if (!filtered.length) {
-          dpList.innerHTML = '<p class="text-center font-malayalam text-xs text-slate-500 py-4">ഈ ദിവസത്തെ പ്രോഗ്രാമുകൾ ഉടൻ ചേർക്കുന്നതാണ്.</p>';
-        } else {
-          dpList.innerHTML = filtered.map((dp) => `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2 text-xs font-malayalam font-bold text-emerald-700">
-                  <span><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(dp.day)}</span>
-                  <span>•</span>
-                  <span class="text-royal-800"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(dp.time)}</span>
-                </div>
-                <h4 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(dp.title)}</h4>
-                <p class="font-malayalam text-xs text-slate-600"><i class="fa-solid fa-location-dot text-crimson-600 mr-1"></i>${escapeHtml(dp.venue)}</p>
-              </div>
-            </div>
-          `).join('');
-        }
+      if (croppers.campaign) {
+        croppers.campaign.destroy();
+        croppers.campaign = null;
       }
+      document.getElementById('campaign-cropper-box')?.classList.add('hidden');
+      if (fileInp) fileInp.value = '';
+      renderCampaignPoster();
     }
 
-    // =========================================================================
-    // CROPPER.JS & HTML5 CANVAS GENERATORS (CAMPAIGN, WINNER, SELFIE)
-    // =========================================================================
     function loadImageIntoCropper(e, type) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -3025,10 +2992,11 @@
         img.src = reader.result;
         box.classList.remove('hidden');
         if (croppers[type]) croppers[type].destroy();
+        const ratio = (type === 'campaign' && campaignMode === 'group') ? (16 / 9) : 1;
         croppers[type] = new Cropper(img, {
-          aspectRatio: 1,
+          aspectRatio: ratio,
           viewMode: 1,
-          autoCropArea: 0.9
+          autoCropArea: 0.92
         });
       };
       reader.readAsDataURL(file);
@@ -3044,15 +3012,23 @@
 
     function applyCropToCanvas(type) {
       if (!croppers[type]) return;
-      const croppedCanvas = croppers[type].getCroppedCanvas({ width: 520, height: 520 });
-      croppedDataUrls[type] = croppedCanvas.toDataURL('image/png');
+      const isGroup = type === 'campaign' && campaignMode === 'group';
+      const croppedCanvas = croppers[type].getCroppedCanvas({
+        width: isGroup ? 640 : 520,
+        height: isGroup ? 360 : 520
+      });
+      if (isGroup) {
+        croppedDataUrls.campaignGroup = croppedCanvas.toDataURL('image/png');
+      } else {
+        croppedDataUrls[type] = croppedCanvas.toDataURL('image/png');
+      }
       document.getElementById(`${type}-cropper-box`)?.classList.add('hidden');
       if (type === 'campaign') renderCampaignPoster();
       if (type === 'winner') renderWinnerPoster();
       showToast('ഫോട്ടോ ഫ്രെയിമിൽ സെറ്റ് ചെയ്തു!');
     }
 
-    function drawFramedPoster({ canvasId, photoDataUrl, customFrameUrl, showText, titleTop, mainName, subLine, badgeText }) {
+    function drawFramedPoster({ canvasId, photoDataUrl, customFrameUrl, showText, titleTop, mainName, subLine, badgeText, shape = 'circle' }) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -3070,31 +3046,68 @@
         ctx.fillRect(0, 0, W, H);
 
         const cx = W / 2;
-        const cy = H * 0.48;
+        const cy = H * 0.47;
         const r = Math.min(W, H) * 0.24;
+        const boxW = W * 0.80;
+        const boxH = boxW * (9 / 16);
+        const boxX = cx - boxW / 2;
+        const boxY = cy - boxH / 2;
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        if (photoImg) {
-          ctx.drawImage(photoImg, cx - r, cy - r, r * 2, r * 2);
+        if (shape === 'wide-rect') {
+          ctx.save();
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(boxX, boxY, boxW, boxH, 26);
+          } else {
+            ctx.rect(boxX, boxY, boxW, boxH);
+          }
+          ctx.closePath();
+          ctx.clip();
+          if (photoImg) {
+            ctx.drawImage(photoImg, boxX, boxY, boxW, boxH);
+          } else {
+            ctx.fillStyle = '#3B0A45';
+            ctx.fillRect(boxX, boxY, boxW, boxH);
+            ctx.fillStyle = '#FACC15';
+            ctx.font = 'bold 26px "Noto Sans Malayalam", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ (16:9)', cx, cy + 8);
+          }
+          ctx.restore();
+
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(boxX - 4, boxY - 4, boxW + 8, boxH + 8, 28);
+          } else {
+            ctx.rect(boxX - 4, boxY - 4, boxW + 8, boxH + 8);
+          }
+          ctx.stroke();
         } else {
-          ctx.fillStyle = '#3B0A45';
-          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-          ctx.fillStyle = '#FACC15';
-          ctx.font = 'bold 26px "Noto Sans Malayalam", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('നിങ്ങളുടെ ഫോട്ടോ', cx, cy + 8);
-        }
-        ctx.restore();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          if (photoImg) {
+            ctx.drawImage(photoImg, cx - r, cy - r, r * 2, r * 2);
+          } else {
+            ctx.fillStyle = '#3B0A45';
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+            ctx.fillStyle = '#FACC15';
+            ctx.font = 'bold 26px "Noto Sans Malayalam", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('നിങ്ങളുടെ ഫോട്ടോ', cx, cy + 8);
+          }
+          ctx.restore();
 
-        ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
-        ctx.stroke();
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         if (frameImg) {
           ctx.drawImage(frameImg, 0, 0, W, H);
@@ -3124,16 +3137,17 @@
         }
 
         if (showText) {
+          const bottomAnchor = shape === 'wide-rect' ? (boxY + boxH) : (cy + r);
           ctx.textAlign = 'center';
           if (badgeText) {
             ctx.fillStyle = '#C81D4E';
-            ctx.fillRect(cx - 210, cy + r + 24, 420, 40);
+            ctx.fillRect(cx - 220, bottomAnchor + 22, 440, 40);
             ctx.fillStyle = '#FFFFFF';
             ctx.font = 'bold 20px "Noto Sans Malayalam", sans-serif';
-            ctx.fillText(badgeText, cx, cy + r + 51);
+            ctx.fillText(badgeText, cx, bottomAnchor + 49);
           }
 
-          const nameY = badgeText ? cy + r + 106 : cy + r + 64;
+          const nameY = badgeText ? bottomAnchor + 104 : bottomAnchor + 64;
           ctx.fillStyle = '#FFFFFF';
           ctx.font = '900 34px "Noto Sans Malayalam", sans-serif';
           ctx.fillText(mainName || 'നിങ്ങളുടെ പേര്', cx, nameY);
@@ -3160,18 +3174,27 @@
     }
 
     function renderCampaignPoster() {
-      const name = document.getElementById('campaign-name-input')?.value.trim() || 'നിങ്ങളുടെ പേര്';
+      const isGroup = campaignMode === 'group';
+      const name = document.getElementById('campaign-name-input')?.value.trim() || (isGroup ? 'ഞങ്ങളുടെ കൂട്ടായ്മ' : 'നിങ്ങളുടെ പേര്');
       const place = document.getElementById('campaign-place-input')?.value.trim() || 'ആലുവ, കുന്നത്തേരി';
       drawFramedPoster({
         canvasId: 'campaign-canvas',
-        photoDataUrl: croppedDataUrls.campaign,
-        customFrameUrl: appState.settings.campaignFrame,
+        photoDataUrl: isGroup ? croppedDataUrls.campaignGroup : croppedDataUrls.campaign,
+        customFrameUrl: isGroup ? appState.settings.campaignGroupFrame : appState.settings.campaignFrame,
         showText: appState.settings.campaignShowTextOnFrame !== false,
         titleTop: appState.settings.eventTitle,
         mainName: name,
         subLine: place,
-        badgeText: 'I SUPPORT • ഞാൻ പങ്കാളിയാകുന്നു'
+        badgeText: isGroup ? 'WE SUPPORT • ഞങ്ങൾ പങ്കെടുക്കും' : 'I SUPPORT • ഞാൻ പങ്കെടുക്കും',
+        shape: isGroup ? 'wide-rect' : 'circle'
       });
+    }
+
+    function downloadCampaignPoster() {
+      const fname = campaignMode === 'group'
+        ? 'Noorul-Irfan-Group-Campaign-Poster.png'
+        : 'Noorul-Irfan-Single-Campaign-Poster.png';
+      downloadCanvas('campaign-canvas', fname);
     }
 
     function renderWinnerPoster() {
@@ -3227,8 +3250,101 @@
     }
 
     // =========================================================================
-    // PHOTO GALLERY & LIGHTBOX
+    // REELS, PHOTO GALLERY & NOTICES / DAY PROGRAMS
     // =========================================================================
+    function renderPublicReels() {
+      const grid = document.getElementById('public-reels-grid');
+      if (!grid) return;
+      if (!appState.reels.length) {
+        grid.innerHTML = '<p class="col-span-full text-center font-malayalam text-xs text-slate-500 py-6">റീൽസ് വീഡിയോകൾ ഉടൻ ലഭ്യമാകും.</p>';
+        return;
+      }
+      grid.innerHTML = appState.reels.map((r) => {
+        const isDataVideo = (r.url || '').startsWith('data:video');
+        if (isDataVideo) {
+          return `
+            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-royal-950 text-white shadow">
+              <video src="${escapeHtml(r.url)}" controls playsinline class="w-full h-48 object-cover bg-black"></video>
+              <div class="p-3 flex items-center justify-between gap-2">
+                <h4 class="font-malayalam font-extrabold text-xs">${escapeHtml(r.title)}</h4>
+                <span class="px-2 py-0.5 rounded bg-rose-600 font-poppins font-bold text-[10px] shrink-0">${escapeHtml(r.duration || 'REEL')}</span>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="p-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-royal-950 to-royal-800 text-white flex items-center justify-between gap-3 shadow hover:scale-[1.01] transition">
+            <div class="space-y-1">
+              <span class="px-2 py-0.5 rounded bg-rose-600 font-poppins font-bold text-[10px]">REEL • ${escapeHtml(r.duration || '0:45')}</span>
+              <h4 class="font-malayalam font-extrabold text-sm">${escapeHtml(r.title)}</h4>
+            </div>
+            <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-play text-amber-300"></i>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function filterDayProgram(dayPrefix) {
+      currentDayProgramFilter = dayPrefix;
+      document.querySelectorAll('.day-prog-btn').forEach((btn) => {
+        const active = dayPrefix === 'All'
+          ? btn.textContent.trim() === 'എല്ലാം'
+          : btn.textContent.includes(dayPrefix);
+        btn.className = active
+          ? 'day-prog-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer'
+          : 'day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer';
+      });
+      renderPublicNoticesAndDayPrograms();
+    }
+
+    function renderPublicNoticesAndDayPrograms() {
+      const noticesList = document.getElementById('public-notices-list');
+      if (noticesList) {
+        if (!appState.notices.length) {
+          noticesList.innerHTML = '<p class="font-malayalam text-xs text-slate-500">പുതിയ നോട്ടീസുകൾ ഉടൻ പ്രസിദ്ധീകരിക്കുന്നതാണ്.</p>';
+        } else {
+          noticesList.innerHTML = appState.notices.map((n) => `
+            <div class="p-4 rounded-2xl border ${n.important ? 'border-crimson-600/40 bg-rose-50/60' : 'border-slate-200 bg-slate-50'} space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-malayalam font-black text-sm sm:text-base text-royal-950">${escapeHtml(n.title)}</h4>
+                <div class="flex items-center gap-1.5">
+                  ${n.important ? '<span class="px-2 py-0.5 rounded-full bg-crimson-600 text-white font-poppins font-bold text-[10px]">IMPORTANT</span>' : ''}
+                  <span class="px-2.5 py-0.5 rounded-full bg-royal-900/10 text-royal-900 font-malayalam font-bold text-[11px]">${escapeHtml(n.date)}</span>
+                </div>
+              </div>
+              <p class="font-malayalam text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(n.body)}</p>
+            </div>
+          `).join('');
+        }
+      }
+
+      const dpList = document.getElementById('public-day-programs-list');
+      if (dpList) {
+        const filtered = appState.dayPrograms.filter((dp) =>
+          currentDayProgramFilter === 'All' || (dp.day || '').startsWith(currentDayProgramFilter)
+        );
+        if (!filtered.length) {
+          dpList.innerHTML = '<p class="font-malayalam text-xs text-slate-500">ഈ ദിവസത്തെ പ്രോഗ്രാമുകൾ ലഭ്യമല്ല.</p>';
+        } else {
+          dpList.innerHTML = filtered.map((dp) => `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-malayalam font-bold text-emerald-700">
+                  <span><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(dp.day)}</span>
+                  <span>•</span>
+                  <span class="font-poppins text-royal-900"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(dp.time)}</span>
+                </div>
+                <h4 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(dp.title)}</h4>
+                <p class="font-malayalam text-xs text-slate-600"><i class="fa-solid fa-location-dot text-crimson-600 mr-1"></i>${escapeHtml(dp.venue)}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
     function renderPublicGallery() {
       const grid = document.getElementById('public-gallery-grid');
       if (!grid) return;
@@ -3282,10 +3398,6 @@
         document.getElementById('admin-login-box')?.classList.add('hidden');
         document.getElementById('admin-dashboard-content')?.classList.remove('hidden');
         populateAdminForms();
-        if (pendingAdminTab) {
-          switchAdminTab(pendingAdminTab);
-          pendingAdminTab = null;
-        }
         showToast('അഡ്മിൻ പാനലിലേക്ക് സ്വാഗതം!');
       } else {
         showToast('തെറ്റായ അഡ്മിൻ PIN!', true);
@@ -3325,9 +3437,9 @@
       setVal('set-admin-pin', s.adminPin);
       setVal('set-marquee', (s.marqueeItems || []).join(', '));
 
-      const campusPrev = document.getElementById('preview-campusPhoto');
-      if (campusPrev) {
-        campusPrev.src = s.campusPhoto || document.getElementById('hero-campus-photo')?.src || 'images (3)_4.png';
+      const pCampus = document.getElementById('preview-campusPhoto');
+      if (pCampus) {
+        pCampus.src = s.campusPhoto || 'images (3)_4.png';
       }
 
       const cChk = document.getElementById('set-campaign-show-text');
@@ -3337,7 +3449,7 @@
       if (sChk) sChk.checked = s.selfieShowTextOnFrame !== false;
       if (wChk) wChk.checked = s.winnerShowTextOnFrame !== false;
 
-      ['campaignFrame', 'selfieFrame', 'winnerFrame'].forEach((key) => {
+      ['campaignFrame', 'campaignGroupFrame', 'selfieFrame', 'winnerFrame'].forEach((key) => {
         const prev = document.getElementById(`preview-${key}`);
         const ph = document.getElementById(`placeholder-${key}`);
         if (s[key] && prev && ph) {
@@ -3360,7 +3472,9 @@
 
     async function saveGeneralSettings(e) {
       e.preventDefault();
+      const s = appState.settings;
       const updated = {
+        ...s,
         slogan: document.getElementById('set-slogan').value.trim(),
         eventTitle: document.getElementById('set-event-title').value.trim(),
         collegeName: document.getElementById('set-college-name').value.trim(),
@@ -3393,16 +3507,19 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const isLogo = key === 'leftLogo' || key === 'rightLogo';
-        const compressed = await compressImageFile(file, isLogo ? 400 : 850, 0.78, isLogo && file.type === 'image/png');
-        appState.settings[key] = compressed;
+        // Keep exact original file unaltered if under 750KB (preserves 100% original PNG quality & transparency)
+        const dataUrl = file.size <= 750 * 1024
+          ? await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            })
+          : await compressImageFile(file, 1000, 0.85, file.type === 'image/png');
+        appState.settings[key] = dataUrl;
         syncAllUI();
-        if (key === 'campusPhoto') {
-          const prev = document.getElementById('preview-campusPhoto');
-          if (prev) prev.src = compressed;
-        }
-        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { [key]: compressed }, { merge: true });
-        showToast('ചിത്രം Firestore-ൽ അപ്ഡേറ്റ് ചെയ്തു!');
+        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { [key]: dataUrl }, { merge: true });
+        showToast('ഒറിജിനൽ ചിത്രം മാറ്റങ്ങളില്ലാതെ സേവ് ചെയ്തു!');
       } catch (err) {
         console.error(err);
         showToast('ചിത്രം അപ്‌ലോഡ് ചെയ്യുന്നതിൽ പിശക്!', true);
@@ -3429,11 +3546,32 @@
       }
     }
 
+    async function resetFooterLogo() {
+      try {
+        appState.settings.footerLogo = '';
+        const fImg = document.getElementById('footer-irfan-logo');
+        const fPh = document.getElementById('footer-irfan-placeholder');
+        if (fImg) {
+          fImg.dataset.fbIdx = '0';
+          fImg.src = 'irfan2027_4.png';
+          fImg.classList.remove('hidden');
+        }
+        if (fPh) {
+          fPh.classList.add('hidden');
+          fPh.classList.remove('inline-flex');
+        }
+        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { footerLogo: '' }, { merge: true });
+        showToast('ഫൂട്ടർ ഇർഫാൻ 2027 ഇമേജ് റീസെറ്റ് ചെയ്തു.');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
     async function uploadPosterTemplate(e, key) {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressImageFile(file, 800, 0.82, true);
+        const compressed = await compressImageFile(file, 850, 0.85, true);
         await setDoc(doc(db, 'sammeelanam_settings', 'general'), { [key]: compressed }, { merge: true });
         showToast('പുതിയ പോസ്റ്റർ ഫ്രെയിം Firestore-ൽ അപ്‌ലോഡ് ചെയ്തു!');
       } catch (err) {
@@ -3459,7 +3597,7 @@
       if (!file) return;
 
       try {
-        const compressed = await compressImageFile(file, 850, 0.76, false);
+        const compressed = await compressImageFile(file, 900, 0.78, false);
         await addDoc(collection(db, 'sammeelanam_gallery'), {
           caption,
           category,
@@ -3498,34 +3636,34 @@
       }
     }
 
+    // Reels Video Admin Manager
     async function addReelItem(e) {
       e.preventDefault();
       const title = document.getElementById('adm-reel-title').value.trim();
       const duration = document.getElementById('adm-reel-duration').value.trim() || '0:45';
       const urlInput = document.getElementById('adm-reel-url').value.trim();
-      const fileInput = document.getElementById('adm-reel-file');
-      const file = fileInput?.files?.[0];
+      const file = document.getElementById('adm-reel-file').files?.[0];
 
-      let finalUrl = urlInput;
-      if (file) {
-        if (file.size > 750 * 1024) {
-          showToast('വീഡിയോ ഫയൽ 750KB-യിൽ കൂടുതലാണ്! YouTube/Instagram ലിങ്ക് നൽകുക.', true);
-          return;
-        }
-        finalUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-
-      if (!finalUrl) {
+      if (!urlInput && !file) {
         showToast('വീഡിയോ ലിങ്ക് നൽകുക അല്ലെങ്കിൽ ചെറിയ വീഡിയോ ഫയൽ തിരഞ്ഞെടുക്കുക!', true);
         return;
       }
 
       try {
+        let finalUrl = urlInput;
+        if (file) {
+          if (file.size > 750 * 1024) {
+            showToast('ഫയൽ വലുപ്പം 750KB-യിൽ താഴെയായിരിക്കണം (വലിയ വീഡിയോകൾക്ക് YouTube/Instagram ലിങ്ക് നൽകുക).', true);
+            return;
+          }
+          finalUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+
         await addDoc(collection(db, 'sammeelanam_reels'), {
           title,
           duration,
@@ -3533,11 +3671,27 @@
           createdAt: serverTimestamp()
         });
         e.target.reset();
-        showToast('പുതിയ റീൽസ് വീഡിയോ Firestore-ൽ ചേർത്തു!');
+        showToast('റീൽസ് വീഡിയോ Firestore-ൽ ചേർത്തു!');
       } catch (err) {
         console.error(err);
-        showToast('വീഡിയോ ചേർക്കുന്നതിൽ പിശക്!', true);
+        showToast('റീൽസ് വീഡിയോ ചേർക്കുന്നതിൽ പിശക്!', true);
       }
+    }
+
+    function renderAdminReels() {
+      const list = document.getElementById('admin-reels-list');
+      if (!list) return;
+      list.innerHTML = appState.reels.map((r) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <strong class="font-malayalam block truncate text-royal-950">${escapeHtml(r.title)}</strong>
+            <span class="font-poppins text-[10px] text-slate-500 block truncate">${escapeHtml(r.duration || '0:45')} • ${(r.url || '').startsWith('data:') ? 'Uploaded Video' : escapeHtml(r.url)}</span>
+          </div>
+          <button onclick="deleteReelItem('${escapeHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold shrink-0 cursor-pointer">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
     }
 
     async function deleteReelItem(id) {
@@ -3550,22 +3704,7 @@
       }
     }
 
-    function renderAdminReels() {
-      const list = document.getElementById('admin-reels-list');
-      if (!list) return;
-      list.innerHTML = appState.reels.map((r) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <strong class="font-malayalam block truncate text-royal-950">${escapeHtml(r.title)}</strong>
-            <span class="font-poppins text-[10px] text-slate-500 block truncate">${escapeHtml(r.duration || '0:45')} • ${r.url?.startsWith('data:') ? 'Uploaded Video' : escapeHtml(r.url)}</span>
-          </div>
-          <button onclick="deleteReelItem('${escapeHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        </div>
-      `).join('');
-    }
-
+    // Notices & Day Programs Admin Manager
     async function addNoticeItem(e) {
       e.preventDefault();
       try {
@@ -3573,11 +3712,11 @@
           title: document.getElementById('adm-notice-title').value.trim(),
           date: document.getElementById('adm-notice-date').value.trim(),
           body: document.getElementById('adm-notice-body').value.trim(),
-          important: document.getElementById('adm-notice-important').checked,
+          important: document.getElementById('adm-notice-important')?.checked || false,
           createdAt: serverTimestamp()
         });
         e.target.reset();
-        showToast('പുതിയ നോട്ടീസ് Firestore-ൽ പ്രസിദ്ധീകരിച്ചു!');
+        showToast('പുതിയ നോട്ടീസ് Firestore-ൽ ചേർത്തു!');
       } catch (err) {
         console.error(err);
         showToast('നോട്ടീസ് ചേർക്കുന്നതിൽ പിശക്!', true);
@@ -3605,7 +3744,7 @@
           createdAt: serverTimestamp()
         });
         e.target.reset();
-        showToast('പുതിയ ഡേ പ്രോഗ്രാം Firestore-ൽ ചേർത്തു!');
+        showToast('ഡേ പ്രോഗ്രാം Firestore-ൽ ചേർത്തു!');
       } catch (err) {
         console.error(err);
         showToast('ഡേ പ്രോഗ്രാം ചേർക്കുന്നതിൽ പിശക്!', true);
@@ -3626,10 +3765,10 @@
       const nList = document.getElementById('admin-notices-list');
       if (nList) {
         nList.innerHTML = appState.notices.map((n) => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
-            <div class="min-w-0">
-              <strong class="block truncate text-royal-950">${escapeHtml(n.title)} (${escapeHtml(n.date)})</strong>
-              <span class="text-[11px] text-slate-600 line-clamp-1">${escapeHtml(n.body)}</span>
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2 text-xs font-malayalam">
+            <div>
+              <strong>${escapeHtml(n.title)}</strong> <span class="text-slate-500">(${escapeHtml(n.date)})</span>
+              <p class="text-slate-600 mt-0.5">${escapeHtml(n.body)}</p>
             </div>
             <button onclick="deleteNoticeItem('${escapeHtml(n.id)}')" class="text-rose-600 px-2 py-1 cursor-pointer shrink-0"><i class="fa-solid fa-trash"></i></button>
           </div>
@@ -3639,10 +3778,10 @@
       const dpList = document.getElementById('admin-day-programs-list');
       if (dpList) {
         dpList.innerHTML = appState.dayPrograms.map((dp) => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
-            <div class="min-w-0">
-              <strong class="block truncate text-royal-950">${escapeHtml(dp.title)}</strong>
-              <span class="text-[11px] text-slate-600">${escapeHtml(dp.day)} • ${escapeHtml(dp.time)} • ${escapeHtml(dp.venue)}</span>
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
+            <div>
+              <strong>${escapeHtml(dp.title)}</strong>
+              <span class="block text-[11px] text-slate-500">${escapeHtml(dp.day)} • ${escapeHtml(dp.time)} • ${escapeHtml(dp.venue)}</span>
             </div>
             <button onclick="deleteDayProgramItem('${escapeHtml(dp.id)}')" class="text-rose-600 px-2 py-1 cursor-pointer shrink-0"><i class="fa-solid fa-trash"></i></button>
           </div>
@@ -3877,13 +4016,13 @@
       openView,
       openMehfilTab,
       switchMehfilTab,
-      openAdminDirectTab,
       triggerInstallPrompt,
       renderRegItemCheckboxes,
       handleRegistrationSubmit,
       downloadPassCard,
       renderPublicItems,
       filterScheduleDate,
+      filterDayProgram,
       verifyPointsPin,
       selectPointsCategory,
       selectPointsItem,
@@ -3891,11 +4030,13 @@
       saveAllItemStudentPoints,
       openA4ScoreSheet,
       closeA4PrintModal,
+      setCampaignMode,
       loadImageIntoCropper,
       cropperZoom,
       cropperRotate,
       applyCropToCanvas,
       renderCampaignPoster,
+      downloadCampaignPoster,
       renderWinnerPoster,
       handleSelfieUpload,
       renderSelfieCanvas,
@@ -3909,13 +4050,13 @@
       saveGeneralSettings,
       uploadAssetImage,
       resetCampusPhoto,
+      resetFooterLogo,
       uploadPosterTemplate,
       resetAssetFrame,
       addGalleryPhoto,
       deletePhoto,
       addReelItem,
       deleteReelItem,
-      filterDayProgram,
       addNoticeItem,
       deleteNoticeItem,
       addDayProgramItem,
