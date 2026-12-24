@@ -381,21 +381,6 @@
           <span class="font-malayalam font-bold text-[10px] text-slate-700 leading-tight">ആപ്പ്</span>
         </button>
       </div>
-
-      <!-- Quick Access Pill Bar (Home, Campaign Poster & Admin Button) -->
-      <div class="mt-4 flex justify-center">
-        <div class="inline-flex items-center gap-2 bg-white/95 text-slate-900 px-3 py-1.5 rounded-2xl shadow-xl border border-amber-300/60">
-          <button onclick="openView('home')" title="ഹോം" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-royal-900 flex items-center justify-center transition cursor-pointer">
-            <i class="fa-solid fa-house text-sm"></i>
-          </button>
-          <button onclick="openView('campaign')" title="ക്യാമ്പയിൻ പോസ്റ്റർ" class="w-9 h-9 rounded-xl bg-gradient-to-br from-royal-900 to-crimson-600 text-white shadow flex items-center justify-center transition hover:scale-105 cursor-pointer">
-            <i class="fa-solid fa-camera text-sm"></i>
-          </button>
-          <button onclick="openView('admin')" title="അഡ്മിൻ പാനൽ" class="px-3.5 h-9 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs">
-            <i class="fa-solid fa-user-gear text-amber-300"></i> അഡ്മിൻ
-          </button>
-        </div>
-      </div>
     </div>
 
     <!-- Bottom Curved Wave Transition -->
@@ -476,13 +461,314 @@
       <div class="bg-royal-900 text-white rounded-2xl py-2.5 px-3 shadow-lg border border-amber-300/30 overflow-hidden">
         <div id="marquee-track" class="marquee-track items-center gap-4 font-malayalam font-bold text-xs sm:text-sm"></div>
       </div>
+    </section>
 
-      <!-- Footer Admin Access Bar -->
-      <div class="pt-2 pb-6 flex flex-col items-center justify-center gap-2 text-center">
-        <button onclick="openView('admin')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs shadow-lg border border-amber-300/40 cursor-pointer transition">
-          <i class="fa-solid fa-shield-halved text-amber-300"></i> അഡ്മിൻ ലോഗിൻ (Admin Panel)
+    <!-- =================================================================== -->
+    <!-- VIEW: MEHFIL-E-IRFAN HUB (6 SUB-MENUS)                              -->
+    <!-- =================================================================== -->
+    <section id="view-mehfil" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-5">
+      <div class="bg-gradient-to-r from-royal-900 to-royal-700 text-white rounded-2xl p-4 sm:p-5 shadow-lg flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-poppins font-bold uppercase tracking-wider text-amber-300">Mehfile Irfan 2026-27 • 2027 April 14, 15</span>
+          <h2 class="font-malayalam font-black text-xl sm:text-2xl">മെഹ്‌ഫിലെ ഇർഫാൻ</h2>
+        </div>
+        <button onclick="openView('home')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-malayalam font-bold text-xs flex items-center gap-1.5 cursor-pointer shrink-0">
+          <i class="fa-solid fa-arrow-left"></i> ഹോം
         </button>
-        <p class="font-poppins text-[11px] text-slate-500">Madrasa Noorul Irfan Arabic College • Aluva, Kunnatheri</p>
+      </div>
+
+      <!-- 6 Sub-Menu Navigation Tabs (Contained Inside Frame) -->
+      <div class="bg-white p-2 sm:p-2.5 rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button data-mehfil-tab="register" onclick="switchMehfilTab('register')" class="mehfil-tab-btn w-full min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl border border-royal-900 bg-royal-900 text-white shadow-md text-left sm:text-center transition flex sm:flex-col items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-user-plus text-base shrink-0"></i>
+            <span class="font-malayalam font-bold text-xs leading-tight truncate">രജിസ്ട്രേഷൻ</span>
+          </button>
+          <button data-mehfil-tab="items" onclick="switchMehfilTab('items')" class="mehfil-tab-btn w-full min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left sm:text-center transition flex sm:flex-col items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-list-check text-base shrink-0"></i>
+            <span class="font-malayalam font-bold text-xs leading-tight truncate">മത്സര ഇനങ്ങൾ</span>
+          </button>
+          <button data-mehfil-tab="schedule" onclick="switchMehfilTab('schedule')" class="mehfil-tab-btn w-full min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left sm:text-center transition flex sm:flex-col items-center gap-2 cursor-pointer">
+            <i class="fa-regular fa-clock text-base shrink-0"></i>
+            <span class="font-malayalam font-bold text-xs leading-tight truncate">മത്സരത്തിന്റെ സമയം</span>
+          </button>
+          <button data-mehfil-tab="winner-poster" onclick="switchMehfilTab('winner-poster')" class="mehfil-tab-btn w-full min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left sm:text-center transition flex sm:flex-col items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-trophy text-base shrink-0"></i>
+            <span class="font-malayalam font-bold text-xs leading-tight truncate">വിജയികളുടെ പോസ്റ്റർ</span>
+          </button>
+          <button data-mehfil-tab="add-points" onclick="switchMehfilTab('add-points')" class="mehfil-tab-btn w-full min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left sm:text-center transition flex sm:flex-col items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-circle-plus text-base shrink-0"></i>
+            <span class="font-malayalam font-bold text-xs leading-tight truncate">പോയിന്റ് ചേർക്കുക</span>
+          </button>
+          <button data-mehfil-tab="standings" onclick="switchMehfilTab('standings')" class="mehfil-tab-btn w-full min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left sm:text-center transition flex sm:flex-col items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-ranking-star text-base shrink-0"></i>
+            <span class="font-malayalam font-bold text-xs leading-tight truncate">ഓവറോൾ നില</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-MENU 1: REGISTRATION -->
+      <div id="mehfil-panel-register" class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-5">
+        <h3 class="font-malayalam font-extrabold text-lg text-royal-950 border-b pb-2">
+          <i class="fa-solid fa-id-card text-blue-600 mr-1.5"></i> മത്സരാർത്ഥി രജിസ്ട്രേഷൻ (Mehfile Irfan 2026-27)
+        </h3>
+        <form onsubmit="handleRegistrationSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">പേര് (Full Name) *</label>
+              <input id="reg-name" type="text" required placeholder="ഉദാ: മുഹമ്മദ് റയ്യാൻ" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam focus:outline-none focus:border-royal-700" />
+            </div>
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">മൊബൈൽ നമ്പർ *</label>
+              <input id="reg-phone" type="tel" required placeholder="9847000000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-poppins focus:outline-none focus:border-royal-700" />
+            </div>
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">വിഭാഗം (Category) *</label>
+              <select id="reg-category" onchange="renderRegItemCheckboxes()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam font-semibold focus:outline-none focus:border-royal-700">
+                <option value="Sub-Junior">സബ്ജൂനിയർ (Sub-Junior)</option>
+                <option value="Junior">ജൂനിയർ (Junior)</option>
+                <option value="Senior">സീനിയർ (Senior)</option>
+                <option value="Super Senior">സൂപ്പർ സീനിയർ (Super Senior)</option>
+                <option value="General">ജനറൽ (General)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">ടീം / ബാച്ച് / സ്ഥലം *</label>
+              <input id="reg-team" type="text" required placeholder="ഉദാ: Al-Ghazali Wing • ആലുവ" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam focus:outline-none focus:border-royal-700" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-malayalam font-bold text-xs text-slate-700 mb-2">മത്സര ഇനങ്ങൾ തിരഞ്ഞെടുക്കുക (On Stage &amp; Off Stage) *</label>
+            <div id="reg-items-checkboxes" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3 max-h-80 overflow-y-auto"></div>
+          </div>
+
+          <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg transition cursor-pointer">
+            <i class="fa-solid fa-paper-plane mr-1.5"></i> രജിസ്ട്രേഷൻ പൂർത്തിയാക്കുക
+          </button>
+        </form>
+
+        <!-- Digital Pass Card -->
+        <div id="reg-pass-card" class="hidden rounded-2xl bg-gradient-to-br from-royal-950 via-royal-900 to-royal-700 text-white p-5 border-2 border-amber-300 shadow-xl space-y-3">
+          <div class="flex items-center justify-between border-b border-white/20 pb-2.5">
+            <div>
+              <span class="text-[10px] font-poppins font-bold uppercase tracking-widest text-amber-300">Official Participant Pass</span>
+              <h4 class="font-malayalam font-black text-base sm:text-lg">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27</h4>
+            </div>
+            <span id="pass-id-badge" class="font-poppins font-extrabold text-xs bg-emerald-500 text-white px-3 py-1 rounded-full">MNI-2027-1001</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm font-malayalam">
+            <div><span class="text-purple-200 block text-[11px]">പേര്:</span><strong id="pass-name"></strong></div>
+            <div><span class="text-purple-200 block text-[11px]">വിഭാഗം:</span><strong id="pass-cat"></strong></div>
+            <div class="col-span-2"><span class="text-purple-200 block text-[11px]">ടീം / സ്ഥലം:</span><strong id="pass-team"></strong></div>
+            <div class="col-span-2"><span class="text-purple-200 block text-[11px]">മത്സര ഇനങ്ങൾ:</span><strong id="pass-items" class="text-amber-300"></strong></div>
+          </div>
+          <button type="button" onclick="downloadPassCard()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-malayalam font-extrabold text-xs shadow cursor-pointer">
+            <i class="fa-solid fa-download mr-1"></i> ഡിജിറ്റൽ പാസ് ഡൗൺലോഡ് ചെയ്യുക
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-MENU 2: COMPETITION ITEMS -->
+      <div id="mehfil-panel-items" class="hidden bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h3 class="font-malayalam font-extrabold text-lg text-royal-950">മത്സര ഇനങ്ങൾ (Mehfile Irfan 2026-27)</h3>
+            <p class="font-poppins font-semibold text-xs text-emerald-700">2027 April 14, 15 • On Stage &amp; Off Stage Items</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="item-search-input" oninput="renderPublicItems()" type="text" placeholder="മത്സര ഇനം തിരയുക..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-malayalam" />
+            <select id="item-cat-filter" onchange="renderPublicItems()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-malayalam font-bold">
+              <option value="All">എല്ലാ വിഭാഗങ്ങളും (All)</option>
+              <option value="Sub-Junior">സബ്ജൂനിയർ (Sub-Junior)</option>
+              <option value="Junior">ജൂനിയർ (Junior)</option>
+              <option value="Junior Common">ജൂനിയർ കോമൺ (Junior Common)</option>
+              <option value="Senior">സീനിയർ (Senior)</option>
+              <option value="Super Senior">സൂപ്പർ സീനിയർ (Super Senior)</option>
+              <option value="Senior Common">സീനിയർ കോമൺ (Senior Common)</option>
+              <option value="General">ജനറൽ (General)</option>
+            </select>
+            <select id="item-stage-filter" onchange="renderPublicItems()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-poppins font-bold">
+              <option value="All">On &amp; Off Stage</option>
+              <option value="On Stage">On Stage</option>
+              <option value="Off Stage">Off Stage</option>
+            </select>
+          </div>
+        </div>
+        <datalist id="official-items-datalist"></datalist>
+        <div id="public-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- SUB-MENU 3: COMPETITION TIMING & STAGE SCHEDULE -->
+      <div id="mehfil-panel-schedule" class="hidden bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-malayalam font-extrabold text-lg text-royal-950">മത്സരത്തിന്റെ സമയം &amp; വേദി</h3>
+          <div class="flex flex-wrap gap-1.5 text-xs font-malayalam font-bold">
+            <button onclick="filterScheduleDate('All')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer">എല്ലാം</button>
+            <button onclick="filterScheduleDate('2027 ഏപ്രിൽ 14')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">ഏപ്രിൽ 14</button>
+            <button onclick="filterScheduleDate('2027 ഏപ്രിൽ 15')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">ഏപ്രിൽ 15</button>
+            <button onclick="filterScheduleDate('2027 ഏപ്രിൽ 16')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">ഏപ്രിൽ 16</button>
+          </div>
+        </div>
+        <div id="public-schedule-list" class="space-y-3"></div>
+      </div>
+
+      <!-- SUB-MENU 4: WINNER POSTER GENERATOR -->
+      <div id="mehfil-panel-winner-poster" class="hidden bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-4">
+        <h3 class="font-malayalam font-extrabold text-lg text-royal-950 border-b pb-2">
+          <i class="fa-solid fa-award text-amber-500 mr-1.5"></i> വിജയികളുടെ ഫോട്ടോ ടെംപ്ലേറ്റ് നിർമ്മാണം
+        </h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div class="space-y-3.5">
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. വിജയിയുടെ ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label>
+              <input type="file" accept="image/*" onchange="loadImageIntoCropper(event, 'winner')" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
+            </div>
+            <div id="winner-cropper-box" class="hidden bg-slate-900 rounded-xl p-3 space-y-2">
+              <div class="max-h-60 overflow-hidden">
+                <img id="winner-cropper-img" alt="Winner Crop" class="max-w-full" />
+              </div>
+              <div class="flex flex-wrap gap-2 justify-center">
+                <button type="button" onclick="cropperZoom('winner', 0.1)" class="px-3 py-1 rounded-lg bg-white/15 text-white text-xs cursor-pointer"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <button type="button" onclick="cropperZoom('winner', -0.1)" class="px-3 py-1 rounded-lg bg-white/15 text-white text-xs cursor-pointer"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <button type="button" onclick="cropperRotate('winner', 90)" class="px-3 py-1 rounded-lg bg-white/15 text-white text-xs cursor-pointer"><i class="fa-solid fa-rotate-right"></i></button>
+                <button type="button" onclick="applyCropToCanvas('winner')" class="px-4 py-1 rounded-lg bg-emerald-500 text-white font-bold text-xs cursor-pointer">ഫോട്ടോ സെറ്റ് ചെയ്യുക</button>
+              </div>
+            </div>
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. വിജയിയുടെ പേര്</label>
+              <input id="winner-name-input" oninput="renderWinnerPoster()" type="text" placeholder="ഉദാ: മുഹമ്മദ് റയ്യാൻ" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam" />
+            </div>
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">3. മത്സര ഇനം</label>
+              <input id="winner-item-input" list="official-items-datalist" oninput="renderWinnerPoster()" type="text" placeholder="ഉദാ: ഖിറാഅത്ത് (സബ്ജൂനിയർ)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">4. സ്ഥാനം / ഗ്രേഡ്</label>
+                <select id="winner-rank-input" onchange="renderWinnerPoster()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-malayalam font-bold">
+                  <option value="FIRST PRIZE • ഒന്നാം സ്ഥാനം">FIRST PRIZE • ഒന്നാം സ്ഥാനം</option>
+                  <option value="SECOND PRIZE • രണ്ടാം സ്ഥാനം">SECOND PRIZE • രണ്ടാം സ്ഥാനം</option>
+                  <option value="THIRD PRIZE • മൂന്നാം സ്ഥാനം">THIRD PRIZE • മൂന്നാം സ്ഥാനം</option>
+                  <option value="A GRADE • എ ഗ്രേഡ്">A GRADE • എ ഗ്രേഡ്</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">5. ടീം / വിഭാഗം</label>
+                <input id="winner-team-input" oninput="renderWinnerPoster()" type="text" placeholder="ഉദാ: Al-Ghazali Wing" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam" />
+              </div>
+            </div>
+            <button type="button" onclick="downloadCanvas('winner-canvas', 'Mehfil-e-Irfan-Winner.png')" class="w-full py-3 rounded-xl bg-gradient-to-r from-royal-900 to-emerald-700 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
+              <i class="fa-solid fa-download mr-1.5"></i> വിജയിയുടെ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
+            </button>
+          </div>
+          <div class="bg-slate-100 rounded-2xl p-3 flex justify-center">
+            <canvas id="winner-canvas" width="800" height="960" class="w-full max-w-sm rounded-xl shadow-lg bg-royal-950"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MENU 5: ADD POINTS FOR REGISTERED STUDENTS -->
+      <div id="mehfil-panel-add-points" class="hidden bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <h3 class="font-malayalam font-extrabold text-lg text-royal-950">
+              <i class="fa-solid fa-circle-plus text-emerald-600 mr-1.5"></i> പോയിന്റ് ചേർക്കുക (മത്സര ഇനം തിരിച്ച്)
+            </h3>
+            <p class="font-malayalam text-xs text-slate-500">ആദ്യം വിഭാഗം തിരഞ്ഞെടുക്കുക, തുടർന്ന് മത്സര ഇനത്തിൽ ക്ലിക്ക് ചെയ്ത് ആ ഇനത്തിൽ രജിസ്റ്റർ ചെയ്ത കുട്ടികളുടെ പോയിന്റ് രേഖപ്പെടുത്തുക.</p>
+          </div>
+        </div>
+
+        <!-- Organizer PIN Unlock Gate -->
+        <div id="points-pin-gate" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="font-malayalam text-xs text-amber-950">
+            <p class="font-extrabold text-sm"><i class="fa-solid fa-lock text-amber-600 mr-1"></i> പോയിന്റ് ചേർക്കാൻ Organizer PIN നൽകുക</p>
+            <p class="text-amber-800 mt-0.5">PIN നൽകിയാലുടൻ വിഭാഗങ്ങളും മത്സര ഇനങ്ങളും തുറക്കുന്നതാണ് (Default PIN: 2027).</p>
+          </div>
+          <form onsubmit="verifyPointsPin(event)" class="flex items-center gap-2 shrink-0">
+            <input id="points-pin-input" type="password" required placeholder="PIN" class="w-24 text-center font-poppins font-bold text-sm rounded-xl border border-amber-300 bg-white px-3 py-2" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs cursor-pointer">തുറക്കുക</button>
+          </form>
+        </div>
+
+        <!-- Category -> Item -> Students Points Entry Workspace -->
+        <div id="points-entry-workspace" class="hidden space-y-5">
+          <div class="space-y-2">
+            <label class="block font-malayalam font-extrabold text-xs text-royal-950">
+              1. വിഭാഗം തിരഞ്ഞെടുക്കുക (Category):
+            </label>
+            <div id="points-category-buttons" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="font-malayalam font-extrabold text-xs text-royal-950">
+                2. മത്സര ഇനം തിരഞ്ഞെടുക്കുക (<span id="points-selected-cat-label" class="text-crimson-600">സബ്ജൂനിയർ</span>):
+              </label>
+              <span id="points-cat-item-count" class="text-[11px] font-poppins font-bold text-slate-500"></span>
+            </div>
+            <div id="points-category-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          </div>
+
+          <div id="points-item-students-section" class="space-y-3 border-t pt-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-purple-50/70 p-3 rounded-xl border border-purple-200">
+              <div>
+                <span class="text-[10px] font-poppins font-bold uppercase tracking-wider text-royal-700">Selected Competition Item</span>
+                <h4 id="points-active-item-title" class="font-malayalam font-black text-sm sm:text-base text-royal-950">
+                  മുകളിലുള്ള ഒരു മത്സര ഇനത്തിൽ ക്ലിക്ക് ചെയ്യുക
+                </h4>
+              </div>
+              <button id="save-all-item-points-btn" type="button" onclick="saveAllItemStudentPoints()" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow-xs cursor-pointer shrink-0">
+                <i class="fa-solid fa-check-double mr-1"></i> ഈ ഇനത്തിലെ പോയിന്റുകൾ സേവ് ചെയ്യുക
+              </button>
+            </div>
+
+            <div id="registered-students-points-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Bottom A4 Score Sheet Print Section -->
+          <div class="border-t-2 border-dashed border-slate-200 pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-slate-50 p-3.5 rounded-2xl">
+            <div class="font-malayalam text-xs text-slate-700">
+              <p class="font-extrabold text-royal-950"><i class="fa-solid fa-print text-royal-800 mr-1"></i> A4 സ്കോർ ഷീറ്റ് പ്രിന്റ് (Score Sheet)</p>
+              <p class="text-[11px] text-slate-500">തിരഞ്ഞെടുത്ത മത്സര ഇനത്തിന്റെയോ മുഴുവൻ വിഭാഗത്തിന്റെയോ സ്കോർ ഷീറ്റ് A4 പേപ്പറിൽ പ്രിന്റ് ചെയ്യാം.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" onclick="openA4ScoreSheet('item')" class="px-4 py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> ഈ ഇനത്തിന്റെ സ്കോർ ഷീറ്റ് (A4)
+              </button>
+              <button type="button" onclick="openA4ScoreSheet('category')" class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-file-lines"></i> വിഭാഗത്തിന്റെ മുഴുവൻ സ്കോർ ഷീറ്റ് (A4)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MENU 6: OVERALL STANDINGS & ITEM RESULTS -->
+      <div id="mehfil-panel-standings" class="hidden bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-6">
+        <div>
+          <h3 class="font-malayalam font-extrabold text-lg text-royal-950 mb-3">
+            <i class="fa-solid fa-chart-simple text-crimson-600 mr-1.5"></i> ടീം ഓവറോൾ പോയിന്റ് നില (Live Standings)
+          </h3>
+          <div id="overall-leaderboard-list" class="space-y-2.5"></div>
+        </div>
+        <div class="border-t pt-4">
+          <h4 class="font-malayalam font-extrabold text-base text-royal-950 mb-3">
+            <i class="fa-solid fa-user-graduate text-blue-600 mr-1.5"></i> മത്സരാർത്ഥികളുടെ വ്യക്തിഗത പോയിന്റ് നില
+          </h4>
+          <div id="student-leaderboard-list" class="space-y-2"></div>
+        </div>
+        <div class="border-t pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h4 class="font-malayalam font-extrabold text-base text-royal-950">
+              <i class="fa-solid fa-medal text-amber-500 mr-1.5"></i> പ്രസിദ്ധീകരിച്ച മത്സര ഫലങ്ങൾ
+            </h4>
+            <button onclick="switchMehfilTab('add-points')" class="px-3 py-1.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer">
+              <i class="fa-solid fa-plus"></i> ഫലം &amp; പോയിന്റ് ചേർക്കുക
+            </button>
+          </div>
+          <div id="item-results-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
       </div>
     </section>
 
@@ -700,22 +986,43 @@
               </div>
             </div>
 
-            <!-- Logos & Campus Header Photo Upload -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div>
-                <label class="block font-malayalam font-bold text-xs mb-1">ഇടതുവശത്തെ ലോഗോ മാറ്റുക</label>
-                <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'leftLogo')" class="text-xs w-full" />
+            <!-- Header Campus Photo & Dual Logos Upload Section -->
+            <div class="space-y-3.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-malayalam font-extrabold text-sm text-royal-950">
+                  <i class="fa-solid fa-building-columns text-amber-600 mr-1.5"></i> മുകളിലെ കോളേജ് ഫോട്ടോ &amp; ലോഗോകൾ മാറ്റുക
+                </h4>
+                <button type="button" onclick="resetCampusPhoto()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-malayalam font-bold cursor-pointer">
+                  കോളേജ് ഫോട്ടോ Reset
+                </button>
               </div>
-              <div>
-                <label class="block font-malayalam font-bold text-xs mb-1">വലതുവശത്തെ ലോഗോ മാറ്റുക</label>
-                <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'rightLogo')" class="text-xs w-full" />
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-1">
-                  <label class="block font-malayalam font-bold text-xs">മുകളിലെ കോളേജ് ഫോട്ടോ മാറ്റുക</label>
-                  <button type="button" onclick="resetCampusPhoto()" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset</button>
+
+              <!-- Large College Campus Photo Manager with Preview -->
+              <div class="bg-white p-3.5 rounded-xl border border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
+                <div class="w-full h-36 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center">
+                  <img id="preview-campusPhoto" src="images (3)_4.png" alt="College Campus Photo Preview" class="w-full h-full object-cover" />
                 </div>
-                <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'campusPhoto')" class="text-xs w-full" />
+                <div class="space-y-2">
+                  <label class="block font-malayalam font-extrabold text-xs text-royal-950">
+                    ആപ്പിന്റെ മുകളിലുള്ള കോളേജിന്റെ വലിയ ഫോട്ടോ മാറ്റുക
+                  </label>
+                  <p class="font-malayalam text-[11px] text-slate-500">
+                    പുതിയ ഫോട്ടോ തിരഞ്ഞെടുത്താലുടൻ ആപ്പിന്റെ മുകളിൽ തത്സമയം മാറുന്നതാണ്.
+                  </p>
+                  <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'campusPhoto')" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
+                </div>
+              </div>
+
+              <!-- Left & Right Logos -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block font-malayalam font-bold text-xs mb-1">ഇടതുവശത്തെ ലോഗോ മാറ്റുക (Left Logo)</label>
+                  <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'leftLogo')" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white file:font-bold cursor-pointer" />
+                </div>
+                <div>
+                  <label class="block font-malayalam font-bold text-xs mb-1">വലതുവശത്തെ ലോഗോ മാറ്റുക (Right Logo)</label>
+                  <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'rightLogo')" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-bold cursor-pointer" />
+                </div>
               </div>
             </div>
 
@@ -925,9 +1232,9 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- 3. FLOATING BOTTOM ACTION BAR & ADMIN ACCESS                          -->
+  <!-- 3. SINGLE FLOATING BOTTOM ACTION BAR & ADMIN ACCESS                   -->
   <!-- ===================================================================== -->
-  <div style="bottom: max(1.25rem, env(safe-area-inset-bottom));" class="fixed left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-2xl border-2 border-purple-300">
+  <div style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-2xl border-2 border-purple-300">
     <button onclick="openView('home')" title="ഹോം" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-purple-100 text-royal-900 flex items-center justify-center transition cursor-pointer">
       <i class="fa-solid fa-house"></i>
     </button>
@@ -1335,8 +1642,8 @@
       );
     }
 
-    // Helper: Compress uploaded images on Canvas to keep Firestore documents < 1MB
-    function compressImageFile(file, maxWidth = 900, quality = 0.8, preservePng = false) {
+    // Helper: Compress uploaded images safely under Firestore's 1MB document limit
+    function compressImageFile(file, maxWidth = 850, quality = 0.78, preservePng = false) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1352,8 +1659,11 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const mime = preservePng ? 'image/png' : 'image/jpeg';
-            resolve(canvas.toDataURL(mime, quality));
+            let dataUrl = canvas.toDataURL(preservePng ? 'image/png' : 'image/jpeg', quality);
+            if (dataUrl.length > 780000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            }
+            resolve(dataUrl);
           };
           img.src = reader.result;
         };
@@ -1591,9 +1901,13 @@
       if (s.campusPhoto) {
         const cImg = document.getElementById('hero-campus-photo');
         const cFb = document.getElementById('hero-campus-fallback');
+        const pImg = document.getElementById('preview-campusPhoto');
         if (cImg) {
           cImg.src = s.campusPhoto;
           cImg.classList.remove('hidden');
+        }
+        if (pImg) {
+          pImg.src = s.campusPhoto;
         }
         if (cFb) {
           cFb.classList.add('hidden');
@@ -2719,6 +3033,11 @@
       setVal('set-admin-pin', s.adminPin);
       setVal('set-marquee', (s.marqueeItems || []).join(', '));
 
+      const campusPrev = document.getElementById('preview-campusPhoto');
+      if (campusPrev) {
+        campusPrev.src = s.campusPhoto || document.getElementById('hero-campus-photo')?.src || 'images (3)_4.png';
+      }
+
       const cChk = document.getElementById('set-campaign-show-text');
       const sChk = document.getElementById('set-selfie-show-text');
       const wChk = document.getElementById('set-winner-show-text');
@@ -2780,7 +3099,14 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressImageFile(file, 900, 0.8, file.type === 'image/png');
+        const isLogo = key === 'leftLogo' || key === 'rightLogo';
+        const compressed = await compressImageFile(file, isLogo ? 400 : 850, 0.78, isLogo && file.type === 'image/png');
+        appState.settings[key] = compressed;
+        syncAllUI();
+        if (key === 'campusPhoto') {
+          const prev = document.getElementById('preview-campusPhoto');
+          if (prev) prev.src = compressed;
+        }
         await setDoc(doc(db, 'sammeelanam_settings', 'general'), { [key]: compressed }, { merge: true });
         showToast('ചിത്രം Firestore-ൽ അപ്ഡേറ്റ് ചെയ്തു!');
       } catch (err) {
@@ -2791,13 +3117,18 @@
 
     async function resetCampusPhoto() {
       try {
-        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { campusPhoto: '' }, { merge: true });
+        appState.settings.campusPhoto = '';
         const cImg = document.getElementById('hero-campus-photo');
+        const pImg = document.getElementById('preview-campusPhoto');
         if (cImg) {
           cImg.dataset.fbIdx = '0';
           cImg.src = 'images (3)_4.png';
           cImg.classList.remove('hidden');
         }
+        if (pImg) {
+          pImg.src = 'images (3)_4.png';
+        }
+        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { campusPhoto: '' }, { merge: true });
         showToast('കോളേജ് ഫോട്ടോ റീസെറ്റ് ചെയ്തു.');
       } catch (err) {
         console.error(err);
@@ -2808,7 +3139,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressImageFile(file, 850, 0.85, true);
+        const compressed = await compressImageFile(file, 800, 0.82, true);
         await setDoc(doc(db, 'sammeelanam_settings', 'general'), { [key]: compressed }, { merge: true });
         showToast('പുതിയ പോസ്റ്റർ ഫ്രെയിം Firestore-ൽ അപ്‌ലോഡ് ചെയ്തു!');
       } catch (err) {
@@ -2834,7 +3165,7 @@
       if (!file) return;
 
       try {
-        const compressed = await compressImageFile(file, 900, 0.78, false);
+        const compressed = await compressImageFile(file, 850, 0.76, false);
         await addDoc(collection(db, 'sammeelanam_gallery'), {
           caption,
           category,
