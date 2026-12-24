@@ -75,9 +75,23 @@
       }
     };
 
+    window.handleFooterLogoFallback = function () {
+      const img = document.getElementById('footer-irfan-logo');
+      const svg = document.getElementById('footer-irfan-svg');
+      if (!img) return;
+      const altSrc = img.getAttribute('data-alt-src');
+      if (altSrc && !img.dataset.triedAlt) {
+        img.dataset.triedAlt = '1';
+        img.src = altSrc;
+        return;
+      }
+      img.classList.add('hidden');
+      if (svg) svg.classList.remove('hidden');
+    };
+
     // Instant fallback navigation before Firebase module finishes loading
     window.openView = function (viewName) {
-      ['home', 'mehfil', 'location', 'selfie', 'reels', 'gallery', 'campaign', 'admin'].forEach(function (v) {
+      ['home', 'mehfil', 'location', 'selfie', 'reels', 'gallery', 'campaign', 'notices', 'admin'].forEach(function (v) {
         var el = document.getElementById('view-' + v);
         if (el) el.classList.add('hidden');
       });
@@ -455,6 +469,17 @@
           <span class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide">CAMPAIGN POSTER</span>
           <span class="font-malayalam font-bold text-xs sm:text-sm text-purple-800 mt-0.5">ക്യാമ്പയിൻ പോസ്റ്റർ</span>
         </button>
+
+        <!-- 7. NOTICES & DAY PROGRAMS (നോട്ടീസുകൾ & ഡേ പ്രോഗ്രാമുകൾ) -->
+        <button onclick="openView('notices')" class="col-span-2 sm:col-span-3 menu-card rounded-2xl p-4 sm:px-6 sm:py-4 flex items-center justify-center gap-3.5 text-left cursor-pointer">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-crimson-600 text-white icon-squircle flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-calendar-days text-xl sm:text-2xl"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide block">NOTICES &amp; DAY PROGRAMS</span>
+            <span class="font-malayalam font-bold text-xs sm:text-sm text-crimson-600 block">നോട്ടീസുകൾ &amp; ഡേ പ്രോഗ്രാമുകൾ</span>
+          </div>
+        </button>
       </div>
 
       <!-- Scrolling Dark Purple Marquee Ticker -->
@@ -773,6 +798,66 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- VIEW: PHOTO GALLERY (ഫോട്ടോ ഗ്യാലറി - ADMIN ONLY UPLOAD)            -->
+    <!-- =================================================================== -->
+    <section id="view-gallery" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <h2 class="font-malayalam font-black text-xl text-royal-950"><i class="fa-solid fa-images text-emerald-600 mr-2"></i>ഫോട്ടോ ഗ്യാലറി</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="gallery-cat-filter" onchange="renderPublicGallery()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-poppins font-bold">
+              <option value="All">All Photos</option>
+              <option value="Campus">Campus</option>
+              <option value="Promo">Promo</option>
+              <option value="Mehfil">Mehfil-e-Irfan</option>
+            </select>
+            <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
+          </div>
+        </div>
+        <div id="public-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW: NOTICES & DAY PROGRAMS (നോട്ടീസുകൾ & ഡേ പ്രോഗ്രാമുകൾ)        -->
+    <!-- =================================================================== -->
+    <section id="view-notices" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-5">
+      <div class="bg-gradient-to-r from-royal-900 to-crimson-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-poppins font-bold uppercase tracking-wider text-amber-300">Official Announcements &amp; Schedule</span>
+          <h2 class="font-malayalam font-black text-xl sm:text-2xl">നോട്ടീസുകൾ &amp; ഡേ പ്രോഗ്രാമുകൾ</h2>
+        </div>
+        <button onclick="openView('home')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-malayalam font-bold text-xs flex items-center gap-1.5 cursor-pointer shrink-0">
+          <i class="fa-solid fa-arrow-left"></i> ഹോം
+        </button>
+      </div>
+
+      <!-- Official Notices List -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-3.5">
+        <h3 class="font-malayalam font-extrabold text-lg text-royal-950 border-b pb-2">
+          <i class="fa-solid fa-bullhorn text-crimson-600 mr-1.5"></i> ഔദ്യോഗിക നോട്ടീസുകൾ (Notices)
+        </h3>
+        <div id="public-notices-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Day-by-Day Programs List -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+          <h3 class="font-malayalam font-extrabold text-lg text-royal-950">
+            <i class="fa-solid fa-calendar-check text-emerald-600 mr-1.5"></i> ഡേ പ്രോഗ്രാമുകൾ (Day Programs)
+          </h3>
+          <div class="flex flex-wrap gap-1.5 text-xs font-malayalam font-bold">
+            <button onclick="filterDayProgram('All')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer">എല്ലാം</button>
+            <button onclick="filterDayProgram('Day 1')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 1 (ഏപ്രിൽ 16)</button>
+            <button onclick="filterDayProgram('Day 2')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 2 (ഏപ്രിൽ 17)</button>
+            <button onclick="filterDayProgram('Day 3')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 3 (ഏപ്രിൽ 18)</button>
+          </div>
+        </div>
+        <div id="public-day-programs-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- VIEW: LOCATION (സമ്മേളന നഗരി)                                      -->
     <!-- =================================================================== -->
     <section id="view-location" class="hidden max-w-3xl mx-auto px-4 pt-5 space-y-4">
@@ -829,30 +914,6 @@
           <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
         </div>
         <div id="public-reels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- VIEW: PHOTO GALLERY (ഫോട്ടോ ഗ്യാലറി)                                -->
-    <!-- =================================================================== -->
-    <section id="view-gallery" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-          <h2 class="font-malayalam font-black text-xl text-royal-950"><i class="fa-solid fa-images text-emerald-600 mr-2"></i>ഫോട്ടോ ഗ്യാലറി</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="gallery-cat-filter" onchange="renderPublicGallery()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-poppins font-bold">
-              <option value="All">All Photos</option>
-              <option value="Campus">Campus</option>
-              <option value="Promo">Promo</option>
-              <option value="Mehfil">Mehfil-e-Irfan</option>
-            </select>
-            <button onclick="openAdminDirectTab('photos')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-bold text-xs flex items-center gap-1 cursor-pointer">
-              <i class="fa-solid fa-plus"></i> ഫോട്ടോ ചേർക്കുക
-            </button>
-            <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
-          </div>
-        </div>
-        <div id="public-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
       </div>
     </section>
 
@@ -939,6 +1000,8 @@
         <div class="flex flex-wrap gap-2">
           <button data-adm-tab="general" onclick="switchAdminTab('general')" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-royal-900 bg-royal-900 text-white cursor-pointer">പൊതുവിവരങ്ങൾ &amp; ഫ്രെയിം</button>
           <button data-adm-tab="photos" onclick="switchAdminTab('photos')" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">ഫോട്ടോ ഗ്യാലറി</button>
+          <button data-adm-tab="reels" onclick="switchAdminTab('reels')" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">റീൽസ് വീഡിയോ</button>
+          <button data-adm-tab="notices-prog" onclick="switchAdminTab('notices-prog')" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">നോട്ടീസ് &amp; പ്രോഗ്രാം</button>
           <button data-adm-tab="registrations" onclick="switchAdminTab('registrations')" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">രജിസ്ട്രേഷനുകൾ</button>
           <button data-adm-tab="items-sched" onclick="switchAdminTab('items-sched')" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">മത്സര ഇനങ്ങൾ &amp; സമയം</button>
           <button data-adm-tab="results" onclick="switchAdminTab('results')" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">ഫലങ്ങൾ &amp; ടീമുകൾ</button>
@@ -1120,6 +1183,73 @@
           <div id="admin-photos-list" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2"></div>
         </div>
 
+        <!-- ADMIN TAB: REELS VIDEO MANAGER -->
+        <div id="adm-panel-reels" class="hidden bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
+          <h3 class="font-malayalam font-extrabold text-base text-royal-950">റീൽസ് വീഡിയോകൾ &amp; വീഡിയോ ലിങ്കുകൾ ചേർക്കുക / നീക്കം ചെയ്യുക</h3>
+          <form onsubmit="addReelItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-malayalam font-bold text-xs mb-1">വീഡിയോ തലക്കെട്ട് (Title) *</label>
+              <input id="adm-reel-title" type="text" required placeholder="ഉദാ: ഡയമണ്ട് ജൂബിലി പ്രൊമോ വീഡിയോ" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
+            </div>
+            <div>
+              <label class="block font-poppins font-bold text-xs mb-1">Duration (ഉദാ: 0:45)</label>
+              <input id="adm-reel-duration" type="text" placeholder="0:45" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-malayalam font-bold text-xs mb-1">വീഡിയോ ലിങ്ക് (YouTube / Instagram / Direct Video URL)</label>
+              <input id="adm-reel-url" type="url" placeholder="https://www.youtube.com/watch?v=... അല്ലെങ്കിൽ Instagram Reel ലിങ്ക്" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-malayalam font-bold text-xs mb-1">അല്ലെങ്കിൽ ചെറിയ വീഡിയോ ഫയൽ അപ്‌ലോഡ് ചെയ്യുക (Optional, Max 750KB)</label>
+              <input id="adm-reel-file" type="file" accept="video/*" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-rose-600 file:text-white file:font-bold cursor-pointer" />
+            </div>
+            <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-malayalam font-bold text-xs cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i> റീൽസ് വീഡിയോ ചേർക്കുക
+            </button>
+          </form>
+          <div id="admin-reels-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
+        </div>
+
+        <!-- ADMIN TAB: NOTICES & DAY PROGRAMS MANAGER -->
+        <div id="adm-panel-notices-prog" class="hidden bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-6">
+          <!-- Notices Manager -->
+          <div class="space-y-3">
+            <h3 class="font-malayalam font-extrabold text-base text-royal-950">
+              <i class="fa-solid fa-bullhorn text-crimson-600 mr-1.5"></i> പുതിയ നോട്ടീസ് ചേർക്കുക (Notices)
+            </h3>
+            <form onsubmit="addNoticeItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="adm-notice-title" type="text" required placeholder="നോട്ടീസ് തലക്കെട്ട് *" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
+              <input id="adm-notice-date" type="text" required placeholder="തീയതി (ഉദാ: 2027 ഏപ്രിൽ 16)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
+              <textarea id="adm-notice-body" rows="2" required placeholder="നോട്ടീസിന്റെ പൂർണ്ണ വിവരങ്ങൾ *" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam"></textarea>
+              <label class="flex items-center gap-2 text-xs font-malayalam font-bold text-slate-700 cursor-pointer">
+                <input id="adm-notice-important" type="checkbox" class="rounded text-crimson-600" />
+                <span>പ്രധാന അറിയിപ്പായി (Important) അടയാളപ്പെടുത്തുക</span>
+              </label>
+              <button type="submit" class="py-2 px-4 rounded-xl bg-royal-900 text-white font-malayalam font-bold text-xs cursor-pointer">നോട്ടീസ് പ്രസിദ്ധീകരിക്കുക</button>
+            </form>
+            <div id="admin-notices-list" class="space-y-2 pt-1"></div>
+          </div>
+
+          <!-- Day Programs Manager -->
+          <div class="border-t pt-4 space-y-3">
+            <h3 class="font-malayalam font-extrabold text-base text-royal-950">
+              <i class="fa-solid fa-calendar-days text-emerald-600 mr-1.5"></i> പുതിയ ഡേ പ്രോഗ്രാം ചേർക്കുക (Day Programs)
+            </h3>
+            <form onsubmit="addDayProgramItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <select id="adm-dp-day" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam font-bold">
+                <option value="Day 1 • 2027 ഏപ്രിൽ 16">Day 1 • 2027 ഏപ്രിൽ 16</option>
+                <option value="Day 2 • 2027 ഏപ്രിൽ 17">Day 2 • 2027 ഏപ്രിൽ 17</option>
+                <option value="Day 3 • 2027 ഏപ്രിൽ 18">Day 3 • 2027 ഏപ്രിൽ 18</option>
+              </select>
+              <input id="adm-dp-time" type="text" required placeholder="സമയം (10:00 AM)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins" />
+              <input id="adm-dp-title" type="text" required placeholder="പ്രോഗ്രാമിന്റെ പേര് *" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
+              <input id="adm-dp-venue" type="text" required placeholder="വേദി / വിശദാംശം *" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
+              <button type="submit" class="sm:col-span-4 py-2 rounded-xl bg-emerald-600 text-white font-malayalam font-bold text-xs cursor-pointer">ഡേ പ്രോഗ്രാം ചേർക്കുക</button>
+            </form>
+            <div id="admin-day-programs-list" class="space-y-2 pt-1"></div>
+          </div>
+        </div>
+
         <!-- ADMIN TAB 3: REGISTRATIONS -->
         <div id="adm-panel-registrations" class="hidden bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
           <div class="flex items-center justify-between">
@@ -1229,6 +1359,38 @@
         </div>
       </div>
     </section>
+
+    <!-- =================================================================== -->
+    <!-- APP FOOTER WITH IRFAN 2027 LOGO & COLLEGE ADDRESS                   -->
+    <!-- =================================================================== -->
+    <footer class="max-w-4xl mx-auto px-4 pt-8 pb-6 text-center space-y-2">
+      <div class="flex justify-center">
+        <img
+          id="footer-irfan-logo"
+          src="irfan2027_2.png"
+          data-alt-src="irfan2027.png"
+          onerror="handleFooterLogoFallback()"
+          alt="Irfan 2027 Logo"
+          class="h-20 sm:h-24 w-auto object-contain drop-shadow-md"
+        />
+        <svg id="footer-irfan-svg" viewBox="0 0 360 120" class="h-20 sm:h-24 w-auto hidden drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="irfanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F59E0B"/>
+              <stop offset="35%" stop-color="#EC4899"/>
+              <stop offset="68%" stop-color="#0EA5E9"/>
+              <stop offset="100%" stop-color="#7C3AED"/>
+            </linearGradient>
+          </defs>
+          <path d="M55 95 Q180 72 305 88" stroke="#F97316" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <text x="180" y="62" text-anchor="middle" fill="url(#irfanGrad)" stroke="#1E1B4B" stroke-width="3" paint-order="stroke" font-family="Noto Sans Malayalam, sans-serif" font-weight="900" font-size="44">ഇർഫാൻ</text>
+          <text x="180" y="106" text-anchor="middle" fill="#FACC15" stroke="#1E1B4B" stroke-width="3" paint-order="stroke" font-family="Poppins, sans-serif" font-weight="900" font-size="36">2027</text>
+        </svg>
+      </div>
+      <p class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide">
+        Noorul Irfan Arabic Collage, Kunnatheri, Aluva-6
+      </p>
+    </footer>
   </main>
 
   <!-- ===================================================================== -->
@@ -1496,6 +1658,27 @@
       reels: [
         { id: 'v1', title: 'ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ ഒഫീഷ്യൽ ടീസർ', duration: '0:45', url: 'https://www.youtube.com/results?search_query=Madrasa+Noorul+Irfan+Arabic+College+Aluva' },
         { id: 'v2', title: 'സൂഫികൾ ദീനിന്റെ കാവലാൾ — പ്രമേയ പ്രഭാഷണം', duration: '1:20', url: 'https://www.youtube.com/results?search_query=Noorul+Irfan+Aluva+Convocation' }
+      ],
+      notices: [
+        {
+          id: 'n1',
+          title: 'ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ സ്വാഗതസംഘം അറിയിപ്പ്',
+          date: '2027 ഏപ്രിൽ 16, 17, 18',
+          body: 'മദ്രസ നൂറുൽ ഇർഫാൻ അറബിക് കോളേജ് ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ സമ്മേളനത്തിലേക്ക് ഏവരെയും സ്നേഹപൂർവ്വം സ്വാഗതം ചെയ്യുന്നു.',
+          important: true
+        },
+        {
+          id: 'n2',
+          title: 'മെഹ്‌ഫിലെ ഇർഫാൻ മത്സരാർത്ഥികൾക്കുള്ള നിർദ്ദേശം',
+          date: '2027 ഏപ്രിൽ 14, 15',
+          body: 'മത്സരാർത്ഥികൾ മത്സര സമയത്തിന് 30 മിനിറ്റ് മുമ്പ് രജിസ്ട്രേഷൻ കൗണ്ടറിൽ റിപ്പോർട്ട് ചെയ്യേണ്ടതാണ്.',
+          important: false
+        }
+      ],
+      dayPrograms: [
+        { id: 'dp1', day: 'Day 1 • 2027 ഏപ്രിൽ 16', time: '04:00 PM', title: 'ഡയമണ്ട് ജൂബിലി സമ്മേളന ഉദ്ഘാടന സമ്മേളനം', venue: 'പ്രധാന വേദി • നൂറുൽ ഇർഫാൻ നഗർ' },
+        { id: 'dp2', day: 'Day 2 • 2027 ഏപ്രിൽ 17', time: '10:00 AM', title: 'പണ്ഡിത സമ്മേളനം & പ്രഭാഷണ വേദി', venue: 'പ്രധാന വേദി • നൂറുൽ ഇർഫാൻ നഗർ' },
+        { id: 'dp3', day: 'Day 3 • 2027 ഏപ്രിൽ 18', time: '06:30 PM', title: '7th കോൺവൊക്കേഷൻ സനദ് ദാന സമ്മേളനം & സമാപന ദുആ', venue: 'പ്രധാന വേദി • നൂറുൽ ഇർഫാൻ നഗർ' }
       ]
     };
 
@@ -1506,6 +1689,7 @@
     let selectedPointsItemId = null;
     let pendingAdminTab = null;
     let currentScheduleFilter = 'All';
+    let currentDayProgFilter = 'All';
     let deferredInstallPrompt = null;
     const croppers = { campaign: null, winner: null };
     const croppedDataUrls = { campaign: null, winner: null, selfie: null };
@@ -1637,8 +1821,39 @@
             appState.reels = JSON.parse(JSON.stringify(defaultState.reels));
           }
           renderPublicReels();
+          if (isAdminAuthenticated) renderAdminReels();
         },
         (err) => console.error('Firestore reels error:', err)
+      );
+
+      // 8. Official Notices
+      onSnapshot(
+        collection(db, 'sammeelanam_notices'),
+        (snap) => {
+          if (!snap.empty) {
+            appState.notices = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          } else {
+            appState.notices = JSON.parse(JSON.stringify(defaultState.notices));
+          }
+          renderPublicNoticesAndDayPrograms();
+          if (isAdminAuthenticated) renderAdminNoticesAndDayPrograms();
+        },
+        (err) => console.error('Firestore notices error:', err)
+      );
+
+      // 9. Day Programs
+      onSnapshot(
+        collection(db, 'sammeelanam_day_programs'),
+        (snap) => {
+          if (!snap.empty) {
+            appState.dayPrograms = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          } else {
+            appState.dayPrograms = JSON.parse(JSON.stringify(defaultState.dayPrograms));
+          }
+          renderPublicNoticesAndDayPrograms();
+          if (isAdminAuthenticated) renderAdminNoticesAndDayPrograms();
+        },
+        (err) => console.error('Firestore day programs error:', err)
       );
     }
 
@@ -1730,7 +1945,7 @@
     // NAVIGATION & VIEW SWITCHING
     // =========================================================================
     function openView(viewName) {
-      const views = ['home', 'mehfil', 'location', 'selfie', 'reels', 'gallery', 'campaign', 'admin'];
+      const views = ['home', 'mehfil', 'location', 'selfie', 'reels', 'gallery', 'campaign', 'notices', 'admin'];
       views.forEach((v) => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
@@ -1753,6 +1968,8 @@
         renderPublicGallery();
       } else if (viewName === 'campaign') {
         renderCampaignPoster();
+      } else if (viewName === 'notices') {
+        renderPublicNoticesAndDayPrograms();
       } else if (viewName === 'admin') {
         if (isAdminAuthenticated) {
           document.getElementById('admin-login-box')?.classList.add('hidden');
@@ -1901,13 +2118,9 @@
       if (s.campusPhoto) {
         const cImg = document.getElementById('hero-campus-photo');
         const cFb = document.getElementById('hero-campus-fallback');
-        const pImg = document.getElementById('preview-campusPhoto');
         if (cImg) {
           cImg.src = s.campusPhoto;
           cImg.classList.remove('hidden');
-        }
-        if (pImg) {
-          pImg.src = s.campusPhoto;
         }
         if (cFb) {
           cFb.classList.add('hidden');
@@ -2704,6 +2917,101 @@
     }
 
     // =========================================================================
+    // REELS, NOTICES, DAY PROGRAMS & PHOTO GALLERY
+    // =========================================================================
+    function renderPublicReels() {
+      const grid = document.getElementById('public-reels-grid');
+      if (!grid) return;
+      if (!appState.reels.length) {
+        grid.innerHTML = '<p class="col-span-full text-center font-malayalam text-xs text-slate-500 py-6">റീൽസ് വീഡിയോകൾ ഉടൻ അപ്‌ലോഡ് ചെയ്യുന്നതാണ്.</p>';
+        return;
+      }
+      grid.innerHTML = appState.reels.map((r) => {
+        const isUploadedVideo = typeof r.url === 'string' && r.url.startsWith('data:video');
+        if (isUploadedVideo) {
+          return `
+            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-royal-950 text-white shadow space-y-2">
+              <video src="${escapeHtml(r.url)}" controls playsinline class="w-full h-48 object-cover bg-black"></video>
+              <div class="p-3 flex items-center justify-between gap-2">
+                <h4 class="font-malayalam font-extrabold text-xs sm:text-sm">${escapeHtml(r.title)}</h4>
+                <span class="px-2 py-0.5 rounded bg-rose-600 font-poppins font-bold text-[10px] shrink-0">${escapeHtml(r.duration || 'REEL')}</span>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="p-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-royal-950 to-royal-800 text-white flex items-center justify-between gap-3 shadow hover:scale-[1.01] transition">
+            <div class="space-y-1">
+              <span class="px-2 py-0.5 rounded bg-rose-600 font-poppins font-bold text-[10px]">REEL • ${escapeHtml(r.duration || '0:45')}</span>
+              <h4 class="font-malayalam font-extrabold text-sm">${escapeHtml(r.title)}</h4>
+            </div>
+            <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-play text-amber-300"></i>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function filterDayProgram(dayPrefix) {
+      currentDayProgFilter = dayPrefix;
+      document.querySelectorAll('.day-prog-btn').forEach((btn) => {
+        const active = (dayPrefix === 'All' && btn.textContent.trim() === 'എല്ലാം') ||
+          (dayPrefix !== 'All' && btn.textContent.includes(dayPrefix));
+        btn.className = active
+          ? 'day-prog-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer'
+          : 'day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer';
+      });
+      renderPublicNoticesAndDayPrograms();
+    }
+
+    function renderPublicNoticesAndDayPrograms() {
+      const noticesList = document.getElementById('public-notices-list');
+      if (noticesList) {
+        if (!appState.notices.length) {
+          noticesList.innerHTML = '<p class="text-center font-malayalam text-xs text-slate-500 py-4">പുതിയ നോട്ടീസുകൾ ലഭ്യമല്ല.</p>';
+        } else {
+          noticesList.innerHTML = appState.notices.map((n) => `
+            <div class="p-3.5 rounded-xl border ${n.important ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-slate-50'} space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(n.title)}</span>
+                <div class="flex items-center gap-1.5">
+                  ${n.important ? '<span class="px-2 py-0.5 rounded bg-crimson-600 text-white font-poppins font-bold text-[10px]">IMPORTANT</span>' : ''}
+                  <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-royal-900 font-malayalam font-bold text-[11px]">${escapeHtml(n.date)}</span>
+                </div>
+              </div>
+              <p class="font-malayalam text-xs text-slate-700 leading-relaxed">${escapeHtml(n.body)}</p>
+            </div>
+          `).join('');
+        }
+      }
+
+      const dpList = document.getElementById('public-day-programs-list');
+      if (dpList) {
+        const filtered = appState.dayPrograms.filter((dp) =>
+          currentDayProgFilter === 'All' || (dp.day || '').startsWith(currentDayProgFilter)
+        );
+        if (!filtered.length) {
+          dpList.innerHTML = '<p class="text-center font-malayalam text-xs text-slate-500 py-4">ഈ ദിവസത്തെ പ്രോഗ്രാമുകൾ ഉടൻ ചേർക്കുന്നതാണ്.</p>';
+        } else {
+          dpList.innerHTML = filtered.map((dp) => `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-malayalam font-bold text-emerald-700">
+                  <span><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(dp.day)}</span>
+                  <span>•</span>
+                  <span class="text-royal-800"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(dp.time)}</span>
+                </div>
+                <h4 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(dp.title)}</h4>
+                <p class="font-malayalam text-xs text-slate-600"><i class="fa-solid fa-location-dot text-crimson-600 mr-1"></i>${escapeHtml(dp.venue)}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    // =========================================================================
     // CROPPER.JS & HTML5 CANVAS GENERATORS (CAMPAIGN, WINNER, SELFIE)
     // =========================================================================
     function loadImageIntoCropper(e, type) {
@@ -2919,24 +3227,8 @@
     }
 
     // =========================================================================
-    // REELS & PHOTO GALLERY
+    // PHOTO GALLERY & LIGHTBOX
     // =========================================================================
-    function renderPublicReels() {
-      const grid = document.getElementById('public-reels-grid');
-      if (!grid) return;
-      grid.innerHTML = appState.reels.map((r) => `
-        <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="p-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-royal-950 to-royal-800 text-white flex items-center justify-between gap-3 shadow hover:scale-[1.01] transition">
-          <div class="space-y-1">
-            <span class="px-2 py-0.5 rounded bg-rose-600 font-poppins font-bold text-[10px]">REEL • ${escapeHtml(r.duration || '0:45')}</span>
-            <h4 class="font-malayalam font-extrabold text-sm">${escapeHtml(r.title)}</h4>
-          </div>
-          <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-play text-amber-300"></i>
-          </div>
-        </a>
-      `).join('');
-    }
-
     function renderPublicGallery() {
       const grid = document.getElementById('public-gallery-grid');
       if (!grid) return;
@@ -3007,7 +3299,7 @@
     }
 
     function switchAdminTab(tabName) {
-      ['general', 'photos', 'registrations', 'items-sched', 'results'].forEach((t) => {
+      ['general', 'photos', 'reels', 'notices-prog', 'registrations', 'items-sched', 'results'].forEach((t) => {
         document.getElementById(`adm-panel-${t}`)?.classList.add('hidden');
       });
       document.getElementById(`adm-panel-${tabName}`)?.classList.remove('hidden');
@@ -3059,6 +3351,8 @@
       });
 
       renderAdminPhotos();
+      renderAdminReels();
+      renderAdminNoticesAndDayPrograms();
       renderAdminRegistrations();
       renderAdminItemsAndSchedule();
       renderAdminResultsAndTeams();
@@ -3201,6 +3495,158 @@
         showToast('ഫോട്ടോ നീക്കം ചെയ്തു.');
       } catch (err) {
         console.error(err);
+      }
+    }
+
+    async function addReelItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('adm-reel-title').value.trim();
+      const duration = document.getElementById('adm-reel-duration').value.trim() || '0:45';
+      const urlInput = document.getElementById('adm-reel-url').value.trim();
+      const fileInput = document.getElementById('adm-reel-file');
+      const file = fileInput?.files?.[0];
+
+      let finalUrl = urlInput;
+      if (file) {
+        if (file.size > 750 * 1024) {
+          showToast('വീഡിയോ ഫയൽ 750KB-യിൽ കൂടുതലാണ്! YouTube/Instagram ലിങ്ക് നൽകുക.', true);
+          return;
+        }
+        finalUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (!finalUrl) {
+        showToast('വീഡിയോ ലിങ്ക് നൽകുക അല്ലെങ്കിൽ ചെറിയ വീഡിയോ ഫയൽ തിരഞ്ഞെടുക്കുക!', true);
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, 'sammeelanam_reels'), {
+          title,
+          duration,
+          url: finalUrl,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('പുതിയ റീൽസ് വീഡിയോ Firestore-ൽ ചേർത്തു!');
+      } catch (err) {
+        console.error(err);
+        showToast('വീഡിയോ ചേർക്കുന്നതിൽ പിശക്!', true);
+      }
+    }
+
+    async function deleteReelItem(id) {
+      if (!(await customConfirm('ഈ റീൽസ് വീഡിയോ നീക്കം ചെയ്യട്ടെ?'))) return;
+      try {
+        await deleteDoc(doc(db, 'sammeelanam_reels', id));
+        showToast('റീൽസ് വീഡിയോ നീക്കം ചെയ്തു.');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderAdminReels() {
+      const list = document.getElementById('admin-reels-list');
+      if (!list) return;
+      list.innerHTML = appState.reels.map((r) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <strong class="font-malayalam block truncate text-royal-950">${escapeHtml(r.title)}</strong>
+            <span class="font-poppins text-[10px] text-slate-500 block truncate">${escapeHtml(r.duration || '0:45')} • ${r.url?.startsWith('data:') ? 'Uploaded Video' : escapeHtml(r.url)}</span>
+          </div>
+          <button onclick="deleteReelItem('${escapeHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function addNoticeItem(e) {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, 'sammeelanam_notices'), {
+          title: document.getElementById('adm-notice-title').value.trim(),
+          date: document.getElementById('adm-notice-date').value.trim(),
+          body: document.getElementById('adm-notice-body').value.trim(),
+          important: document.getElementById('adm-notice-important').checked,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('പുതിയ നോട്ടീസ് Firestore-ൽ പ്രസിദ്ധീകരിച്ചു!');
+      } catch (err) {
+        console.error(err);
+        showToast('നോട്ടീസ് ചേർക്കുന്നതിൽ പിശക്!', true);
+      }
+    }
+
+    async function deleteNoticeItem(id) {
+      if (!(await customConfirm('ഈ നോട്ടീസ് നീക്കം ചെയ്യട്ടെ?'))) return;
+      try {
+        await deleteDoc(doc(db, 'sammeelanam_notices', id));
+        showToast('നോട്ടീസ് നീക്കം ചെയ്തു.');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function addDayProgramItem(e) {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, 'sammeelanam_day_programs'), {
+          day: document.getElementById('adm-dp-day').value,
+          time: document.getElementById('adm-dp-time').value.trim(),
+          title: document.getElementById('adm-dp-title').value.trim(),
+          venue: document.getElementById('adm-dp-venue').value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('പുതിയ ഡേ പ്രോഗ്രാം Firestore-ൽ ചേർത്തു!');
+      } catch (err) {
+        console.error(err);
+        showToast('ഡേ പ്രോഗ്രാം ചേർക്കുന്നതിൽ പിശക്!', true);
+      }
+    }
+
+    async function deleteDayProgramItem(id) {
+      if (!(await customConfirm('ഈ ഡേ പ്രോഗ്രാം നീക്കം ചെയ്യട്ടെ?'))) return;
+      try {
+        await deleteDoc(doc(db, 'sammeelanam_day_programs', id));
+        showToast('ഡേ പ്രോഗ്രാം നീക്കം ചെയ്തു.');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderAdminNoticesAndDayPrograms() {
+      const nList = document.getElementById('admin-notices-list');
+      if (nList) {
+        nList.innerHTML = appState.notices.map((n) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
+            <div class="min-w-0">
+              <strong class="block truncate text-royal-950">${escapeHtml(n.title)} (${escapeHtml(n.date)})</strong>
+              <span class="text-[11px] text-slate-600 line-clamp-1">${escapeHtml(n.body)}</span>
+            </div>
+            <button onclick="deleteNoticeItem('${escapeHtml(n.id)}')" class="text-rose-600 px-2 py-1 cursor-pointer shrink-0"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+      }
+
+      const dpList = document.getElementById('admin-day-programs-list');
+      if (dpList) {
+        dpList.innerHTML = appState.dayPrograms.map((dp) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
+            <div class="min-w-0">
+              <strong class="block truncate text-royal-950">${escapeHtml(dp.title)}</strong>
+              <span class="text-[11px] text-slate-600">${escapeHtml(dp.day)} • ${escapeHtml(dp.time)} • ${escapeHtml(dp.venue)}</span>
+            </div>
+            <button onclick="deleteDayProgramItem('${escapeHtml(dp.id)}')" class="text-rose-600 px-2 py-1 cursor-pointer shrink-0"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
       }
     }
 
@@ -3467,6 +3913,13 @@
       resetAssetFrame,
       addGalleryPhoto,
       deletePhoto,
+      addReelItem,
+      deleteReelItem,
+      filterDayProgram,
+      addNoticeItem,
+      deleteNoticeItem,
+      addDayProgramItem,
+      deleteDayProgramItem,
       exportRegistrationsCsv,
       addCompetitionItem,
       deleteCompetitionItem,
@@ -3486,6 +3939,7 @@
     renderRegItemCheckboxes();
     renderPublicItems();
     renderPublicSchedule();
+    renderPublicNoticesAndDayPrograms();
     renderStandings();
     initFirestoreListeners();
   </script>
