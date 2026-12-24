@@ -93,6 +93,26 @@
       }
     };
 
+    window.handleCampaignFrameFallback = function () {
+      const img = document.getElementById('campaign-frame-overlay-img');
+      const fallbackLayer = document.getElementById('campaign-default-frame-layer');
+      if (!img) return;
+      const mode = img.dataset.mode || 'single';
+      const fallbacks = mode === 'group'
+        ? ['single-group.png', 'group-frame.png', 'campaign_group.png', './campaign-group.png']
+        : ['single-frame.png', 'campaign_single.png', './campaign-single.png'];
+      const idx = parseInt(img.dataset.fbIdx || '0', 10);
+      if (idx < fallbacks.length) {
+        img.dataset.fbIdx = String(idx + 1);
+        img.src = fallbacks[idx];
+        return;
+      }
+      img.classList.add('hidden');
+      if (fallbackLayer) {
+        fallbackLayer.classList.remove('hidden');
+      }
+    };
+
     // Instant fallback navigation before Firebase module finishes loading
     window.openView = function (viewName) {
       ['home', 'mehfil', 'location', 'selfie', 'reels', 'gallery', 'campaign', 'notices', 'admin'].forEach(function (v) {
@@ -972,8 +992,54 @@
               <i class="fa-solid fa-download mr-1.5"></i> ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
             </button>
           </div>
-          <div class="bg-slate-100 rounded-2xl p-3 flex justify-center">
-            <canvas id="campaign-canvas" width="800" height="960" class="w-full max-w-sm rounded-xl shadow-lg bg-royal-950"></canvas>
+          <!-- Image-Tag Layered Campaign Poster Preview Stage -->
+          <div class="bg-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <div id="campaign-poster-stage" class="relative w-full max-w-sm aspect-[5/6] rounded-xl shadow-lg overflow-hidden bg-gradient-to-br from-[#270530] via-[#4A0E4E] to-[#7C144E] select-none">
+              <!-- Layer 1: User Photo (Circle for Single / Wide 16:9 Box for Group) -->
+              <div id="campaign-user-photo-slot" class="absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 w-[48%] aspect-square rounded-full border-4 border-amber-300 bg-[#3B0A45] overflow-hidden flex items-center justify-center z-0 shadow-inner">
+                <img id="campaign-user-photo-layer" alt="Uploaded Participant Photo" class="hidden w-full h-full object-cover" />
+                <span id="campaign-user-photo-placeholder" class="font-malayalam font-bold text-xs sm:text-sm text-amber-300 text-center px-2">നിങ്ങളുടെ ഫോട്ടോ</span>
+              </div>
+
+              <!-- Layer 2: Direct <img> Tag for Campaign Frame (campaign-single.png / campaign-group.png) -->
+              <img
+                id="campaign-frame-overlay-img"
+                src="campaign-single.png"
+                data-mode="single"
+                onload="this.classList.remove('hidden'); document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');"
+                onerror="handleCampaignFrameFallback()"
+                alt="Campaign Poster Frame"
+                class="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
+              />
+
+              <!-- Layer 2B: Fallback Frame when GitHub PNG is not yet uploaded -->
+              <div id="campaign-default-frame-layer" class="hidden absolute inset-3 border-2 border-amber-300/60 pointer-events-none z-10 flex flex-col justify-between items-center py-3 px-2 text-center">
+                <div class="space-y-0.5">
+                  <p id="camp-fb-slogan" class="font-malayalam font-bold text-[10px] sm:text-xs text-amber-300">സൂഫികൾ ദീനിന്റെ കാവലാൾ</p>
+                  <p id="camp-fb-college" class="font-poppins font-black text-xs sm:text-sm text-white uppercase tracking-tight">MADRASA NOORUL IRFAN ARABIC COLLEGE</p>
+                  <p id="camp-fb-event" class="font-malayalam font-extrabold text-xs sm:text-sm text-amber-200">ഡയമണ്ട് ജൂബിലി &amp; 7th കോൺവൊക്കേഷൻ</p>
+                </div>
+                <div class="bg-emerald-600 text-white font-malayalam font-bold text-[10px] sm:text-xs px-3 py-1 rounded-md shadow">
+                  2027 ഏപ്രിൽ 16, 17, 18 • കുന്നത്തേരി, ആലുവ
+                </div>
+              </div>
+
+              <!-- Layer 3: Participant Badge, Name & Place Overlay -->
+              <div id="campaign-text-overlay-layer" class="absolute inset-x-3 bottom-[13%] z-20 flex flex-col items-center text-center pointer-events-none">
+                <span id="camp-overlay-badge" class="bg-crimson-600 text-white font-malayalam font-bold text-[10px] sm:text-xs px-3 py-0.5 rounded shadow">
+                  I SUPPORT • ഞാൻ പങ്കെടുക്കും
+                </span>
+                <p id="camp-overlay-name" class="font-malayalam font-black text-base sm:text-lg text-white drop-shadow mt-1 leading-tight">
+                  നിങ്ങളുടെ പേര്
+                </p>
+                <p id="camp-overlay-place" class="font-malayalam font-bold text-xs sm:text-sm text-amber-300 drop-shadow leading-tight">
+                  ആലുവ, കുന്നത്തേരി
+                </p>
+              </div>
+            </div>
+            <p class="mt-2 text-[10px] font-poppins text-slate-500 text-center">
+              Frame Source: <code id="camp-active-src-label" class="font-bold text-royal-800">campaign-single.png</code>
+            </p>
           </div>
         </div>
       </div>
@@ -1126,12 +1192,12 @@
                 <!-- 1. Campaign Single Frame (ഞാൻ പങ്കെടുക്കും) -->
                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="font-malayalam font-extrabold text-xs text-royal-950">1. ഞാൻ പങ്കെടുക്കും (Single Photo Frame)</span>
+                    <span class="font-malayalam font-extrabold text-xs text-royal-950">1. ഞാൻ പങ്കെടുക്കും (campaign-single.png)</span>
                     <button type="button" onclick="resetAssetFrame('campaignFrame')" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset Default</button>
                   </div>
                   <div class="w-full h-36 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
                     <img id="preview-campaignFrame" alt="Single Campaign Frame Preview" class="hidden w-full h-full object-contain" />
-                    <span id="placeholder-campaignFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">Default Single Frame സജീവമാണ് (800×960 PNG)</span>
+                    <span id="placeholder-campaignFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">GitHub-ലെ <strong>campaign-single.png</strong> (അല്ലെങ്കിൽ ഇവിടെ അപ്‌ലോഡ് ചെയ്യുക)</span>
                   </div>
                   <input type="file" accept="image/*" onchange="uploadPosterTemplate(event, 'campaignFrame')" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
                   <label class="flex items-center gap-2 text-[11px] font-malayalam text-slate-700 cursor-pointer">
@@ -1143,12 +1209,12 @@
                 <!-- 2. Campaign Group Frame (ഞങ്ങൾ പങ്കെടുക്കും - Wide Group Photo) -->
                 <div class="bg-white p-3.5 rounded-xl border border-purple-200 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="font-malayalam font-extrabold text-xs text-crimson-700">2. ഞങ്ങൾ പങ്കെടുക്കും (Group Photo Frame)</span>
+                    <span class="font-malayalam font-extrabold text-xs text-crimson-700">2. ഞങ്ങൾ പങ്കെടുക്കും (campaign-group.png)</span>
                     <button type="button" onclick="resetAssetFrame('campaignGroupFrame')" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset Default</button>
                   </div>
                   <div class="w-full h-36 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
                     <img id="preview-campaignGroupFrame" alt="Group Campaign Frame Preview" class="hidden w-full h-full object-contain" />
-                    <span id="placeholder-campaignGroupFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">Default Group Frame സജീവമാണ് (നീളത്തിലുള്ള ഗ്രൂപ്പ് ഫോട്ടോ 16:9)</span>
+                    <span id="placeholder-campaignGroupFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">GitHub-ലെ <strong>campaign-group.png</strong> (നീളത്തിലുള്ള ഗ്രൂപ്പ് ഫോട്ടോ 16:9)</span>
                   </div>
                   <input type="file" accept="image/*" onchange="uploadPosterTemplate(event, 'campaignGroupFrame')" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-crimson-600 file:text-white file:font-bold cursor-pointer" />
                   <p class="text-[10px] font-malayalam text-slate-500">നീളത്തിലുള്ള ഗ്രൂപ്പ് ഫോട്ടോയ്ക്ക് അനുയോജ്യമായ Transparent PNG ഫ്രെയിം അപ്‌ലോഡ് ചെയ്യുക.</p>
@@ -2110,6 +2176,9 @@
       setText('hero-event-title', s.eventTitle);
       setText('hero-date-month', s.dateMonth);
       setText('hero-venue-line', s.venueLine);
+      setText('camp-fb-slogan', s.slogan);
+      setText('camp-fb-college', (s.collegeName || '').toUpperCase());
+      setText('camp-fb-event', s.eventTitle);
 
       if (s.leftLogo) {
         const lImg = document.getElementById('header-left-logo');
@@ -2182,6 +2251,8 @@
           appState.teams.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
         if (prev) sel.value = prev;
       });
+
+      renderCampaignPoster();
     }
 
     // =========================================================================
@@ -2947,37 +3018,43 @@
     }
 
     // =========================================================================
-    // CROPPER.JS & HTML5 CANVAS GENERATORS (SINGLE, GROUP, WINNER, SELFIE)
+    // CROPPER.JS & CAMPAIGN POSTER (SINGLE & GROUP)
     // =========================================================================
     function setCampaignMode(mode) {
       campaignMode = mode === 'group' ? 'group' : 'single';
+      const isGroup = campaignMode === 'group';
+
       const singleBtn = document.getElementById('camp-mode-single-btn');
       const groupBtn = document.getElementById('camp-mode-group-btn');
-      const photoLbl = document.getElementById('campaign-photo-label');
-      const nameLbl = document.getElementById('campaign-name-label');
-      const nameInp = document.getElementById('campaign-name-input');
-      const fileInp = document.getElementById('campaign-file-input');
-
-      if (campaignMode === 'single') {
-        if (singleBtn) singleBtn.className = 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer';
-        if (groupBtn) groupBtn.className = 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
-        if (photoLbl) photoLbl.textContent = '1. നിങ്ങളുടെ സിംഗിൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (ഞാൻ പങ്കെടുക്കും)';
-        if (nameLbl) nameLbl.textContent = '2. നിങ്ങളുടെ പേര്';
-        if (nameInp) nameInp.placeholder = 'പേര് ടൈപ്പ് ചെയ്യുക';
-      } else {
-        if (groupBtn) groupBtn.className = 'py-2.5 px-3 rounded-xl bg-crimson-600 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer';
-        if (singleBtn) singleBtn.className = 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
-        if (photoLbl) photoLbl.textContent = '1. നീളത്തിലുള്ള ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (ഞങ്ങൾ പങ്കെടുക്കും)';
-        if (nameLbl) nameLbl.textContent = '2. കൂട്ടായ്മയുടെ / ടീമിന്റെ / കുടുംബത്തിന്റെ പേര്';
-        if (nameInp) nameInp.placeholder = 'ഉദാ: അൽ-ഗസ്സാലി വിംഗ് / കുന്നത്തേരി യൂണിറ്റ്';
+      if (singleBtn && groupBtn) {
+        singleBtn.className = !isGroup
+          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
+        groupBtn.className = isGroup
+          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
       }
 
+      const photoLabel = document.getElementById('campaign-photo-label');
+      const nameLabel = document.getElementById('campaign-name-label');
+      if (photoLabel) {
+        photoLabel.textContent = isGroup
+          ? '1. നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (നീളത്തിലുള്ള ഫോട്ടോ)'
+          : '1. നിങ്ങളുടെ സിംഗിൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക';
+      }
+      if (nameLabel) {
+        nameLabel.textContent = isGroup
+          ? '2. കൂട്ടായ്മയുടെ / ടീമിന്റെ പേര്'
+          : '2. നിങ്ങളുടെ പേര്';
+      }
+
+      const fileInput = document.getElementById('campaign-file-input');
+      if (fileInput) fileInput.value = '';
       if (croppers.campaign) {
         croppers.campaign.destroy();
         croppers.campaign = null;
       }
       document.getElementById('campaign-cropper-box')?.classList.add('hidden');
-      if (fileInp) fileInp.value = '';
       renderCampaignPoster();
     }
 
@@ -3177,24 +3254,198 @@
       const isGroup = campaignMode === 'group';
       const name = document.getElementById('campaign-name-input')?.value.trim() || (isGroup ? 'ഞങ്ങളുടെ കൂട്ടായ്മ' : 'നിങ്ങളുടെ പേര്');
       const place = document.getElementById('campaign-place-input')?.value.trim() || 'ആലുവ, കുന്നത്തേരി';
-      drawFramedPoster({
-        canvasId: 'campaign-canvas',
-        photoDataUrl: isGroup ? croppedDataUrls.campaignGroup : croppedDataUrls.campaign,
-        customFrameUrl: isGroup ? appState.settings.campaignGroupFrame : appState.settings.campaignFrame,
-        showText: appState.settings.campaignShowTextOnFrame !== false,
-        titleTop: appState.settings.eventTitle,
-        mainName: name,
-        subLine: place,
-        badgeText: isGroup ? 'WE SUPPORT • ഞങ്ങൾ പങ്കെടുക്കും' : 'I SUPPORT • ഞാൻ പങ്കെടുക്കും',
-        shape: isGroup ? 'wide-rect' : 'circle'
-      });
+      const photoUrl = isGroup ? croppedDataUrls.campaignGroup : croppedDataUrls.campaign;
+      const customFrameUrl = isGroup ? appState.settings.campaignGroupFrame : appState.settings.campaignFrame;
+      const defaultFile = isGroup ? 'campaign-group.png' : 'campaign-single.png';
+      const targetFrameSrc = customFrameUrl || defaultFile;
+
+      // Update User Photo <img> Layer & Cutout Shape
+      const slotEl = document.getElementById('campaign-user-photo-slot');
+      const photoImg = document.getElementById('campaign-user-photo-layer');
+      const photoPh = document.getElementById('campaign-user-photo-placeholder');
+
+      if (slotEl) {
+        slotEl.className = isGroup
+          ? 'absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 w-[80%] aspect-video rounded-2xl border-4 border-amber-300 bg-[#3B0A45] overflow-hidden flex items-center justify-center z-0 shadow-inner'
+          : 'absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 w-[48%] aspect-square rounded-full border-4 border-amber-300 bg-[#3B0A45] overflow-hidden flex items-center justify-center z-0 shadow-inner';
+      }
+
+      if (photoImg && photoPh) {
+        if (photoUrl) {
+          photoImg.src = photoUrl;
+          photoImg.classList.remove('hidden');
+          photoPh.classList.add('hidden');
+        } else {
+          photoImg.classList.add('hidden');
+          photoPh.textContent = isGroup ? 'നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ (16:9)' : 'നിങ്ങളുടെ ഫോട്ടോ';
+          photoPh.classList.remove('hidden');
+        }
+      }
+
+      // Update Direct <img> Frame Layer
+      const frameImg = document.getElementById('campaign-frame-overlay-img');
+      const srcLabel = document.getElementById('camp-active-src-label');
+      if (srcLabel) {
+        srcLabel.textContent = customFrameUrl ? 'Admin Custom Frame' : defaultFile;
+      }
+      if (frameImg) {
+        const prevTarget = frameImg.dataset.targetSrc || '';
+        frameImg.dataset.mode = campaignMode;
+        if (prevTarget !== targetFrameSrc) {
+          frameImg.dataset.targetSrc = targetFrameSrc;
+          frameImg.dataset.fbIdx = '0';
+          frameImg.classList.remove('hidden');
+          document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');
+          frameImg.src = targetFrameSrc;
+        }
+      }
+
+      // Update Overlay Text Layer
+      const textLayer = document.getElementById('campaign-text-overlay-layer');
+      const showText = appState.settings.campaignShowTextOnFrame !== false;
+      if (textLayer) {
+        textLayer.classList.toggle('hidden', !showText);
+      }
+      const badgeEl = document.getElementById('camp-overlay-badge');
+      const nameEl = document.getElementById('camp-overlay-name');
+      const placeEl = document.getElementById('camp-overlay-place');
+      if (badgeEl) badgeEl.textContent = isGroup ? 'WE SUPPORT • ഞങ്ങൾ പങ്കെടുക്കും' : 'I SUPPORT • ഞാൻ പങ്കെടുക്കും';
+      if (nameEl) nameEl.textContent = name;
+      if (placeEl) placeEl.textContent = place;
     }
 
     function downloadCampaignPoster() {
-      const fname = campaignMode === 'group'
-        ? 'Noorul-Irfan-Group-Campaign-Poster.png'
-        : 'Noorul-Irfan-Single-Campaign-Poster.png';
-      downloadCanvas('campaign-canvas', fname);
+      const isGroup = campaignMode === 'group';
+      const photoUrl = isGroup ? croppedDataUrls.campaignGroup : croppedDataUrls.campaign;
+      const frameImgEl = document.getElementById('campaign-frame-overlay-img');
+      const hasLoadedFrameImg = frameImgEl && !frameImgEl.classList.contains('hidden') && frameImgEl.complete && frameImgEl.naturalWidth > 0;
+
+      const W = hasLoadedFrameImg ? frameImgEl.naturalWidth : 800;
+      const H = hasLoadedFrameImg ? frameImgEl.naturalHeight : 960;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const name = document.getElementById('campaign-name-input')?.value.trim() || (isGroup ? 'ഞങ്ങളുടെ കൂട്ടായ്മ' : 'നിങ്ങളുടെ പേര്');
+      const place = document.getElementById('campaign-place-input')?.value.trim() || 'ആലുവ, കുന്നത്തേരി';
+      const badgeText = isGroup ? 'WE SUPPORT • ഞങ്ങൾ പങ്കെടുക്കും' : 'I SUPPORT • ഞാൻ പങ്കെടുക്കും';
+      const showText = appState.settings.campaignShowTextOnFrame !== false;
+
+      const loadOptImg = (src) => new Promise((res) => {
+        if (!src) return res(null);
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+
+      loadOptImg(photoUrl).then((photoImg) => {
+        // 1. Background
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#270530');
+        grad.addColorStop(0.55, '#4A0E4E');
+        grad.addColorStop(1, '#7C144E');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. User Photo Layer
+        const cx = W / 2;
+        const cy = H * 0.47;
+        const r = W * 0.24;
+        const boxW = W * 0.80;
+        const boxH = boxW * (9 / 16);
+        const boxX = cx - boxW / 2;
+        const boxY = cy - boxH / 2;
+
+        if (isGroup) {
+          ctx.save();
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(W * 0.03));
+          else ctx.rect(boxX, boxY, boxW, boxH);
+          ctx.closePath();
+          ctx.clip();
+          if (photoImg) {
+            ctx.drawImage(photoImg, boxX, boxY, boxW, boxH);
+          } else {
+            ctx.fillStyle = '#3B0A45';
+            ctx.fillRect(boxX, boxY, boxW, boxH);
+          }
+          ctx.restore();
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = Math.max(6, Math.round(W * 0.008));
+          ctx.stroke();
+        } else {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          if (photoImg) {
+            ctx.drawImage(photoImg, cx - r, cy - r, r * 2, r * 2);
+          } else {
+            ctx.fillStyle = '#3B0A45';
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+          }
+          ctx.restore();
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = Math.max(6, Math.round(W * 0.008));
+          ctx.stroke();
+        }
+
+        // 3. Frame <img> Layer (Exact image from <img> tag)
+        if (hasLoadedFrameImg) {
+          ctx.drawImage(frameImgEl, 0, 0, W, H);
+        } else {
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+          ctx.lineWidth = 5;
+          ctx.strokeRect(24, 24, W - 48, H - 48);
+          ctx.fillStyle = '#FACC15';
+          ctx.textAlign = 'center';
+          ctx.font = `bold ${Math.round(W * 0.028)}px "Noto Sans Malayalam", sans-serif`;
+          ctx.fillText(appState.settings.slogan, cx, H * 0.08);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `900 ${Math.round(W * 0.035)}px Poppins, sans-serif`;
+          ctx.fillText(appState.settings.collegeName.toUpperCase(), cx, H * 0.125);
+          ctx.fillStyle = '#FDE047';
+          ctx.font = `800 ${Math.round(W * 0.036)}px "Noto Sans Malayalam", sans-serif`;
+          ctx.fillText(appState.settings.eventTitle, cx, H * 0.172);
+          ctx.fillStyle = '#16A34A';
+          ctx.fillRect(cx - W * 0.24, H - H * 0.10, W * 0.48, H * 0.045);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `bold ${Math.round(W * 0.026)}px "Noto Sans Malayalam", sans-serif`;
+          ctx.fillText('2027 ഏപ്രിൽ 16, 17, 18 • കുന്നത്തേരി, ആലുവ', cx, H - H * 0.07);
+        }
+
+        // 4. Text Overlay Layer
+        if (showText) {
+          const bottomAnchor = isGroup ? (boxY + boxH) : (cy + r);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#C81D4E';
+          ctx.fillRect(cx - W * 0.26, bottomAnchor + H * 0.022, W * 0.52, H * 0.042);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `bold ${Math.round(W * 0.025)}px "Noto Sans Malayalam", sans-serif`;
+          ctx.fillText(badgeText, cx, bottomAnchor + H * 0.05);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `900 ${Math.round(W * 0.042)}px "Noto Sans Malayalam", sans-serif`;
+          ctx.fillText(name, cx, bottomAnchor + H * 0.108);
+
+          if (place) {
+            ctx.fillStyle = '#FACC15';
+            ctx.font = `700 ${Math.round(W * 0.03)}px "Noto Sans Malayalam", sans-serif`;
+            ctx.fillText(place, cx, bottomAnchor + H * 0.148);
+          }
+        }
+
+        const link = document.createElement('a');
+        link.download = isGroup
+          ? 'Noorul-Irfan-Group-Campaign-Poster.png'
+          : 'Noorul-Irfan-Single-Campaign-Poster.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്തു!');
+      });
     }
 
     function renderWinnerPoster() {
