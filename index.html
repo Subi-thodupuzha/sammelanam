@@ -99,8 +99,8 @@
       if (!img) return;
       const mode = img.dataset.mode || 'single';
       const fallbacks = mode === 'group'
-        ? ['single-group.png', 'group-frame.png', 'campaign_group.png', './campaign-group.png']
-        : ['single-frame.png', 'campaign_single.png', './campaign-single.png'];
+        ? ['campaign-group.webp', 'single-group.png', 'group-frame.png', 'campaign_group.png', './campaign-group.png']
+        : ['campaign-single.png', 'single-frame.png', 'campaign_single.png', './campaign-single.webp', './campaign-single.png'];
       const idx = parseInt(img.dataset.fbIdx || '0', 10);
       if (idx < fallbacks.length) {
         img.dataset.fbIdx = String(idx + 1);
@@ -122,6 +122,20 @@
       var target = document.getElementById('view-' + viewName);
       if (target) target.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.switchMehfilTab = function (tabName) {
+      ['register', 'items', 'schedule', 'winner-poster', 'add-points', 'standings'].forEach(function (p) {
+        var panel = document.getElementById('mehfil-panel-' + p);
+        if (panel) panel.classList.add('hidden');
+      });
+      var activePanel = document.getElementById('mehfil-panel-' + tabName);
+      if (activePanel) activePanel.classList.remove('hidden');
+    };
+
+    window.openMehfilTab = function (tabName) {
+      window.openView('mehfil');
+      window.switchMehfilTab(tabName);
     };
   </script>
 
@@ -945,15 +959,15 @@
           <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
         </div>
 
-        <!-- Single Photo (ഞാൻ പങ്കെടുക്കും) vs Group Photo (ഞങ്ങൾ പങ്കെടുക്കും) Selector -->
+        <!-- Single Photo (ഞാനും പങ്കെടുക്കും) vs Group Photo (ഞങ്ങളും പങ്കെടുക്കും) Selector -->
         <div class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
           <button type="button" id="camp-mode-single-btn" onclick="setCampaignMode('single')" class="py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer">
             <i class="fa-solid fa-user"></i>
-            <span>ഞാൻ പങ്കെടുക്കും <span class="hidden sm:inline font-poppins text-[11px] font-semibold opacity-85">(Single)</span></span>
+            <span>ഞാനും പങ്കെടുക്കും <span class="hidden sm:inline font-poppins text-[11px] font-semibold opacity-85">(Single)</span></span>
           </button>
           <button type="button" id="camp-mode-group-btn" onclick="setCampaignMode('group')" class="py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
             <i class="fa-solid fa-users"></i>
-            <span>ഞങ്ങൾ പങ്കെടുക്കും <span class="hidden sm:inline font-poppins text-[11px] font-semibold opacity-85">(Group)</span></span>
+            <span>ഞങ്ങളും പങ്കെടുക്കും <span class="hidden sm:inline font-poppins text-[11px] font-semibold opacity-85">(Group)</span></span>
           </button>
         </div>
 
@@ -964,11 +978,23 @@
               <input id="campaign-file-input" type="file" accept="image/*" onchange="handleCampaignPhotoSelect(event)" class="w-full text-xs file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
             </div>
 
+            <!-- Name & Place Inputs Only (Single: Right Side of Frame, Group: Below Frame) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. പേര് (Name) *</label>
+                <input id="campaign-name-input" type="text" oninput="renderCampaignTextOverlay()" placeholder="പേര് ടൈപ്പ് ചെയ്യുക" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam focus:outline-none focus:border-royal-700" />
+              </div>
+              <div>
+                <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">3. സ്ഥലം (Place) *</label>
+                <input id="campaign-place-input" type="text" oninput="renderCampaignTextOverlay()" placeholder="ഉദാ: ആലുവ, കുന്നത്തേരി" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam focus:outline-none focus:border-royal-700" />
+              </div>
+            </div>
+
             <!-- Interactive Drag & Resize Controls for Rectangular Frame -->
             <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3">
               <div class="flex items-center justify-between">
                 <span class="font-malayalam font-extrabold text-xs text-royal-950">
-                  <i class="fa-solid fa-up-down-left-right text-royal-700 mr-1"></i> 2. ഫോട്ടോ വലിച്ചും വലുതാക്കിയും ക്രമീകരിക്കുക
+                  <i class="fa-solid fa-up-down-left-right text-royal-700 mr-1"></i> 4. ഫോട്ടോ വലിച്ചും വലുതാക്കിയും ക്രമീകരിക്കുക
                 </span>
                 <button type="button" onclick="resetCampaignTransform()" class="text-[11px] font-malayalam font-bold text-crimson-600 hover:underline cursor-pointer">
                   Reset
@@ -997,41 +1023,46 @@
           <!-- 4:5 Instagram Post Size Interactive Rectangular Poster Stage -->
           <div class="bg-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center">
             <div id="campaign-poster-stage" class="relative w-full max-w-sm aspect-[4/5] rounded-xl shadow-lg overflow-hidden bg-slate-900 select-none touch-none cursor-grab active:cursor-grabbing">
-              <!-- Layer 1: Full Rectangular Draggable & Scalable User Photo Area (No Circle, No Extra Text) -->
-              <div id="campaign-user-photo-slot" class="absolute inset-0 w-full h-full overflow-hidden flex items-center justify-center z-0">
+              <!-- Layer 1: Rectangular Draggable & Scalable User Photo Area -->
+              <div id="campaign-user-photo-slot" class="absolute inset-0 w-full h-full overflow-hidden z-0">
                 <img
                   id="campaign-user-photo-layer"
                   alt="Uploaded Participant Photo"
                   draggable="false"
-                  class="hidden max-w-none origin-center pointer-events-none select-none"
+                  class="hidden absolute max-w-none origin-center pointer-events-none select-none"
                 />
-                <div id="campaign-user-photo-placeholder" class="w-[74%] h-[46%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
-                  <i class="fa-regular fa-image text-amber-300 text-2xl mb-1.5"></i>
-                  <span class="font-malayalam font-bold text-xs sm:text-sm text-amber-200">ചതുര ഫ്രെയിമിൽ ഫോട്ടോ ചേർക്കുക</span>
-                  <span class="font-poppins text-[10px] text-slate-300 mt-0.5">4:5 Instagram Post</span>
+                <div id="campaign-user-photo-placeholder" class="absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none">
+                  <i class="fa-regular fa-image text-amber-300 text-base mb-0.5"></i>
+                  <span class="font-malayalam font-bold text-[9px] text-amber-200 leading-tight">ഫോട്ടോ ചേർക്കുക</span>
                 </div>
               </div>
 
-              <!-- Layer 2: Direct <img> Tag for Custom Transparent Poster Frame (campaign-single.png / campaign-group.png) -->
+              <!-- Layer 2: Direct <img> Tag for Custom Poster Frame (campaign-single.webp / campaign-group.png) -->
               <img
                 id="campaign-frame-overlay-img"
-                src="campaign-single.png"
+                src="campaign-single.webp"
                 data-mode="single"
-                onload="this.classList.remove('hidden'); document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');"
+                onload="handleCampaignFrameLoaded(this)"
                 onerror="handleCampaignFrameFallback()"
                 alt="Campaign Poster Frame"
                 class="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
               />
 
-              <!-- Layer 2B: Minimal Rectangular Guide if PNG Frame is Not Yet Uploaded (No Text Baked into Download) -->
+              <!-- Layer 2B: Minimal Guide if Frame File Not Yet Present -->
               <div id="campaign-default-frame-layer" class="hidden absolute inset-0 border-4 border-amber-400/50 pointer-events-none z-10 flex items-end justify-center p-3">
                 <span class="px-3 py-1 rounded-lg bg-black/65 text-amber-200 font-malayalam text-[11px]">
-                  നിങ്ങളുടെ സ്വന്തം പോസ്റ്റർ ഫ്രെയിം (campaign-single.png / Admin) ചേർക്കുക
+                  നിങ്ങളുടെ പോസ്റ്റർ ഫ്രെയിം (campaign-single.webp / Admin) ചേർക്കുക
                 </span>
+              </div>
+
+              <!-- Layer 3: Name & Place Overlay (Single: Right Side of Frame, Group: Below Frame) -->
+              <div id="campaign-text-overlay" class="absolute z-20 pointer-events-none left-[41.5%] top-[67.5%] w-[53%] text-left flex flex-col justify-center">
+                <p id="campaign-overlay-name" class="font-malayalam font-black text-white text-sm sm:text-base leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] break-words"></p>
+                <p id="campaign-overlay-place" class="font-malayalam font-bold text-amber-300 text-xs sm:text-sm leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] mt-0.5 break-words"></p>
               </div>
             </div>
             <p class="mt-2 text-[10px] font-poppins text-slate-500 text-center">
-              Instagram 4:5 (1080×1350) • Frame: <code id="camp-active-src-label" class="font-bold text-royal-800">campaign-single.png</code>
+              Instagram 4:5 (1080×1350) • Frame: <code id="camp-active-src-label" class="font-bold text-royal-800">campaign-single.webp</code>
             </p>
           </div>
         </div>
@@ -1818,6 +1849,7 @@
           }
           syncAllUI();
           renderStandings();
+          renderCampaignPoster();
           if (isAdminAuthenticated) populateAdminForms();
         },
         (err) => {
@@ -1947,7 +1979,7 @@
           renderPublicNoticesAndDayPrograms();
           if (isAdminAuthenticated) renderAdminNoticesAndDayPrograms();
         },
-        (err) => console.error('Firestore day programs error:', err)
+        (err) => console.error('Firestore dayPrograms error:', err)
       );
     }
 
@@ -2211,14 +2243,10 @@
       }
       if (s.campusPhoto) {
         const cImg = document.getElementById('hero-campus-photo');
-        const pImg = document.getElementById('preview-campusPhoto');
         const cFb = document.getElementById('hero-campus-fallback');
         if (cImg) {
           cImg.src = s.campusPhoto;
           cImg.classList.remove('hidden');
-        }
-        if (pImg) {
-          pImg.src = s.campusPhoto;
         }
         if (cFb) {
           cFb.classList.add('hidden');
@@ -2250,13 +2278,56 @@
           appState.teams.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
         if (prev) sel.value = prev;
       });
-
-      renderCampaignPoster();
     }
 
     // =========================================================================
-    // RECTANGULAR 4:5 CAMPAIGN POSTER (DRAG & RESIZE, NO EXTRA TEXT OVERLAYS)
+    // RECTANGULAR 4:5 CAMPAIGN POSTER (SINGLE: NAME/PLACE ON RIGHT, GROUP: BELOW)
     // =========================================================================
+    function handleCampaignFrameLoaded(imgEl) {
+      if (!imgEl) return;
+      imgEl.classList.remove('hidden');
+      document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');
+
+      // Auto-convert white interior cutout box into transparent alpha so uploaded photos show cleanly inside
+      const mode = imgEl.dataset.mode || 'single';
+      const key = `${mode}::${imgEl.src.slice(0, 80)}`;
+      if (imgEl.dataset.cutoutProcessed === key || !imgEl.naturalWidth) return;
+
+      try {
+        const c = document.createElement('canvas');
+        c.width = imgEl.naturalWidth;
+        c.height = imgEl.naturalHeight;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(imgEl, 0, 0);
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const d = imgData.data;
+
+        const box = mode === 'group'
+          ? { x1: Math.floor(c.width * 0.18), x2: Math.ceil(c.width * 0.75), y1: Math.floor(c.height * 0.55), y2: Math.ceil(c.height * 0.78) }
+          : { x1: Math.floor(c.width * 0.14), x2: Math.ceil(c.width * 0.39), y1: Math.floor(c.height * 0.63), y2: Math.ceil(c.height * 0.89) };
+
+        let changed = false;
+        for (let y = box.y1; y < box.y2; y++) {
+          for (let x = box.x1; x < box.x2; x++) {
+            const idx = (y * c.width + x) * 4;
+            if (d[idx] > 235 && d[idx + 1] > 235 && d[idx + 2] > 235 && d[idx + 3] > 0) {
+              d[idx + 3] = 0;
+              changed = true;
+            }
+          }
+        }
+        if (changed) {
+          ctx.putImageData(imgData, 0, 0);
+          imgEl.dataset.cutoutProcessed = key;
+          imgEl.src = c.toDataURL('image/png');
+        } else {
+          imgEl.dataset.cutoutProcessed = key;
+        }
+      } catch (_) {
+        // Cross-origin fallback: works normally when PNG already has transparent cutout
+      }
+    }
+
     function setCampaignMode(mode) {
       campaignMode = mode === 'group' ? 'group' : 'single';
       const isGroup = campaignMode === 'group';
@@ -2333,7 +2404,7 @@
       if (slider) slider.value = String(state.scale);
       if (label) label.textContent = `${Math.round(state.scale * 100)}%`;
       if (photoImg && state.img) {
-        photoImg.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+        photoImg.style.transform = `translate(calc(-50% + ${state.x}px), calc(-50% + ${state.y}px)) scale(${state.scale})`;
       }
     }
 
@@ -2388,23 +2459,51 @@
       }, { passive: true });
     }
 
+    function renderCampaignTextOverlay() {
+      const isGroup = campaignMode === 'group';
+      const nameVal = document.getElementById('campaign-name-input')?.value.trim() || '';
+      const placeVal = document.getElementById('campaign-place-input')?.value.trim() || '';
+
+      const box = document.getElementById('campaign-text-overlay');
+      const nameEl = document.getElementById('campaign-overlay-name');
+      const placeEl = document.getElementById('campaign-overlay-place');
+      if (!box || !nameEl || !placeEl) return;
+
+      nameEl.textContent = nameVal;
+      placeEl.textContent = placeVal;
+
+      if (isGroup) {
+        // Group Frame: Name & Place directly BELOW the group photo cutout box
+        box.className = 'absolute z-20 pointer-events-none left-[10%] right-[10%] top-[78.2%] h-[9.5%] text-center flex flex-col items-center justify-center';
+      } else {
+        // Single Frame: Name & Place on the RIGHT SIDE of the single photo cutout box
+        box.className = 'absolute z-20 pointer-events-none left-[41.5%] top-[66.5%] w-[53%] h-[19.5%] text-left flex flex-col justify-center';
+      }
+    }
+
     function renderCampaignPoster() {
       const isGroup = campaignMode === 'group';
       const state = campaignPhotoState[campaignMode];
       const customFrameUrl = isGroup ? appState.settings.campaignGroupFrame : appState.settings.campaignFrame;
-      const defaultFile = isGroup ? 'campaign-group.png' : 'campaign-single.png';
+      const defaultFile = isGroup ? 'campaign-group.png' : 'campaign-single.webp';
       const targetFrameSrc = customFrameUrl || defaultFile;
 
       const stage = document.getElementById('campaign-poster-stage');
       const photoImg = document.getElementById('campaign-user-photo-layer');
       const photoPh = document.getElementById('campaign-user-photo-placeholder');
 
+      // Cutout center & base width aligned to each poster's cutout slot
+      const slotCenterX = isGroup ? '46.6%' : '26.6%';
+      const slotCenterY = isGroup ? '66.8%' : '76.1%';
+
       if (photoImg && photoPh) {
         if (state.img && state.dataUrl) {
           photoImg.src = state.dataUrl;
           const stageW = stage?.clientWidth || 360;
-          const baseW = isGroup ? stageW * 0.85 : stageW * 0.65;
+          const baseW = isGroup ? stageW * 0.56 : stageW * 0.26;
           const aspect = state.img.naturalHeight / Math.max(1, state.img.naturalWidth);
+          photoImg.style.left = slotCenterX;
+          photoImg.style.top = slotCenterY;
           photoImg.style.width = `${baseW}px`;
           photoImg.style.height = `${baseW * aspect}px`;
           photoImg.classList.remove('hidden');
@@ -2413,8 +2512,8 @@
         } else {
           photoImg.classList.add('hidden');
           photoPh.className = isGroup
-            ? 'w-[84%] h-[42%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 pointer-events-none'
-            : 'w-[66%] h-[52%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 pointer-events-none';
+            ? 'absolute left-[20%] top-[56.8%] w-[53.5%] h-[20%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-2 pointer-events-none'
+            : 'absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none';
           photoPh.classList.remove('hidden');
           applyCampaignPhotoTransform();
         }
@@ -2432,11 +2531,14 @@
         if (prevTarget !== targetFrameSrc) {
           frameImg.dataset.targetSrc = targetFrameSrc;
           frameImg.dataset.fbIdx = '0';
+          frameImg.dataset.cutoutProcessed = '';
           frameImg.classList.remove('hidden');
           document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');
           frameImg.src = targetFrameSrc;
         }
       }
+
+      renderCampaignTextOverlay();
     }
 
     function downloadCampaignPoster() {
@@ -2445,6 +2547,8 @@
       const stage = document.getElementById('campaign-poster-stage');
       const frameImgEl = document.getElementById('campaign-frame-overlay-img');
       const hasLoadedFrameImg = frameImgEl && !frameImgEl.classList.contains('hidden') && frameImgEl.complete && frameImgEl.naturalWidth > 0;
+      const nameVal = document.getElementById('campaign-name-input')?.value.trim() || '';
+      const placeVal = document.getElementById('campaign-place-input')?.value.trim() || '';
 
       // Exact Instagram 4:5 Portrait Post Size (1080 x 1350)
       const W = 1080;
@@ -2455,25 +2559,69 @@
       const ctx = canvas.getContext('2d');
 
       // Base background
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#270530';
       ctx.fillRect(0, 0, W, H);
 
-      // 1. Draw Rectangular User Photo at exact dragged (x, y) & zoomed (scale) position
+      // 1. Draw Rectangular User Photo inside the cutout position with exact drag & zoom
       if (state.img) {
         const stageW = stage?.clientWidth || 360;
         const ratioToCanvas = W / stageW;
-        const baseW = (isGroup ? stageW * 0.85 : stageW * 0.65) * ratioToCanvas;
+        const baseW = (isGroup ? stageW * 0.56 : stageW * 0.26) * ratioToCanvas;
         const aspect = state.img.naturalHeight / Math.max(1, state.img.naturalWidth);
         const drawW = baseW * state.scale;
         const drawH = drawW * aspect;
-        const centerX = W / 2 + state.x * ratioToCanvas;
-        const centerY = H / 2 + state.y * ratioToCanvas;
+        const anchorX = (isGroup ? 0.466 : 0.266) * W;
+        const anchorY = (isGroup ? 0.668 : 0.761) * H;
+        const centerX = anchorX + state.x * ratioToCanvas;
+        const centerY = anchorY + state.y * ratioToCanvas;
         ctx.drawImage(state.img, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
       }
 
-      // 2. Draw ONLY the Custom Poster Frame <img> on top (Zero extra text or badges!)
+      // 2. Draw Custom Poster Frame on top
       if (hasLoadedFrameImg) {
         ctx.drawImage(frameImgEl, 0, 0, W, H);
+      }
+
+      // 3. Draw ONLY Name & Place in the designated area (Single: Right Side, Group: Below Frame)
+      if (nameVal || placeVal) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+
+        if (isGroup) {
+          // Group Frame: Centered directly BELOW the group photo box
+          ctx.textAlign = 'center';
+          const textX = W * 0.50;
+          const nameY = placeVal ? H * 0.822 : H * 0.838;
+          if (nameVal) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 44px "Noto Sans Malayalam", sans-serif';
+            ctx.fillText(nameVal, textX, nameY, W * 0.82);
+          }
+          if (placeVal) {
+            ctx.fillStyle = '#FACC15';
+            ctx.font = '700 32px "Noto Sans Malayalam", sans-serif';
+            ctx.fillText(placeVal, textX, nameVal ? nameY + 46 : H * 0.838, W * 0.82);
+          }
+        } else {
+          // Single Frame: Left-aligned on the RIGHT SIDE of the single photo box
+          ctx.textAlign = 'left';
+          const textX = W * 0.415;
+          const maxW = W * 0.53;
+          const nameY = placeVal ? H * 0.748 : H * 0.768;
+          if (nameVal) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 44px "Noto Sans Malayalam", sans-serif';
+            ctx.fillText(nameVal, textX, nameY, maxW);
+          }
+          if (placeVal) {
+            ctx.fillStyle = '#FACC15';
+            ctx.font = '700 32px "Noto Sans Malayalam", sans-serif';
+            ctx.fillText(placeVal, textX, nameVal ? nameY + 48 : H * 0.768, maxW);
+          }
+        }
+        ctx.restore();
       }
 
       const link = document.createElement('a');
@@ -4228,11 +4376,13 @@
       saveAllItemStudentPoints,
       openA4ScoreSheet,
       closeA4PrintModal,
+      handleCampaignFrameLoaded,
       setCampaignMode,
       handleCampaignPhotoSelect,
       setCampaignZoom,
       stepCampaignZoom,
       resetCampaignTransform,
+      renderCampaignTextOverlay,
       loadImageIntoCropper,
       cropperZoom,
       cropperRotate,
