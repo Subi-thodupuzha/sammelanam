@@ -822,66 +822,6 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW: PHOTO GALLERY (ഫോട്ടോ ഗ്യാലറി - ADMIN ONLY UPLOAD)            -->
-    <!-- =================================================================== -->
-    <section id="view-gallery" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-          <h2 class="font-malayalam font-black text-xl text-royal-950"><i class="fa-solid fa-images text-emerald-600 mr-2"></i>ഫോട്ടോ ഗ്യാലറി</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="gallery-cat-filter" onchange="renderPublicGallery()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-poppins font-bold">
-              <option value="All">All Photos</option>
-              <option value="Campus">Campus</option>
-              <option value="Promo">Promo</option>
-              <option value="Mehfil">Mehfil-e-Irfan</option>
-            </select>
-            <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
-          </div>
-        </div>
-        <div id="public-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- VIEW: NOTICES & DAY PROGRAMS (നോട്ടീസുകൾ & ഡേ പ്രോഗ്രാമുകൾ)        -->
-    <!-- =================================================================== -->
-    <section id="view-notices" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-5">
-      <div class="bg-gradient-to-r from-royal-900 to-crimson-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg flex items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] font-poppins font-bold uppercase tracking-wider text-amber-300">Official Announcements &amp; Schedule</span>
-          <h2 class="font-malayalam font-black text-xl sm:text-2xl">നോട്ടീസുകൾ &amp; ഡേ പ്രോഗ്രാമുകൾ</h2>
-        </div>
-        <button onclick="openView('home')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-malayalam font-bold text-xs flex items-center gap-1.5 cursor-pointer shrink-0">
-          <i class="fa-solid fa-arrow-left"></i> ഹോം
-        </button>
-      </div>
-
-      <!-- Official Notices List -->
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-3.5">
-        <h3 class="font-malayalam font-extrabold text-lg text-royal-950 border-b pb-2">
-          <i class="fa-solid fa-bullhorn text-crimson-600 mr-1.5"></i> ഔദ്യോഗിക നോട്ടീസുകൾ (Notices)
-        </h3>
-        <div id="public-notices-list" class="space-y-3"></div>
-      </div>
-
-      <!-- Day-by-Day Programs List -->
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
-          <h3 class="font-malayalam font-extrabold text-lg text-royal-950">
-            <i class="fa-solid fa-calendar-check text-emerald-600 mr-1.5"></i> ഡേ പ്രോഗ്രാമുകൾ (Day Programs)
-          </h3>
-          <div class="flex flex-wrap gap-1.5 text-xs font-malayalam font-bold">
-            <button onclick="filterDayProgram('All')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer">എല്ലാം</button>
-            <button onclick="filterDayProgram('Day 1')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 1 (ഏപ്രിൽ 16)</button>
-            <button onclick="filterDayProgram('Day 2')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 2 (ഏപ്രിൽ 17)</button>
-            <button onclick="filterDayProgram('Day 3')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 3 (ഏപ്രിൽ 18)</button>
-          </div>
-        </div>
-        <div id="public-day-programs-list" class="space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
     <!-- VIEW: LOCATION (സമ്മേളന നഗരി)                                      -->
     <!-- =================================================================== -->
     <section id="view-location" class="hidden max-w-3xl mx-auto px-4 pt-5 space-y-4">
@@ -942,12 +882,66 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW: CAMPAIGN POSTER (ക്യാമ്പയിൻ പോസ്റ്റർ - SINGLE & GROUP)          -->
+    <!-- VIEW: PHOTO GALLERY (ഫോട്ടോ ഗ്യാലറി)                                -->
+    <!-- =================================================================== -->
+    <section id="view-gallery" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <h2 class="font-malayalam font-black text-xl text-royal-950"><i class="fa-solid fa-images text-emerald-600 mr-2"></i>ഫോട്ടോ ഗ്യാലറി</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="gallery-cat-filter" onchange="renderPublicGallery()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-poppins font-bold">
+              <option value="All">All Photos</option>
+              <option value="Campus">Campus</option>
+              <option value="Promo">Promo</option>
+              <option value="Mehfil">Mehfil-e-Irfan</option>
+            </select>
+            <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
+          </div>
+        </div>
+        <div id="public-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW: NOTICES & DAY PROGRAMS (നോട്ടീസുകൾ & ഡേ പ്രോഗ്രാമുകൾ)         -->
+    <!-- =================================================================== -->
+    <section id="view-notices" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b pb-3">
+          <h2 class="font-malayalam font-black text-xl text-royal-950">
+            <i class="fa-solid fa-bullhorn text-crimson-600 mr-2"></i>ഔദ്യോഗിക നോട്ടീസുകൾ (Notices)
+          </h2>
+          <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
+        </div>
+        <div id="public-notices-list" class="space-y-3"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <h3 class="font-malayalam font-black text-lg text-royal-950">
+            <i class="fa-solid fa-calendar-days text-emerald-600 mr-2"></i>ഡേ പ്രോഗ്രാമുകൾ (Day Programs)
+          </h3>
+          <div class="flex flex-wrap gap-1.5 text-xs font-malayalam font-bold">
+            <button onclick="filterDayProgram('All')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer">എല്ലാം</button>
+            <button onclick="filterDayProgram('Day 1')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 1</button>
+            <button onclick="filterDayProgram('Day 2')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 2</button>
+            <button onclick="filterDayProgram('Day 3')" class="day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">Day 3</button>
+          </div>
+        </div>
+        <div id="public-day-programs-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW: CAMPAIGN POSTER (ക്യാമ്പയിൻ പോസ്റ്റർ - 4:5 RECTANGULAR FRAME)  -->
     <!-- =================================================================== -->
     <section id="view-campaign" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-4">
       <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-5">
         <div class="flex items-center justify-between border-b pb-3">
-          <h2 class="font-malayalam font-black text-xl text-royal-950"><i class="fa-solid fa-bullhorn text-purple-700 mr-2"></i>ക്യാമ്പയിൻ പോസ്റ്റർ നിർമ്മാണം</h2>
+          <div>
+            <h2 class="font-malayalam font-black text-xl text-royal-950"><i class="fa-solid fa-bullhorn text-purple-700 mr-2"></i>ക്യാമ്പയിൻ പോസ്റ്റർ നിർമ്മാണം</h2>
+            <p class="font-poppins font-semibold text-[11px] text-slate-500">Instagram Post Size (4:5 • 1080×1350) • Rectangular Photo Frame</p>
+          </div>
           <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
         </div>
 
@@ -964,44 +958,61 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div class="space-y-3.5">
+          <div class="space-y-4">
             <div>
-              <label id="campaign-photo-label" class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. നിങ്ങളുടെ സിംഗിൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</label>
-              <input id="campaign-file-input" type="file" accept="image/*" onchange="loadImageIntoCropper(event, 'campaign')" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
+              <label id="campaign-photo-label" class="block font-malayalam font-bold text-xs text-slate-700 mb-1.5">1. നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</label>
+              <input id="campaign-file-input" type="file" accept="image/*" onchange="handleCampaignPhotoSelect(event)" class="w-full text-xs file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
             </div>
-            <div id="campaign-cropper-box" class="hidden bg-slate-900 rounded-xl p-3 space-y-2">
-              <div class="max-h-60 overflow-hidden">
-                <img id="campaign-cropper-img" alt="Crop Photo" class="max-w-full" />
+
+            <!-- Interactive Drag & Resize Controls for Rectangular Frame -->
+            <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-malayalam font-extrabold text-xs text-royal-950">
+                  <i class="fa-solid fa-up-down-left-right text-royal-700 mr-1"></i> 2. ഫോട്ടോ വലിച്ചും വലുതാക്കിയും ക്രമീകരിക്കുക
+                </span>
+                <button type="button" onclick="resetCampaignTransform()" class="text-[11px] font-malayalam font-bold text-crimson-600 hover:underline cursor-pointer">
+                  Reset
+                </button>
               </div>
-              <div class="flex flex-wrap gap-2 justify-center">
-                <button type="button" onclick="cropperZoom('campaign', 0.1)" class="px-3 py-1 rounded-lg bg-white/15 text-white text-xs cursor-pointer"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
-                <button type="button" onclick="cropperZoom('campaign', -0.1)" class="px-3 py-1 rounded-lg bg-white/15 text-white text-xs cursor-pointer"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
-                <button type="button" onclick="cropperRotate('campaign', 90)" class="px-3 py-1 rounded-lg bg-white/15 text-white text-xs cursor-pointer"><i class="fa-solid fa-rotate-right"></i></button>
-                <button type="button" onclick="applyCropToCanvas('campaign')" class="px-4 py-1 rounded-lg bg-emerald-500 text-white font-bold text-xs cursor-pointer">ഫോട്ടോ സെറ്റ് ചെയ്യുക</button>
+              <p class="font-malayalam text-[11px] text-slate-600">
+                പോസ്റ്ററിലെ ഫോട്ടോയിൽ തൊട്ട് വലിച്ചാൽ (Drag) ഇഷ്ടമുള്ള സ്ഥലത്തേക്ക് നീക്കാം. താഴെയുള്ള സ്ലൈഡർ ഉപയോഗിച്ച് വലുപ്പം കൂട്ടാനും കുറയ്ക്കാനും സാധിക്കും.
+              </p>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="stepCampaignZoom(-0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer" title="ചെറുതാക്കുക">
+                  <i class="fa-solid fa-minus text-xs"></i>
+                </button>
+                <input id="campaign-zoom-slider" type="range" min="0.25" max="3" step="0.02" value="1" oninput="setCampaignZoom(this.value)" class="flex-1 accent-royal-900 cursor-pointer" />
+                <button type="button" onclick="stepCampaignZoom(0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer" title="വലുതാക്കുക">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+                <span id="campaign-zoom-label" class="font-poppins font-bold text-xs text-royal-900 w-11 text-right">100%</span>
               </div>
             </div>
-            <div>
-              <label id="campaign-name-label" class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. നിങ്ങളുടെ പേര്</label>
-              <input id="campaign-name-input" oninput="renderCampaignPoster()" type="text" placeholder="പേര് ടൈപ്പ് ചെയ്യുക" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam" />
-            </div>
-            <div>
-              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">3. സ്ഥലം / പദവി</label>
-              <input id="campaign-place-input" oninput="renderCampaignPoster()" type="text" placeholder="ഉദാ: ആലുവ, കുന്നത്തേരി" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam" />
-            </div>
-            <button onclick="downloadCampaignPoster()" class="w-full py-3 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
-              <i class="fa-solid fa-download mr-1.5"></i> ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
+
+            <button type="button" onclick="downloadCampaignPoster()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
+              <i class="fa-solid fa-download mr-1.5"></i> ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക (4:5)
             </button>
           </div>
-          <!-- Image-Tag Layered Campaign Poster Preview Stage -->
+
+          <!-- 4:5 Instagram Post Size Interactive Rectangular Poster Stage -->
           <div class="bg-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center">
-            <div id="campaign-poster-stage" class="relative w-full max-w-sm aspect-[5/6] rounded-xl shadow-lg overflow-hidden bg-gradient-to-br from-[#270530] via-[#4A0E4E] to-[#7C144E] select-none">
-              <!-- Layer 1: User Photo (Circle for Single / Wide 16:9 Box for Group) -->
-              <div id="campaign-user-photo-slot" class="absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 w-[48%] aspect-square rounded-full border-4 border-amber-300 bg-[#3B0A45] overflow-hidden flex items-center justify-center z-0 shadow-inner">
-                <img id="campaign-user-photo-layer" alt="Uploaded Participant Photo" class="hidden w-full h-full object-cover" />
-                <span id="campaign-user-photo-placeholder" class="font-malayalam font-bold text-xs sm:text-sm text-amber-300 text-center px-2">നിങ്ങളുടെ ഫോട്ടോ</span>
+            <div id="campaign-poster-stage" class="relative w-full max-w-sm aspect-[4/5] rounded-xl shadow-lg overflow-hidden bg-slate-900 select-none touch-none cursor-grab active:cursor-grabbing">
+              <!-- Layer 1: Full Rectangular Draggable & Scalable User Photo Area (No Circle, No Extra Text) -->
+              <div id="campaign-user-photo-slot" class="absolute inset-0 w-full h-full overflow-hidden flex items-center justify-center z-0">
+                <img
+                  id="campaign-user-photo-layer"
+                  alt="Uploaded Participant Photo"
+                  draggable="false"
+                  class="hidden max-w-none origin-center pointer-events-none select-none"
+                />
+                <div id="campaign-user-photo-placeholder" class="w-[74%] h-[46%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
+                  <i class="fa-regular fa-image text-amber-300 text-2xl mb-1.5"></i>
+                  <span class="font-malayalam font-bold text-xs sm:text-sm text-amber-200">ചതുര ഫ്രെയിമിൽ ഫോട്ടോ ചേർക്കുക</span>
+                  <span class="font-poppins text-[10px] text-slate-300 mt-0.5">4:5 Instagram Post</span>
+                </div>
               </div>
 
-              <!-- Layer 2: Direct <img> Tag for Campaign Frame (campaign-single.png / campaign-group.png) -->
+              <!-- Layer 2: Direct <img> Tag for Custom Transparent Poster Frame (campaign-single.png / campaign-group.png) -->
               <img
                 id="campaign-frame-overlay-img"
                 src="campaign-single.png"
@@ -1012,33 +1023,15 @@
                 class="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
               />
 
-              <!-- Layer 2B: Fallback Frame when GitHub PNG is not yet uploaded -->
-              <div id="campaign-default-frame-layer" class="hidden absolute inset-3 border-2 border-amber-300/60 pointer-events-none z-10 flex flex-col justify-between items-center py-3 px-2 text-center">
-                <div class="space-y-0.5">
-                  <p id="camp-fb-slogan" class="font-malayalam font-bold text-[10px] sm:text-xs text-amber-300">സൂഫികൾ ദീനിന്റെ കാവലാൾ</p>
-                  <p id="camp-fb-college" class="font-poppins font-black text-xs sm:text-sm text-white uppercase tracking-tight">MADRASA NOORUL IRFAN ARABIC COLLEGE</p>
-                  <p id="camp-fb-event" class="font-malayalam font-extrabold text-xs sm:text-sm text-amber-200">ഡയമണ്ട് ജൂബിലി &amp; 7th കോൺവൊക്കേഷൻ</p>
-                </div>
-                <div class="bg-emerald-600 text-white font-malayalam font-bold text-[10px] sm:text-xs px-3 py-1 rounded-md shadow">
-                  2027 ഏപ്രിൽ 16, 17, 18 • കുന്നത്തേരി, ആലുവ
-                </div>
-              </div>
-
-              <!-- Layer 3: Participant Badge, Name & Place Overlay -->
-              <div id="campaign-text-overlay-layer" class="absolute inset-x-3 bottom-[13%] z-20 flex flex-col items-center text-center pointer-events-none">
-                <span id="camp-overlay-badge" class="bg-crimson-600 text-white font-malayalam font-bold text-[10px] sm:text-xs px-3 py-0.5 rounded shadow">
-                  I SUPPORT • ഞാൻ പങ്കെടുക്കും
+              <!-- Layer 2B: Minimal Rectangular Guide if PNG Frame is Not Yet Uploaded (No Text Baked into Download) -->
+              <div id="campaign-default-frame-layer" class="hidden absolute inset-0 border-4 border-amber-400/50 pointer-events-none z-10 flex items-end justify-center p-3">
+                <span class="px-3 py-1 rounded-lg bg-black/65 text-amber-200 font-malayalam text-[11px]">
+                  നിങ്ങളുടെ സ്വന്തം പോസ്റ്റർ ഫ്രെയിം (campaign-single.png / Admin) ചേർക്കുക
                 </span>
-                <p id="camp-overlay-name" class="font-malayalam font-black text-base sm:text-lg text-white drop-shadow mt-1 leading-tight">
-                  നിങ്ങളുടെ പേര്
-                </p>
-                <p id="camp-overlay-place" class="font-malayalam font-bold text-xs sm:text-sm text-amber-300 drop-shadow leading-tight">
-                  ആലുവ, കുന്നത്തേരി
-                </p>
               </div>
             </div>
             <p class="mt-2 text-[10px] font-poppins text-slate-500 text-center">
-              Frame Source: <code id="camp-active-src-label" class="font-bold text-royal-800">campaign-single.png</code>
+              Instagram 4:5 (1080×1350) • Frame: <code id="camp-active-src-label" class="font-bold text-royal-800">campaign-single.png</code>
             </p>
           </div>
         </div>
@@ -1784,8 +1777,17 @@
     let currentDayProgramFilter = 'All';
     let campaignMode = 'single';
     let deferredInstallPrompt = null;
-    const croppers = { campaign: null, winner: null };
-    const croppedDataUrls = { campaign: null, campaignGroup: null, winner: null, selfie: null };
+    const croppers = { winner: null };
+    const croppedDataUrls = { winner: null, selfie: null };
+    const campaignPhotoState = {
+      single: { img: null, dataUrl: '', x: 0, y: 0, scale: 1 },
+      group: { img: null, dataUrl: '', x: 0, y: 0, scale: 1 }
+    };
+    let isCampaignDragging = false;
+    let campDragStartX = 0;
+    let campDragStartY = 0;
+    let campInitialPinchDist = 0;
+    let campInitialPinchScale = 1;
 
     function setFirestoreStatus(connected, label) {
       const dot = document.getElementById('firestore-sync-dot');
@@ -2176,9 +2178,6 @@
       setText('hero-event-title', s.eventTitle);
       setText('hero-date-month', s.dateMonth);
       setText('hero-venue-line', s.venueLine);
-      setText('camp-fb-slogan', s.slogan);
-      setText('camp-fb-college', (s.collegeName || '').toUpperCase());
-      setText('camp-fb-event', s.eventTitle);
 
       if (s.leftLogo) {
         const lImg = document.getElementById('header-left-logo');
@@ -2253,6 +2252,237 @@
       });
 
       renderCampaignPoster();
+    }
+
+    // =========================================================================
+    // RECTANGULAR 4:5 CAMPAIGN POSTER (DRAG & RESIZE, NO EXTRA TEXT OVERLAYS)
+    // =========================================================================
+    function setCampaignMode(mode) {
+      campaignMode = mode === 'group' ? 'group' : 'single';
+      const isGroup = campaignMode === 'group';
+
+      const singleBtn = document.getElementById('camp-mode-single-btn');
+      const groupBtn = document.getElementById('camp-mode-group-btn');
+      if (singleBtn && groupBtn) {
+        singleBtn.className = !isGroup
+          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
+        groupBtn.className = isGroup
+          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
+      }
+
+      const photoLabel = document.getElementById('campaign-photo-label');
+      if (photoLabel) {
+        photoLabel.textContent = isGroup
+          ? '1. നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (നീളത്തിലുള്ള ഫോട്ടോ)'
+          : '1. നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക';
+      }
+
+      const fileInput = document.getElementById('campaign-file-input');
+      if (fileInput) fileInput.value = '';
+      renderCampaignPoster();
+    }
+
+    function handleCampaignPhotoSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const state = campaignPhotoState[campaignMode];
+          state.img = im;
+          state.dataUrl = reader.result;
+          state.x = 0;
+          state.y = 0;
+          state.scale = 1;
+          renderCampaignPoster();
+          showToast('ഫോട്ടോ ചേർത്തു! വലിച്ചും വലുതാക്കിയും ക്രമീകരിക്കുക.');
+        };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setCampaignZoom(val) {
+      const state = campaignPhotoState[campaignMode];
+      state.scale = Math.max(0.25, Math.min(3, parseFloat(val) || 1));
+      applyCampaignPhotoTransform();
+    }
+
+    function stepCampaignZoom(delta) {
+      const state = campaignPhotoState[campaignMode];
+      state.scale = Math.max(0.25, Math.min(3, +(state.scale + delta).toFixed(2)));
+      applyCampaignPhotoTransform();
+    }
+
+    function resetCampaignTransform() {
+      const state = campaignPhotoState[campaignMode];
+      state.x = 0;
+      state.y = 0;
+      state.scale = 1;
+      applyCampaignPhotoTransform();
+    }
+
+    function applyCampaignPhotoTransform() {
+      const state = campaignPhotoState[campaignMode];
+      const photoImg = document.getElementById('campaign-user-photo-layer');
+      const slider = document.getElementById('campaign-zoom-slider');
+      const label = document.getElementById('campaign-zoom-label');
+      if (slider) slider.value = String(state.scale);
+      if (label) label.textContent = `${Math.round(state.scale * 100)}%`;
+      if (photoImg && state.img) {
+        photoImg.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+      }
+    }
+
+    function initCampaignDragGestures() {
+      const stage = document.getElementById('campaign-poster-stage');
+      if (!stage || stage.dataset.dragBound === '1') return;
+      stage.dataset.dragBound = '1';
+
+      stage.addEventListener('pointerdown', (e) => {
+        const state = campaignPhotoState[campaignMode];
+        if (!state.img) return;
+        isCampaignDragging = true;
+        campDragStartX = e.clientX - state.x;
+        campDragStartY = e.clientY - state.y;
+        stage.setPointerCapture?.(e.pointerId);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!isCampaignDragging) return;
+        const state = campaignPhotoState[campaignMode];
+        state.x = e.clientX - campDragStartX;
+        state.y = e.clientY - campDragStartY;
+        applyCampaignPhotoTransform();
+      });
+
+      const stopDrag = (e) => {
+        if (!isCampaignDragging) return;
+        isCampaignDragging = false;
+        try { stage.releasePointerCapture?.(e.pointerId); } catch (_) {}
+      };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          isCampaignDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          campInitialPinchDist = Math.hypot(dx, dy);
+          campInitialPinchScale = campaignPhotoState[campaignMode].scale;
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && campInitialPinchDist > 0) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const ratio = dist / campInitialPinchDist;
+          setCampaignZoom(campInitialPinchScale * ratio);
+        }
+      }, { passive: true });
+    }
+
+    function renderCampaignPoster() {
+      const isGroup = campaignMode === 'group';
+      const state = campaignPhotoState[campaignMode];
+      const customFrameUrl = isGroup ? appState.settings.campaignGroupFrame : appState.settings.campaignFrame;
+      const defaultFile = isGroup ? 'campaign-group.png' : 'campaign-single.png';
+      const targetFrameSrc = customFrameUrl || defaultFile;
+
+      const stage = document.getElementById('campaign-poster-stage');
+      const photoImg = document.getElementById('campaign-user-photo-layer');
+      const photoPh = document.getElementById('campaign-user-photo-placeholder');
+
+      if (photoImg && photoPh) {
+        if (state.img && state.dataUrl) {
+          photoImg.src = state.dataUrl;
+          const stageW = stage?.clientWidth || 360;
+          const baseW = isGroup ? stageW * 0.85 : stageW * 0.65;
+          const aspect = state.img.naturalHeight / Math.max(1, state.img.naturalWidth);
+          photoImg.style.width = `${baseW}px`;
+          photoImg.style.height = `${baseW * aspect}px`;
+          photoImg.classList.remove('hidden');
+          photoPh.classList.add('hidden');
+          applyCampaignPhotoTransform();
+        } else {
+          photoImg.classList.add('hidden');
+          photoPh.className = isGroup
+            ? 'w-[84%] h-[42%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 pointer-events-none'
+            : 'w-[66%] h-[52%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 pointer-events-none';
+          photoPh.classList.remove('hidden');
+          applyCampaignPhotoTransform();
+        }
+      }
+
+      // Update Direct <img> Frame Layer
+      const frameImg = document.getElementById('campaign-frame-overlay-img');
+      const srcLabel = document.getElementById('camp-active-src-label');
+      if (srcLabel) {
+        srcLabel.textContent = customFrameUrl ? 'Admin Custom Frame' : defaultFile;
+      }
+      if (frameImg) {
+        const prevTarget = frameImg.dataset.targetSrc || '';
+        frameImg.dataset.mode = campaignMode;
+        if (prevTarget !== targetFrameSrc) {
+          frameImg.dataset.targetSrc = targetFrameSrc;
+          frameImg.dataset.fbIdx = '0';
+          frameImg.classList.remove('hidden');
+          document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');
+          frameImg.src = targetFrameSrc;
+        }
+      }
+    }
+
+    function downloadCampaignPoster() {
+      const isGroup = campaignMode === 'group';
+      const state = campaignPhotoState[campaignMode];
+      const stage = document.getElementById('campaign-poster-stage');
+      const frameImgEl = document.getElementById('campaign-frame-overlay-img');
+      const hasLoadedFrameImg = frameImgEl && !frameImgEl.classList.contains('hidden') && frameImgEl.complete && frameImgEl.naturalWidth > 0;
+
+      // Exact Instagram 4:5 Portrait Post Size (1080 x 1350)
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Base background
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. Draw Rectangular User Photo at exact dragged (x, y) & zoomed (scale) position
+      if (state.img) {
+        const stageW = stage?.clientWidth || 360;
+        const ratioToCanvas = W / stageW;
+        const baseW = (isGroup ? stageW * 0.85 : stageW * 0.65) * ratioToCanvas;
+        const aspect = state.img.naturalHeight / Math.max(1, state.img.naturalWidth);
+        const drawW = baseW * state.scale;
+        const drawH = drawW * aspect;
+        const centerX = W / 2 + state.x * ratioToCanvas;
+        const centerY = H / 2 + state.y * ratioToCanvas;
+        ctx.drawImage(state.img, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+      }
+
+      // 2. Draw ONLY the Custom Poster Frame <img> on top (Zero extra text or badges!)
+      if (hasLoadedFrameImg) {
+        ctx.drawImage(frameImgEl, 0, 0, W, H);
+      }
+
+      const link = document.createElement('a');
+      link.download = isGroup
+        ? 'Noorul-Irfan-Group-Campaign-4x5.png'
+        : 'Noorul-Irfan-Single-Campaign-4x5.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('4:5 Instagram ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്തു!');
     }
 
     // =========================================================================
@@ -3018,46 +3248,8 @@
     }
 
     // =========================================================================
-    // CROPPER.JS & CAMPAIGN POSTER (SINGLE & GROUP)
+    // CROPPER.JS & HTML5 CANVAS GENERATORS (WINNER & SELFIE)
     // =========================================================================
-    function setCampaignMode(mode) {
-      campaignMode = mode === 'group' ? 'group' : 'single';
-      const isGroup = campaignMode === 'group';
-
-      const singleBtn = document.getElementById('camp-mode-single-btn');
-      const groupBtn = document.getElementById('camp-mode-group-btn');
-      if (singleBtn && groupBtn) {
-        singleBtn.className = !isGroup
-          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
-          : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
-        groupBtn.className = isGroup
-          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
-          : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
-      }
-
-      const photoLabel = document.getElementById('campaign-photo-label');
-      const nameLabel = document.getElementById('campaign-name-label');
-      if (photoLabel) {
-        photoLabel.textContent = isGroup
-          ? '1. നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (നീളത്തിലുള്ള ഫോട്ടോ)'
-          : '1. നിങ്ങളുടെ സിംഗിൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക';
-      }
-      if (nameLabel) {
-        nameLabel.textContent = isGroup
-          ? '2. കൂട്ടായ്മയുടെ / ടീമിന്റെ പേര്'
-          : '2. നിങ്ങളുടെ പേര്';
-      }
-
-      const fileInput = document.getElementById('campaign-file-input');
-      if (fileInput) fileInput.value = '';
-      if (croppers.campaign) {
-        croppers.campaign.destroy();
-        croppers.campaign = null;
-      }
-      document.getElementById('campaign-cropper-box')?.classList.add('hidden');
-      renderCampaignPoster();
-    }
-
     function loadImageIntoCropper(e, type) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -3069,9 +3261,8 @@
         img.src = reader.result;
         box.classList.remove('hidden');
         if (croppers[type]) croppers[type].destroy();
-        const ratio = (type === 'campaign' && campaignMode === 'group') ? (16 / 9) : 1;
         croppers[type] = new Cropper(img, {
-          aspectRatio: ratio,
+          aspectRatio: 1,
           viewMode: 1,
           autoCropArea: 0.92
         });
@@ -3089,23 +3280,14 @@
 
     function applyCropToCanvas(type) {
       if (!croppers[type]) return;
-      const isGroup = type === 'campaign' && campaignMode === 'group';
-      const croppedCanvas = croppers[type].getCroppedCanvas({
-        width: isGroup ? 640 : 520,
-        height: isGroup ? 360 : 520
-      });
-      if (isGroup) {
-        croppedDataUrls.campaignGroup = croppedCanvas.toDataURL('image/png');
-      } else {
-        croppedDataUrls[type] = croppedCanvas.toDataURL('image/png');
-      }
+      const croppedCanvas = croppers[type].getCroppedCanvas({ width: 520, height: 520 });
+      croppedDataUrls[type] = croppedCanvas.toDataURL('image/png');
       document.getElementById(`${type}-cropper-box`)?.classList.add('hidden');
-      if (type === 'campaign') renderCampaignPoster();
       if (type === 'winner') renderWinnerPoster();
       showToast('ഫോട്ടോ ഫ്രെയിമിൽ സെറ്റ് ചെയ്തു!');
     }
 
-    function drawFramedPoster({ canvasId, photoDataUrl, customFrameUrl, showText, titleTop, mainName, subLine, badgeText, shape = 'circle' }) {
+    function drawFramedPoster({ canvasId, photoDataUrl, customFrameUrl, showText, titleTop, mainName, subLine, badgeText }) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -3125,66 +3307,29 @@
         const cx = W / 2;
         const cy = H * 0.47;
         const r = Math.min(W, H) * 0.24;
-        const boxW = W * 0.80;
-        const boxH = boxW * (9 / 16);
-        const boxX = cx - boxW / 2;
-        const boxY = cy - boxH / 2;
 
-        if (shape === 'wide-rect') {
-          ctx.save();
-          ctx.beginPath();
-          if (ctx.roundRect) {
-            ctx.roundRect(boxX, boxY, boxW, boxH, 26);
-          } else {
-            ctx.rect(boxX, boxY, boxW, boxH);
-          }
-          ctx.closePath();
-          ctx.clip();
-          if (photoImg) {
-            ctx.drawImage(photoImg, boxX, boxY, boxW, boxH);
-          } else {
-            ctx.fillStyle = '#3B0A45';
-            ctx.fillRect(boxX, boxY, boxW, boxH);
-            ctx.fillStyle = '#FACC15';
-            ctx.font = 'bold 26px "Noto Sans Malayalam", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ (16:9)', cx, cy + 8);
-          }
-          ctx.restore();
-
-          ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = 8;
-          ctx.beginPath();
-          if (ctx.roundRect) {
-            ctx.roundRect(boxX - 4, boxY - 4, boxW + 8, boxH + 8, 28);
-          } else {
-            ctx.rect(boxX - 4, boxY - 4, boxW + 8, boxH + 8);
-          }
-          ctx.stroke();
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        if (photoImg) {
+          ctx.drawImage(photoImg, cx - r, cy - r, r * 2, r * 2);
         } else {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.closePath();
-          ctx.clip();
-          if (photoImg) {
-            ctx.drawImage(photoImg, cx - r, cy - r, r * 2, r * 2);
-          } else {
-            ctx.fillStyle = '#3B0A45';
-            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-            ctx.fillStyle = '#FACC15';
-            ctx.font = 'bold 26px "Noto Sans Malayalam", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('നിങ്ങളുടെ ഫോട്ടോ', cx, cy + 8);
-          }
-          ctx.restore();
-
-          ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = 8;
-          ctx.beginPath();
-          ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.fillStyle = '#3B0A45';
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+          ctx.fillStyle = '#FACC15';
+          ctx.font = 'bold 26px "Noto Sans Malayalam", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('നിങ്ങളുടെ ഫോട്ടോ', cx, cy + 8);
         }
+        ctx.restore();
+
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+        ctx.stroke();
 
         if (frameImg) {
           ctx.drawImage(frameImg, 0, 0, W, H);
@@ -3214,7 +3359,7 @@
         }
 
         if (showText) {
-          const bottomAnchor = shape === 'wide-rect' ? (boxY + boxH) : (cy + r);
+          const bottomAnchor = cy + r;
           ctx.textAlign = 'center';
           if (badgeText) {
             ctx.fillStyle = '#C81D4E';
@@ -3247,204 +3392,6 @@
 
       Promise.all([loadOptImg(photoDataUrl), loadOptImg(customFrameUrl)]).then(([pIm, fIm]) => {
         drawContent(pIm, fIm);
-      });
-    }
-
-    function renderCampaignPoster() {
-      const isGroup = campaignMode === 'group';
-      const name = document.getElementById('campaign-name-input')?.value.trim() || (isGroup ? 'ഞങ്ങളുടെ കൂട്ടായ്മ' : 'നിങ്ങളുടെ പേര്');
-      const place = document.getElementById('campaign-place-input')?.value.trim() || 'ആലുവ, കുന്നത്തേരി';
-      const photoUrl = isGroup ? croppedDataUrls.campaignGroup : croppedDataUrls.campaign;
-      const customFrameUrl = isGroup ? appState.settings.campaignGroupFrame : appState.settings.campaignFrame;
-      const defaultFile = isGroup ? 'campaign-group.png' : 'campaign-single.png';
-      const targetFrameSrc = customFrameUrl || defaultFile;
-
-      // Update User Photo <img> Layer & Cutout Shape
-      const slotEl = document.getElementById('campaign-user-photo-slot');
-      const photoImg = document.getElementById('campaign-user-photo-layer');
-      const photoPh = document.getElementById('campaign-user-photo-placeholder');
-
-      if (slotEl) {
-        slotEl.className = isGroup
-          ? 'absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 w-[80%] aspect-video rounded-2xl border-4 border-amber-300 bg-[#3B0A45] overflow-hidden flex items-center justify-center z-0 shadow-inner'
-          : 'absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 w-[48%] aspect-square rounded-full border-4 border-amber-300 bg-[#3B0A45] overflow-hidden flex items-center justify-center z-0 shadow-inner';
-      }
-
-      if (photoImg && photoPh) {
-        if (photoUrl) {
-          photoImg.src = photoUrl;
-          photoImg.classList.remove('hidden');
-          photoPh.classList.add('hidden');
-        } else {
-          photoImg.classList.add('hidden');
-          photoPh.textContent = isGroup ? 'നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ (16:9)' : 'നിങ്ങളുടെ ഫോട്ടോ';
-          photoPh.classList.remove('hidden');
-        }
-      }
-
-      // Update Direct <img> Frame Layer
-      const frameImg = document.getElementById('campaign-frame-overlay-img');
-      const srcLabel = document.getElementById('camp-active-src-label');
-      if (srcLabel) {
-        srcLabel.textContent = customFrameUrl ? 'Admin Custom Frame' : defaultFile;
-      }
-      if (frameImg) {
-        const prevTarget = frameImg.dataset.targetSrc || '';
-        frameImg.dataset.mode = campaignMode;
-        if (prevTarget !== targetFrameSrc) {
-          frameImg.dataset.targetSrc = targetFrameSrc;
-          frameImg.dataset.fbIdx = '0';
-          frameImg.classList.remove('hidden');
-          document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');
-          frameImg.src = targetFrameSrc;
-        }
-      }
-
-      // Update Overlay Text Layer
-      const textLayer = document.getElementById('campaign-text-overlay-layer');
-      const showText = appState.settings.campaignShowTextOnFrame !== false;
-      if (textLayer) {
-        textLayer.classList.toggle('hidden', !showText);
-      }
-      const badgeEl = document.getElementById('camp-overlay-badge');
-      const nameEl = document.getElementById('camp-overlay-name');
-      const placeEl = document.getElementById('camp-overlay-place');
-      if (badgeEl) badgeEl.textContent = isGroup ? 'WE SUPPORT • ഞങ്ങൾ പങ്കെടുക്കും' : 'I SUPPORT • ഞാൻ പങ്കെടുക്കും';
-      if (nameEl) nameEl.textContent = name;
-      if (placeEl) placeEl.textContent = place;
-    }
-
-    function downloadCampaignPoster() {
-      const isGroup = campaignMode === 'group';
-      const photoUrl = isGroup ? croppedDataUrls.campaignGroup : croppedDataUrls.campaign;
-      const frameImgEl = document.getElementById('campaign-frame-overlay-img');
-      const hasLoadedFrameImg = frameImgEl && !frameImgEl.classList.contains('hidden') && frameImgEl.complete && frameImgEl.naturalWidth > 0;
-
-      const W = hasLoadedFrameImg ? frameImgEl.naturalWidth : 800;
-      const H = hasLoadedFrameImg ? frameImgEl.naturalHeight : 960;
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
-
-      const name = document.getElementById('campaign-name-input')?.value.trim() || (isGroup ? 'ഞങ്ങളുടെ കൂട്ടായ്മ' : 'നിങ്ങളുടെ പേര്');
-      const place = document.getElementById('campaign-place-input')?.value.trim() || 'ആലുവ, കുന്നത്തേരി';
-      const badgeText = isGroup ? 'WE SUPPORT • ഞങ്ങൾ പങ്കെടുക്കും' : 'I SUPPORT • ഞാൻ പങ്കെടുക്കും';
-      const showText = appState.settings.campaignShowTextOnFrame !== false;
-
-      const loadOptImg = (src) => new Promise((res) => {
-        if (!src) return res(null);
-        const im = new Image();
-        im.onload = () => res(im);
-        im.onerror = () => res(null);
-        im.src = src;
-      });
-
-      loadOptImg(photoUrl).then((photoImg) => {
-        // 1. Background
-        const grad = ctx.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, '#270530');
-        grad.addColorStop(0.55, '#4A0E4E');
-        grad.addColorStop(1, '#7C144E');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-
-        // 2. User Photo Layer
-        const cx = W / 2;
-        const cy = H * 0.47;
-        const r = W * 0.24;
-        const boxW = W * 0.80;
-        const boxH = boxW * (9 / 16);
-        const boxX = cx - boxW / 2;
-        const boxY = cy - boxH / 2;
-
-        if (isGroup) {
-          ctx.save();
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(W * 0.03));
-          else ctx.rect(boxX, boxY, boxW, boxH);
-          ctx.closePath();
-          ctx.clip();
-          if (photoImg) {
-            ctx.drawImage(photoImg, boxX, boxY, boxW, boxH);
-          } else {
-            ctx.fillStyle = '#3B0A45';
-            ctx.fillRect(boxX, boxY, boxW, boxH);
-          }
-          ctx.restore();
-          ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = Math.max(6, Math.round(W * 0.008));
-          ctx.stroke();
-        } else {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.closePath();
-          ctx.clip();
-          if (photoImg) {
-            ctx.drawImage(photoImg, cx - r, cy - r, r * 2, r * 2);
-          } else {
-            ctx.fillStyle = '#3B0A45';
-            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-          }
-          ctx.restore();
-          ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = Math.max(6, Math.round(W * 0.008));
-          ctx.stroke();
-        }
-
-        // 3. Frame <img> Layer (Exact image from <img> tag)
-        if (hasLoadedFrameImg) {
-          ctx.drawImage(frameImgEl, 0, 0, W, H);
-        } else {
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
-          ctx.lineWidth = 5;
-          ctx.strokeRect(24, 24, W - 48, H - 48);
-          ctx.fillStyle = '#FACC15';
-          ctx.textAlign = 'center';
-          ctx.font = `bold ${Math.round(W * 0.028)}px "Noto Sans Malayalam", sans-serif`;
-          ctx.fillText(appState.settings.slogan, cx, H * 0.08);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = `900 ${Math.round(W * 0.035)}px Poppins, sans-serif`;
-          ctx.fillText(appState.settings.collegeName.toUpperCase(), cx, H * 0.125);
-          ctx.fillStyle = '#FDE047';
-          ctx.font = `800 ${Math.round(W * 0.036)}px "Noto Sans Malayalam", sans-serif`;
-          ctx.fillText(appState.settings.eventTitle, cx, H * 0.172);
-          ctx.fillStyle = '#16A34A';
-          ctx.fillRect(cx - W * 0.24, H - H * 0.10, W * 0.48, H * 0.045);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = `bold ${Math.round(W * 0.026)}px "Noto Sans Malayalam", sans-serif`;
-          ctx.fillText('2027 ഏപ്രിൽ 16, 17, 18 • കുന്നത്തേരി, ആലുവ', cx, H - H * 0.07);
-        }
-
-        // 4. Text Overlay Layer
-        if (showText) {
-          const bottomAnchor = isGroup ? (boxY + boxH) : (cy + r);
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#C81D4E';
-          ctx.fillRect(cx - W * 0.26, bottomAnchor + H * 0.022, W * 0.52, H * 0.042);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = `bold ${Math.round(W * 0.025)}px "Noto Sans Malayalam", sans-serif`;
-          ctx.fillText(badgeText, cx, bottomAnchor + H * 0.05);
-
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = `900 ${Math.round(W * 0.042)}px "Noto Sans Malayalam", sans-serif`;
-          ctx.fillText(name, cx, bottomAnchor + H * 0.108);
-
-          if (place) {
-            ctx.fillStyle = '#FACC15';
-            ctx.font = `700 ${Math.round(W * 0.03)}px "Noto Sans Malayalam", sans-serif`;
-            ctx.fillText(place, cx, bottomAnchor + H * 0.148);
-          }
-        }
-
-        const link = document.createElement('a');
-        link.download = isGroup
-          ? 'Noorul-Irfan-Group-Campaign-Poster.png'
-          : 'Noorul-Irfan-Single-Campaign-Poster.png';
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്തു!');
       });
     }
 
@@ -4282,6 +4229,10 @@
       openA4ScoreSheet,
       closeA4PrintModal,
       setCampaignMode,
+      handleCampaignPhotoSelect,
+      setCampaignZoom,
+      stepCampaignZoom,
+      resetCampaignTransform,
       loadImageIntoCropper,
       cropperZoom,
       cropperRotate,
@@ -4327,6 +4278,7 @@
     // Initialize Application & Firestore Real-Time Listeners
     initStarfield();
     startCountdown();
+    initCampaignDragGestures();
     syncAllUI();
     renderRegItemCheckboxes();
     renderPublicItems();
