@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
+  <!-- html2pdf.js for Direct A4 PDF Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -241,6 +244,20 @@
     }
 
     /* A4 Score Sheet Print Styles */
+    .a4-sheet-page {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 0.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+      border: 1px solid #cbd5e1;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (min-width: 640px) {
+      .a4-sheet-page {
+        padding: 2.5rem;
+      }
+    }
     @media print {
       @page {
         size: A4 portrait;
@@ -261,16 +278,31 @@
         display: block !important;
         overflow: visible !important;
       }
-      #a4-print-toolbar {
+      #a4-print-toolbar,
+      .no-print-badge {
         display: none !important;
       }
       #a4-print-sheet {
         box-shadow: none !important;
         border: none !important;
+        background: transparent !important;
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
+      }
+      .a4-sheet-page {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .a4-sheet-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
     }
   </style>
@@ -594,7 +626,7 @@
         </div>
       </div>
 
-      <!-- SUB-MENU 1: REGISTRATION (TEAM MANAGER / ADMIN ACCESS & OPEN/CLOSE CONTROL) -->
+      <!-- SUB-MENU 1: REGISTRATION (TEAM MANAGER ACCESS WHEN OPEN; ADMIN CODE LETTER & A4 SHEETS WHEN CLOSED) -->
       <div id="mehfil-panel-register" class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
           <div>
@@ -607,31 +639,119 @@
             <span id="reg-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-poppins font-bold text-[11px]">
               OPEN
             </span>
-            <button type="button" onclick="focusRegAdminGate()" class="px-3 py-1.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer">
-              <i class="fa-solid fa-user-shield text-amber-300"></i> രജിസ്ട്രേഷൻ അഡ്മിൻ
+            <button id="reg-team-login-top-btn" type="button" onclick="focusRegAdminGate()" class="px-3 py-1.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer">
+              <i class="fa-solid fa-user-shield text-amber-300"></i> ടീം മാനേജർ ലോഗിൻ
             </button>
           </div>
         </div>
 
-        <!-- Closed Registration Notice (Visible when Admin closes registration before competition) -->
-        <div id="reg-closed-banner" class="hidden p-5 rounded-2xl bg-rose-50 border-2 border-rose-200 text-center space-y-2">
-          <div class="w-12 h-12 rounded-2xl bg-crimson-600 text-white flex items-center justify-center mx-auto text-xl shadow">
-            <i class="fa-solid fa-lock"></i>
+        <!-- Closed Registration Notice + Official Admin Code Letter & A4 Sheets (Visible when Admin closes registration) -->
+        <div id="reg-closed-banner" class="hidden space-y-4">
+          <div class="p-5 rounded-2xl bg-rose-50 border-2 border-rose-200 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-crimson-600 text-white flex items-center justify-center mx-auto text-xl shadow">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h4 class="font-malayalam font-black text-base sm:text-lg text-crimson-700">രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്തിരിക്കുന്നു (Registration Closed)</h4>
+            <p class="font-malayalam text-xs text-slate-700 max-w-md mx-auto">
+              മത്സരം ആരംഭിക്കുന്നതിന് മുന്നോടിയായി രജിസ്ട്രേഷൻ അവസാനിപ്പിച്ചിരിക്കുന്നു. ഒഫീഷ്യൽ അഡ്മിൻ PIN നൽകിയാൽ മാത്രം കോഡ് ലെറ്ററുകളും A4 ഷീറ്റുകളും തയ്യാറാക്കാവുന്നതാണ്.
+            </p>
           </div>
-          <h4 class="font-malayalam font-black text-base sm:text-lg text-crimson-700">രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്തിരിക്കുന്നു (Registration Closed)</h4>
-          <p class="font-malayalam text-xs text-slate-700 max-w-md mx-auto">
-            മത്സരം ആരംഭിക്കുന്നതിന് മുന്നോടിയായി ഓൺലൈൻ രജിസ്ട്രേഷൻ അവസാനിപ്പിച്ചിരിക്കുന്നു. വീണ്ടും തുറക്കേണ്ടതുണ്ടെങ്കിൽ മുകളിലുള്ള <strong>രജിസ്ട്രേഷൻ അഡ്മിൻ</strong> ബട്ടൺ ഉപയോഗിക്കുക.
-          </p>
+
+          <!-- Official Admin PIN Gate for Code Letters & A4 Sheets -->
+          <div id="closed-reg-admin-gate" class="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div class="font-malayalam text-xs text-royal-950 space-y-1">
+              <p class="font-extrabold text-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved text-amber-700"></i> ഒഫീഷ്യൽ അഡ്മിൻ ലോഗിൻ (കോഡ് ലെറ്റർ &amp; A4 ഷീറ്റുകൾ)
+              </p>
+              <p class="text-slate-700">
+                മത്സരാർത്ഥികൾക്ക് കോഡ് ലെറ്റർ നൽകുന്നതിനും രജിസ്ട്രേഷൻ, ടാബുലേഷൻ, സ്കോർ ഷീറ്റുകൾ A4-ൽ ഡൗൺലോഡ് ചെയ്യുന്നതിനും ഒഫീഷ്യൽ Admin PIN നൽകുക.
+              </p>
+            </div>
+            <form onsubmit="verifyClosedRegAdminPin(event)" class="flex items-center gap-2 shrink-0">
+              <input id="closed-reg-admin-pin-input" type="password" required placeholder="Admin PIN" class="w-28 text-center font-poppins font-bold text-sm rounded-xl border border-amber-400 bg-white px-3 py-2 focus:outline-none focus:border-royal-900" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs shadow cursor-pointer">
+                തുറക്കുക
+              </button>
+            </form>
+          </div>
+
+          <!-- Unlocked Code Letter Allotment & A4 Sheets Workspace -->
+          <div id="closed-reg-admin-workspace" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-900 text-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+              <div>
+                <span class="text-[10px] font-poppins font-bold uppercase tracking-wider text-amber-300">Official Post-Registration Control</span>
+                <h4 class="font-malayalam font-black text-base text-white">കോഡ് ലെറ്റർ അലോട്ട്‌മെന്റ് &amp; A4 ഷീറ്റുകൾ</h4>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="code-letter-cat-filter" onchange="renderCodeLetterAllotmentList()" class="rounded-xl bg-white/10 border border-white/25 px-3 py-1.5 text-xs font-malayalam font-bold text-white">
+                  <option value="All" class="text-slate-900">എല്ലാ വിഭാഗങ്ങളും</option>
+                  <option value="Sub-Junior" class="text-slate-900">സബ്ജൂനിയർ</option>
+                  <option value="Junior" class="text-slate-900">ജൂനിയർ</option>
+                  <option value="Senior" class="text-slate-900">സീനിയർ</option>
+                  <option value="Super Senior" class="text-slate-900">സൂപ്പർ സീനിയർ</option>
+                  <option value="General" class="text-slate-900">ജനറൽ</option>
+                </select>
+                <button type="button" onclick="autoAssignCodeLetters()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-malayalam font-bold text-xs cursor-pointer">
+                  ഓട്ടോ കോഡ് (A, B, C...)
+                </button>
+                <button type="button" onclick="saveCodeLettersToFirestore()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> കോഡ് ലെറ്റർ സേവ് ചെയ്യുക
+                </button>
+                <button type="button" onclick="lockClosedRegAdmin()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-malayalam font-bold text-xs cursor-pointer">
+                  ലോക്ക്
+                </button>
+              </div>
+            </div>
+
+            <div id="code-letter-allotment-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+
+            <!-- 3 A4 Printable / Downloadable Sheets Section -->
+            <div class="pt-3 border-t border-white/15 space-y-3">
+              <div>
+                <h5 class="font-malayalam font-extrabold text-xs sm:text-sm text-amber-300">
+                  <i class="fa-solid fa-file-pdf mr-1"></i> A4 ഷീറ്റുകൾ ഡൗൺലോഡ് / പ്രിന്റ് ചെയ്യുക (Registration, Tabulation &amp; Score Sheets)
+                </h5>
+                <p class="font-malayalam text-[11px] text-slate-300">
+                  രജിസ്ട്രേഷൻ ഫോമിൽ കുട്ടികളുടെ പേരും ഒപ്പിടാനുള്ള കോളവും ഉണ്ടായിരിക്കും. ടാബുലേഷൻ ഷീറ്റിലും സ്കോർ ഷീറ്റിലും ക്രമ നമ്പർ, കോഡ് ലെറ്റർ, ജഡ്ജസ് മാർക്ക് എന്നിവ മാത്രമേ ഉണ്ടായിരിക്കുകയുള്ളൂ.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="closed-a4-cat-select" onchange="populateClosedA4Items()" class="rounded-xl bg-white/10 border border-white/25 px-3 py-2 text-xs font-malayalam font-bold text-white">
+                  <option value="Sub-Junior" class="text-slate-900">സബ്ജൂനിയർ (Sub-Junior)</option>
+                  <option value="Junior" class="text-slate-900">ജൂനിയർ (Junior)</option>
+                  <option value="Junior Common" class="text-slate-900">ജൂനിയർ കോമൺ (Junior Common)</option>
+                  <option value="Senior" class="text-slate-900">സീനിയർ (Senior)</option>
+                  <option value="Super Senior" class="text-slate-900">സൂപ്പർ സീനിയർ (Super Senior)</option>
+                  <option value="Senior Common" class="text-slate-900">സീനിയർ കോമൺ (Senior Common)</option>
+                  <option value="General" class="text-slate-900">ജനറൽ (General)</option>
+                </select>
+                <select id="closed-a4-item-select" class="rounded-xl bg-white/10 border border-white/25 px-3 py-2 text-xs font-malayalam font-bold text-white"></select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="openClosedRegA4Sheet('registration')" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-clipboard-check"></i> രജിസ്ട്രേഷൻ ഷീറ്റ് (A4)
+                </button>
+                <button type="button" onclick="openClosedRegA4Sheet('tabulation')" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-table-columns"></i> ടാബുലേഷൻ ഷീറ്റ് (A4)
+                </button>
+                <button type="button" onclick="openClosedRegA4Sheet('score')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-file-signature"></i> സ്കോർ ഷീറ്റ് (A4)
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Team Manager / Registration Admin Login Gate -->
+        <!-- Team Manager Login Gate (Only shown when Registration is OPEN) -->
         <div id="reg-manager-gate" class="p-4 sm:p-5 rounded-2xl bg-blue-50/80 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
           <div class="font-malayalam text-xs text-royal-950 space-y-1">
             <p class="font-extrabold text-sm flex items-center gap-1.5">
-              <i class="fa-solid fa-user-lock text-blue-700"></i> ടീം മാനേജർ / രജിസ്ട്രേഷൻ അഡ്മിൻ ലോഗിൻ
+              <i class="fa-solid fa-user-lock text-blue-700"></i> ടീം മാനേജർ ലോഗിൻ
             </p>
             <p class="text-slate-600">
-              അതാത് ടീം മാനേജർമാർക്ക് മാത്രം രജിസ്ട്രേഷൻ നടത്തുന്നതിനും രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്യുന്നതിനും ഔദ്യോഗിക PIN നൽകുക.
+              അതാത് ടീം മാനേജർമാർക്ക് മാത്രം മത്സരാർത്ഥികളുടെ രജിസ്ട്രേഷൻ നടത്തുന്നതിനായി ടീം മാനേജർ PIN നൽകുക.
             </p>
           </div>
           <form onsubmit="verifyRegManagerPin(event)" class="flex items-center gap-2 shrink-0">
@@ -642,32 +762,16 @@
           </form>
         </div>
 
-        <!-- Authenticated Registration Admin Control Bar -->
+        <!-- Authenticated Team Manager Bar (No Close Registration button here — kept strictly in Official Admin Panel) -->
         <div id="reg-admin-controls" class="hidden p-3.5 rounded-2xl bg-slate-900 text-white space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span class="font-malayalam font-bold text-xs text-amber-300">ടീം മാനേജർ / അഡ്മിൻ മോഡ് സജീവമാണ്</span>
+              <span class="font-malayalam font-bold text-xs text-amber-300">ടീം മാനേജർ രജിസ്ട്രേഷൻ മോഡ് സജീവമാണ്</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="toggle-reg-open-btn" type="button" onclick="toggleRegistrationOpenState()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5">
-                <i class="fa-solid fa-ban"></i> രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്യുക
-              </button>
-              <button type="button" onclick="lockRegManagerMode()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-malayalam font-bold text-xs cursor-pointer">
-                ലോക്ക് ചെയ്യുക
-              </button>
-            </div>
-          </div>
-          <div class="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="font-malayalam text-slate-300">ടീം മാനേജർ PIN മാറ്റാൻ:</span>
-              <input id="new-reg-manager-pin" type="text" placeholder="പുതിയ PIN" class="w-24 rounded-lg bg-white/10 border border-white/25 px-2.5 py-1 text-xs font-poppins text-white placeholder:text-slate-400" />
-              <button type="button" onclick="updateRegManagerPin()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-bold text-[11px] cursor-pointer">സേവ്</button>
-            </div>
-            <label class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 font-malayalam font-bold text-[11px] cursor-pointer">
-              <i class="fa-solid fa-image mr-1"></i> മെഹ്‌ഫിൽ ലോഗോ അപ്‌ലോഡ്
-              <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'mehfilLogo')" class="hidden" />
-            </label>
+            <button type="button" onclick="lockRegManagerMode()" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-malayalam font-bold text-xs cursor-pointer">
+              <i class="fa-solid fa-lock mr-1"></i> ലോക്ക് ചെയ്യുക
+            </button>
           </div>
         </div>
 
@@ -725,7 +829,7 @@
           </button>
         </form>
 
-        <!-- Digital Pass Card (All details properly contained inside the pass frame) -->
+        <!-- Digital Pass Card (Hidden automatically when registration is closed) -->
         <div id="reg-pass-card" class="hidden rounded-2xl bg-gradient-to-br from-royal-950 via-royal-900 to-royal-700 text-white p-4 sm:p-5 border-2 border-amber-300 shadow-xl space-y-3 overflow-hidden">
           <div class="flex items-center justify-between gap-3 border-b border-white/20 pb-2.5">
             <div class="flex items-center gap-3 min-w-0">
@@ -812,7 +916,7 @@
         <div id="public-schedule-list" class="space-y-3"></div>
       </div>
 
-      <!-- SUB-MENU 4: AUTOMATIC WINNER POSTER VIEWER (1ST, 2ND, 3RD PLACES WITH REGISTERED PHOTOS & MEHFIL LOGO) -->
+      <!-- SUB-MENU 4: AUTOMATIC WINNER POSTER VIEWER (1ST, 2ND, 3RD PLACES WITH REGISTERED PHOTOS & 2x MEHFIL LOGO) -->
       <div id="mehfil-panel-winner-poster" class="hidden bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-5">
         <div class="border-b pb-3">
           <h3 class="font-malayalam font-extrabold text-lg text-royal-950">
@@ -1315,8 +1419,8 @@
                 </div>
               </div>
 
-              <!-- Left, Right & Footer Typography Logos -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+              <!-- Left, Right, Mehfil & Footer Logos -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="block font-malayalam font-bold text-xs mb-1">ഇടതുവശത്തെ ലോഗോ മാറ്റുക (Left Logo)</label>
                   <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'leftLogo')" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white file:font-bold cursor-pointer" />
@@ -1324,6 +1428,10 @@
                 <div>
                   <label class="block font-malayalam font-bold text-xs mb-1">വലതുവശത്തെ ലോഗോ മാറ്റുക (Right Logo)</label>
                   <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'rightLogo')" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-bold cursor-pointer" />
+                </div>
+                <div>
+                  <label class="block font-malayalam font-bold text-xs mb-1">മെഹ്‌ഫിലെ ഇർഫാൻ ലോഗോ</label>
+                  <input type="file" accept="image/*" onchange="uploadAssetImage(event, 'mehfilLogo')" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-700 file:text-white file:font-bold cursor-pointer" />
                 </div>
                 <div>
                   <div class="flex items-center justify-between mb-1">
@@ -1508,11 +1616,17 @@
           </div>
         </div>
 
-        <!-- ADMIN TAB 3: REGISTRATIONS -->
+        <!-- ADMIN TAB 3: REGISTRATIONS (OFFICIAL ADMIN CONTROLS ONLY) -->
         <div id="adm-panel-registrations" class="hidden bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-malayalam font-extrabold text-base text-royal-950">രജിസ്റ്റർ ചെയ്തവർ (<span id="adm-reg-count">0</span>)</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div>
+              <h3 class="font-malayalam font-extrabold text-base text-royal-950">രജിസ്റ്റർ ചെയ്തവർ (<span id="adm-reg-count">0</span>)</h3>
+              <p id="adm-reg-open-status-label" class="font-malayalam text-xs font-bold text-emerald-700 mt-0.5">നിലവിലെ അവസ്ഥ: രജിസ്ട്രേഷൻ തുറന്നിരിക്കുന്നു (Open)</p>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="adm-toggle-reg-open-btn" type="button" onclick="toggleRegistrationOpenState()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-ban"></i> രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്യുക
+              </button>
               <button onclick="exportRegistrationsCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-poppins font-bold text-xs cursor-pointer">
                 <i class="fa-solid fa-file-csv mr-1"></i> Export CSV
               </button>
@@ -1521,6 +1635,16 @@
               </button>
             </div>
           </div>
+
+          <!-- Team Manager PIN Update (Admin Only) -->
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-malayalam font-bold text-royal-950">ടീം മാനേജർ രജിസ്ട്രേഷൻ PIN മാറ്റാൻ:</span>
+            <div class="flex items-center gap-2">
+              <input id="new-reg-manager-pin" type="password" placeholder="പുതിയ PIN" class="w-28 rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-poppins" />
+              <button type="button" onclick="updateRegManagerPin()" class="px-3.5 py-1.5 rounded-lg bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs cursor-pointer">സേവ് ചെയ്യുക</button>
+            </div>
+          </div>
+
           <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 font-malayalam text-[11px] text-rose-900">
             <i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i>
             ഒറിജിനൽ രജിസ്ട്രേഷൻ ആരംഭിക്കുന്നതിന് മുമ്പ് പരീക്ഷണാർത്ഥം നൽകിയ മുഴുവൻ രജിസ്ട്രേഷനുകളും പോയിന്റുകളും ഫലങ്ങളും മുകളിലുള്ള ചുവപ്പ് ബട്ടൺ അമർത്തി നീക്കം ചെയ്യാവുന്നതാണ്.
@@ -1667,12 +1791,20 @@
   <!-- ===================================================================== -->
   <div id="a4-print-modal" class="fixed inset-0 z-50 hidden bg-slate-900/85 overflow-y-auto p-3 sm:p-6">
     <div id="a4-print-toolbar" class="max-w-3xl mx-auto mb-3 bg-white rounded-2xl p-3 shadow-lg flex flex-wrap items-center justify-between gap-2">
-      <span class="font-malayalam font-extrabold text-xs sm:text-sm text-royal-950">
+      <span id="a4-print-toolbar-title" class="font-malayalam font-extrabold text-xs sm:text-sm text-royal-950">
         <i class="fa-solid fa-file-invoice text-royal-800 mr-1"></i> A4 സ്കോർ ഷീറ്റ് പ്രിവ്യൂ
       </span>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5">
-          <i class="fa-solid fa-print"></i> ഇപ്പോൾ പ്രിന്റ് ചെയ്യുക (Print A4)
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="a4-closed-reg-switcher" class="hidden flex-wrap items-center gap-1.5">
+          <button type="button" data-a4-type="registration" onclick="openClosedRegA4Sheet('registration')" class="a4-type-switch-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-malayalam font-bold text-[11px] cursor-pointer">രജിസ്ട്രേഷൻ</button>
+          <button type="button" data-a4-type="tabulation" onclick="openClosedRegA4Sheet('tabulation')" class="a4-type-switch-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-malayalam font-bold text-[11px] cursor-pointer">ടാബുലേഷൻ</button>
+          <button type="button" data-a4-type="score" onclick="openClosedRegA4Sheet('score')" class="a4-type-switch-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-malayalam font-bold text-[11px] cursor-pointer">സ്കോർ ഷീറ്റ്</button>
+        </div>
+        <button type="button" onclick="printA4Sheet()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> പ്രിന്റ്
+        </button>
+        <button type="button" onclick="saveA4SheetPdf()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i> സേവ്
         </button>
         <button type="button" onclick="closeA4PrintModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">
           അടയ്ക്കുക
@@ -1680,7 +1812,7 @@
       </div>
     </div>
 
-    <div id="a4-print-sheet" class="max-w-3xl mx-auto bg-white text-slate-900 rounded-xl shadow-2xl p-6 sm:p-10 border border-slate-300">
+    <div id="a4-print-sheet" class="max-w-3xl mx-auto">
       <div id="a4-print-content"></div>
     </div>
   </div>
@@ -1880,8 +2012,8 @@
         { id: 'src_off_2', code: 'SRC-OFF-02', name: 'Live Reporting', category: 'Senior Common', stageType: 'Off Stage', rule: 'സീനിയർ കോമൺ • Off Stage' },
         { id: 'src_off_3', code: 'SRC-OFF-03', name: 'A.I Video creation', category: 'Senior Common', stageType: 'Off Stage', rule: 'സീനിയർ കോമൺ • Off Stage' },
 
-        // 7. ജനറൽ (General) - On Stage & Off Stage
-        { id: 'gn_on_1', code: 'GN-ON-01', name: 'ക്വിസ്', category: 'General', stageType: 'On Stage', rule: 'ജനറൽ • On Stage' },
+        // 7. ജനറൽ (General) - On Stage (Quiz is Group Item) & Off Stage
+        { id: 'gn_on_1', code: 'GN-ON-01', name: 'ക്വിസ്', category: 'General', stageType: 'On Stage', rule: 'ജനറൽ • On Stage (Group)' },
         { id: 'gn_off_1', code: 'GN-OFF-01', name: 'Calligraphy (Arabic)', category: 'General', stageType: 'Off Stage', rule: 'ജനറൽ • Off Stage' }
       ],
       schedule: [
@@ -1909,6 +2041,7 @@
           place: 'ആലുവ, കുന്നത്തേരി',
           category: 'Sub-Junior',
           team: 'തസ്‌കിയ (Thazkiya)',
+          codeLetter: '',
           items: ['ഖിറാഅത്ത് [Sub-Junior - On Stage]', 'Memory Test [Sub-Junior - Off Stage]'],
           itemPoints: {},
           createdAt: '2026-12-23'
@@ -1952,6 +2085,7 @@
     let assetCache = {};
     let isAdminAuthenticated = false;
     let isRegManagerAuthenticated = false;
+    let isClosedRegAdminAuthenticated = false;
     let isPointsUnlocked = false;
     let selectedPointsCategory = 'Sub-Junior';
     let selectedPointsItemId = null;
@@ -1960,8 +2094,6 @@
     let deferredInstallPrompt = null;
     let regPhotoDataUrl = '';
     let lastGeneratedPassItems = [];
-    const croppers = { winner: null };
-    const croppedDataUrls = { winner: null, selfie: null };
 
     const campaignState = {
       mode: 'single',
@@ -2114,6 +2246,7 @@
           }
           renderStandings();
           autoPopulateWinnersForItem();
+          if (isClosedRegAdminAuthenticated) renderCodeLetterAllotmentList();
           if (isPointsUnlocked) renderPointsWorkspace();
           if (isAdminAuthenticated) renderAdminRegistrations();
         },
@@ -2510,7 +2643,7 @@
     }
 
     // =========================================================================
-    // MEHFIL-E-IRFAN: REGISTRATION ACCESS CONTROL & DIGITAL PASS
+    // MEHFIL-E-IRFAN: REGISTRATION ACCESS CONTROL, CODE LETTERS & 3 A4 SHEETS
     // =========================================================================
     function focusRegAdminGate() {
       const gate = document.getElementById('reg-manager-gate');
@@ -2525,6 +2658,10 @@
 
     function verifyRegManagerPin(e) {
       e.preventDefault();
+      if (appState.settings.registrationOpen === false) {
+        showToast('രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്തിരിക്കുകയാണ്!', true);
+        return;
+      }
       const input = document.getElementById('reg-manager-pin-input');
       if (!input) return;
       const entered = input.value.trim();
@@ -2547,14 +2684,42 @@
       showToast('രജിസ്ട്രേഷൻ പാനൽ ലോക്ക് ചെയ്തു.');
     }
 
+    function verifyClosedRegAdminPin(e) {
+      e.preventDefault();
+      const input = document.getElementById('closed-reg-admin-pin-input');
+      if (!input) return;
+      const entered = input.value.trim();
+      const validAdminPin = String(appState.settings.adminPin || '2027');
+
+      if (entered === validAdminPin) {
+        isClosedRegAdminAuthenticated = true;
+        input.value = '';
+        updateRegistrationAccessUI();
+        showToast('ഒഫീഷ്യൽ അഡ്മിൻ പാനൽ തുറന്നു!');
+      } else {
+        showToast('തെറ്റായ ഒഫീഷ്യൽ Admin PIN!', true);
+      }
+    }
+
+    function lockClosedRegAdmin() {
+      isClosedRegAdminAuthenticated = false;
+      updateRegistrationAccessUI();
+      showToast('അഡ്മിൻ പാനൽ ലോക്ക് ചെയ്തു.');
+    }
+
     function updateRegistrationAccessUI() {
       const isOpen = appState.settings.registrationOpen !== false;
       const statusPill = document.getElementById('reg-status-pill');
+      const topTeamBtn = document.getElementById('reg-team-login-top-btn');
       const closedBanner = document.getElementById('reg-closed-banner');
       const managerGate = document.getElementById('reg-manager-gate');
       const adminControls = document.getElementById('reg-admin-controls');
       const entryForm = document.getElementById('reg-entry-form');
-      const toggleBtn = document.getElementById('toggle-reg-open-btn');
+      const passCard = document.getElementById('reg-pass-card');
+
+      // Official Admin Panel Registration Toggle Controls
+      const admStatusLabel = document.getElementById('adm-reg-open-status-label');
+      const admToggleBtn = document.getElementById('adm-toggle-reg-open-btn');
 
       if (statusPill) {
         statusPill.textContent = isOpen ? 'OPEN' : 'CLOSED';
@@ -2563,34 +2728,58 @@
           : 'px-2.5 py-1 rounded-full bg-rose-100 text-crimson-700 font-poppins font-bold text-[11px]';
       }
 
-      if (toggleBtn) {
+      if (admStatusLabel) {
+        admStatusLabel.textContent = isOpen
+          ? 'നിലവിലെ അവസ്ഥ: രജിസ്ട്രേഷൻ തുറന്നിരിക്കുന്നു (Open)'
+          : 'നിലവിലെ അവസ്ഥ: രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്തിരിക്കുന്നു (Closed & Locked)';
+        admStatusLabel.className = isOpen
+          ? 'font-malayalam text-xs font-bold text-emerald-700 mt-0.5'
+          : 'font-malayalam text-xs font-bold text-crimson-700 mt-0.5';
+      }
+
+      if (admToggleBtn) {
         if (isOpen) {
-          toggleBtn.className = 'px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5';
-          toggleBtn.innerHTML = '<i class="fa-solid fa-ban"></i> രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്യുക';
+          admToggleBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5';
+          admToggleBtn.innerHTML = '<i class="fa-solid fa-ban"></i> രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്യുക';
         } else {
-          toggleBtn.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5';
-          toggleBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> രജിസ്ട്രേഷൻ വീണ്ടും തുറക്കുക';
+          admToggleBtn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5';
+          admToggleBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> രജിസ്ട്രേഷൻ വീണ്ടും തുറക്കുക';
         }
       }
 
-      if (isRegManagerAuthenticated) {
+      if (!isOpen) {
+        // Registration is CLOSED: Hide all Team Manager controls AND Digital Participant Pass
+        isRegManagerAuthenticated = false;
+        topTeamBtn?.classList.add('hidden');
         managerGate?.classList.add('hidden');
-        adminControls?.classList.remove('hidden');
-        if (isOpen) {
-          closedBanner?.classList.add('hidden');
-          entryForm?.classList.remove('hidden');
-        } else {
-          closedBanner?.classList.remove('hidden');
-          entryForm?.classList.add('hidden');
-        }
-      } else {
         adminControls?.classList.add('hidden');
         entryForm?.classList.add('hidden');
-        managerGate?.classList.remove('hidden');
-        if (isOpen) {
-          closedBanner?.classList.add('hidden');
+        passCard?.classList.add('hidden');
+        closedBanner?.classList.remove('hidden');
+
+        const closedGate = document.getElementById('closed-reg-admin-gate');
+        const closedWs = document.getElementById('closed-reg-admin-workspace');
+        if (isClosedRegAdminAuthenticated) {
+          closedGate?.classList.add('hidden');
+          closedWs?.classList.remove('hidden');
+          renderCodeLetterAllotmentList();
+          populateClosedA4Items();
         } else {
-          closedBanner?.classList.remove('hidden');
+          closedGate?.classList.remove('hidden');
+          closedWs?.classList.add('hidden');
+        }
+      } else {
+        // Registration is OPEN
+        closedBanner?.classList.add('hidden');
+        topTeamBtn?.classList.remove('hidden');
+        if (isRegManagerAuthenticated) {
+          managerGate?.classList.add('hidden');
+          adminControls?.classList.remove('hidden');
+          entryForm?.classList.remove('hidden');
+        } else {
+          adminControls?.classList.add('hidden');
+          entryForm?.classList.add('hidden');
+          managerGate?.classList.remove('hidden');
         }
       }
     }
@@ -2604,6 +2793,9 @@
           { merge: true }
         );
         appState.settings.registrationOpen = nextState;
+        if (!nextState) {
+          isRegManagerAuthenticated = false;
+        }
         updateRegistrationAccessUI();
         showToast(nextState ? 'രജിസ്ട്രേഷൻ വീണ്ടും തുറന്നു!' : 'രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്തു!');
       } catch (err) {
@@ -2634,6 +2826,299 @@
       }
     }
 
+    // Code Letter Allotment & 3 A4 Sheets (Registration, Tabulation, Score Sheet)
+    function renderCodeLetterAllotmentList() {
+      const container = document.getElementById('code-letter-allotment-list');
+      if (!container) return;
+      const catFilter = document.getElementById('code-letter-cat-filter')?.value || 'All';
+      const filtered = appState.registrations.filter((r) => catFilter === 'All' || r.category === catFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = '<p class="font-malayalam text-xs text-slate-300 text-center py-4">ഈ വിഭാഗത്തിൽ രജിസ്ട്രേഷനുകൾ ലഭ്യമല്ല.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((r, idx) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2">
+          <div class="min-w-0">
+            <p class="font-malayalam font-extrabold text-xs text-white truncate">
+              <span class="font-poppins text-amber-300 mr-1">${idx + 1}.</span> ${escapeHtml(r.name)}
+              <span class="font-poppins text-[10px] text-slate-300">(${escapeHtml(r.id)})</span>
+            </p>
+            <p class="font-malayalam text-[11px] text-emerald-300 truncate">${escapeHtml(CATEGORY_META[r.category]?.ml || r.category)} • ${escapeHtml(r.team)}</p>
+          </div>
+          <input
+            type="text"
+            data-code-doc-id="${escapeHtml(r.docId)}"
+            value="${escapeHtml(r.codeLetter || '')}"
+            placeholder="Code"
+            class="code-letter-field w-20 text-center rounded-lg bg-slate-950 border border-amber-400/60 px-2 py-1.5 font-poppins font-black text-xs text-amber-300 uppercase"
+          />
+        </div>
+      `).join('');
+    }
+
+    function autoAssignCodeLetters() {
+      const fields = Array.from(document.querySelectorAll('.code-letter-field'));
+      fields.forEach((inp, idx) => {
+        const code = idx < 26 ? String.fromCharCode(65 + idx) : `A${idx - 25}`;
+        inp.value = code;
+      });
+      showToast('ഓട്ടോ കോഡ് ലെറ്ററുകൾ നൽകി. "കോഡ് ലെറ്റർ സേവ് ചെയ്യുക" അമർത്തുക.');
+    }
+
+    async function saveCodeLettersToFirestore() {
+      const fields = Array.from(document.querySelectorAll('.code-letter-field'));
+      try {
+        for (const inp of fields) {
+          const docId = inp.getAttribute('data-code-doc-id');
+          const codeVal = inp.value.trim().toUpperCase();
+          const regObj = appState.registrations.find((r) => r.docId === docId);
+          if (regObj) {
+            regObj.codeLetter = codeVal;
+            await setDoc(
+              doc(db, 'sammeelanam_registrations', docId),
+              { codeLetter: codeVal },
+              { merge: true }
+            );
+          }
+        }
+        showToast('എല്ലാ കോഡ് ലെറ്ററുകളും വിജയകരമായി സേവ് ചെയ്തു!');
+      } catch (err) {
+        console.error(err);
+        showToast('കോഡ് ലെറ്റർ സേവ് ചെയ്യുന്നതിൽ പിശക്!', true);
+      }
+    }
+
+    function populateClosedA4Items() {
+      const catSel = document.getElementById('closed-a4-cat-select');
+      const itemSel = document.getElementById('closed-a4-item-select');
+      if (!catSel || !itemSel) return;
+      const cat = catSel.value || 'Sub-Junior';
+      const catItems = appState.items.filter((it) => it.category === cat);
+      const prev = itemSel.value;
+      itemSel.innerHTML =
+        `<option value="ALL" class="text-slate-900">ഈ വിഭാഗത്തിലെ എല്ലാ ഇനങ്ങളും (${catItems.length} Items)</option>` +
+        catItems.map((it) => `<option value="${escapeHtml(it.id)}" class="text-slate-900">${escapeHtml(it.name)} (${escapeHtml(it.stageType)})</option>`).join('');
+      if (prev && (prev === 'ALL' || catItems.some((it) => it.id === prev))) {
+        itemSel.value = prev;
+      }
+    }
+
+    function openClosedRegA4Sheet(sheetType) {
+      const modal = document.getElementById('a4-print-modal');
+      const content = document.getElementById('a4-print-content');
+      const toolbarTitle = document.getElementById('a4-print-toolbar-title');
+      const switcher = document.getElementById('a4-closed-reg-switcher');
+      if (!modal || !content) return;
+
+      const cat = document.getElementById('closed-a4-cat-select')?.value || 'Sub-Junior';
+      const itemVal = document.getElementById('closed-a4-item-select')?.value || 'ALL';
+      const catMl = CATEGORY_META[cat]?.ml || cat;
+
+      const itemsToPrint = itemVal === 'ALL'
+        ? appState.items.filter((it) => it.category === cat)
+        : appState.items.filter((it) => it.id === itemVal);
+
+      if (!itemsToPrint.length) {
+        showToast('ഈ വിഭാഗത്തിൽ മത്സര ഇനങ്ങൾ ലഭ്യമല്ല!', true);
+        return;
+      }
+
+      const titleMap = {
+        registration: 'ഓഫ്‌ലൈൻ രജിസ്ട്രേഷൻ & അറ്റൻഡൻസ് ഷീറ്റ് (Registration & Sign Form)',
+        tabulation: 'ഒഫീഷ്യൽ ടാബുലേഷൻ ഷീറ്റ് (Tabulation Sheet)',
+        score: 'ഒഫീഷ്യൽ ജഡ്ജസ് സ്കോർ ഷീറ്റ് (Judges Score Sheet)'
+      };
+
+      if (toolbarTitle) {
+        toolbarTitle.innerHTML = `<i class="fa-solid fa-file-invoice text-royal-800 mr-1"></i> ${titleMap[sheetType] || 'A4 Sheet'}`;
+      }
+
+      if (switcher) {
+        switcher.classList.remove('hidden');
+        switcher.classList.add('flex');
+        switcher.querySelectorAll('.a4-type-switch-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-a4-type') === sheetType;
+          btn.className = active
+            ? 'a4-type-switch-btn px-2.5 py-1.5 rounded-lg bg-royal-900 text-white font-malayalam font-bold text-[11px] cursor-pointer'
+            : 'a4-type-switch-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-malayalam font-bold text-[11px] cursor-pointer';
+        });
+      }
+
+      const sortByCodeLetter = (list) =>
+        [...list].sort((a, b) => {
+          const ca = String(a.codeLetter || 'ZZZ').toUpperCase();
+          const cb = String(b.codeLetter || 'ZZZ').toUpperCase();
+          return ca.localeCompare(cb, undefined, { numeric: true });
+        });
+
+      const headerBlock = `
+        <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-4">
+          <p class="font-poppins font-extrabold text-xs uppercase tracking-wider text-slate-600">Madrasa Noorul Irfan Arabic College • Aluva, Kunnatheri</p>
+          <h2 class="font-malayalam font-black text-base sm:text-lg text-slate-950">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 • ${titleMap[sheetType]}</h2>
+          <p class="font-malayalam font-bold text-xs text-slate-700 mt-1">വിഭാഗം: <strong>${escapeHtml(catMl)} (${escapeHtml(cat)})</strong></p>
+        </div>
+      `;
+
+      if (sheetType === 'registration') {
+        // 1. REGISTRATION SHEET: Sl No, Reg ID, Student Name, Team, Code Letter, Signature
+        content.innerHTML = `<div class="a4-sheet-page">` + headerBlock + itemsToPrint.map((it) => {
+          const students = sortByCodeLetter(getStudentsForItem(it));
+          const rowsHtml = students.length
+            ? students.map((st, idx) => `
+              <tr>
+                <td class="border border-slate-800 px-2 py-2.5 text-center font-poppins font-bold">${idx + 1}</td>
+                <td class="border border-slate-800 px-2 py-2.5 font-poppins text-[11px]">${escapeHtml(st.id || '')}</td>
+                <td class="border border-slate-800 px-2.5 py-2.5 font-bold">${escapeHtml(st.name)}</td>
+                <td class="border border-slate-800 px-2 py-2.5 text-[11px]">${escapeHtml(st.team)}</td>
+                <td class="border border-slate-800 px-2 py-2.5 text-center font-poppins font-black text-sm">${escapeHtml(st.codeLetter || '')}</td>
+                <td class="border border-slate-800 px-2 py-2.5 w-32"></td>
+              </tr>
+            `).join('')
+            : Array.from({ length: 8 }).map((_, idx) => `
+              <tr>
+                <td class="border border-slate-800 px-2 py-3 text-center font-poppins">${idx + 1}</td>
+                <td class="border border-slate-800 px-2 py-3"></td>
+                <td class="border border-slate-800 px-2 py-3"></td>
+                <td class="border border-slate-800 px-2 py-3"></td>
+                <td class="border border-slate-800 px-2 py-3"></td>
+                <td class="border border-slate-800 px-2 py-3 w-32"></td>
+              </tr>
+            `).join('');
+
+          return `
+            <div class="mb-7 break-inside-avoid">
+              <div class="flex flex-wrap justify-between items-center bg-slate-100 px-3 py-2 border border-b-0 border-slate-800 font-malayalam font-extrabold text-xs">
+                <span>മത്സര ഇനം: ${escapeHtml(it.name)} (${escapeHtml(it.stageType)})</span>
+                <span class="font-poppins">Code: ${escapeHtml(it.code)} • ആകെ: ${students.length}</span>
+              </div>
+              <table class="w-full border-collapse border border-slate-800 text-xs font-malayalam">
+                <thead>
+                  <tr class="bg-slate-50">
+                    <th class="border border-slate-800 px-2 py-2 w-12 text-center">ക്രമ നമ്പർ</th>
+                    <th class="border border-slate-800 px-2 py-2 w-24 text-left">Reg ID</th>
+                    <th class="border border-slate-800 px-2.5 py-2 text-left">മത്സരാർത്ഥിയുടെ പേര്</th>
+                    <th class="border border-slate-800 px-2 py-2 text-left w-36">ടീം (Team)</th>
+                    <th class="border border-slate-800 px-2 py-2 w-20 text-center">കോഡ് ലെറ്റർ</th>
+                    <th class="border border-slate-800 px-2 py-2 w-32 text-center">ഒപ്പ് (Signature)</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }).join('') + `
+          <div class="pt-6 grid grid-cols-2 gap-4 text-center text-xs font-malayalam font-bold text-slate-700">
+            <div>___________________________<br/>Stage Manager Signature</div>
+            <div>___________________________<br/>Registration Convener Signature</div>
+          </div>
+        </div>`;
+      } else if (sheetType === 'tabulation') {
+        // 2. TABULATION SHEET: Sl No, Code Letter, Judge 1, Judge 2, Judge 3, Total, Rank (NO Names)
+        content.innerHTML = `<div class="a4-sheet-page">` + headerBlock + itemsToPrint.map((it) => {
+          const students = sortByCodeLetter(getStudentsForItem(it));
+          const rowCount = Math.max(students.length, 6);
+          const rowsHtml = Array.from({ length: rowCount }).map((_, idx) => {
+            const st = students[idx];
+            return `
+              <tr>
+                <td class="border border-slate-800 px-2 py-2.5 text-center font-poppins font-bold">${idx + 1}</td>
+                <td class="border border-slate-800 px-2 py-2.5 text-center font-poppins font-black text-sm">${st ? escapeHtml(st.codeLetter || '') : ''}</td>
+                <td class="border border-slate-800 px-2 py-2.5"></td>
+                <td class="border border-slate-800 px-2 py-2.5"></td>
+                <td class="border border-slate-800 px-2 py-2.5"></td>
+                <td class="border border-slate-800 px-2 py-2.5"></td>
+                <td class="border border-slate-800 px-2 py-2.5"></td>
+              </tr>
+            `;
+          }).join('');
+
+          return `
+            <div class="mb-7 break-inside-avoid">
+              <div class="flex flex-wrap justify-between items-center bg-slate-100 px-3 py-2 border border-b-0 border-slate-800 font-malayalam font-extrabold text-xs">
+                <span>മത്സര ഇനം: ${escapeHtml(it.name)} (${escapeHtml(it.stageType)})</span>
+                <span class="font-poppins">Item Code: ${escapeHtml(it.code)}</span>
+              </div>
+              <table class="w-full border-collapse border border-slate-800 text-xs font-malayalam">
+                <thead>
+                  <tr class="bg-slate-50">
+                    <th class="border border-slate-800 px-2 py-2 w-14 text-center">ക്രമ നമ്പർ</th>
+                    <th class="border border-slate-800 px-2 py-2 w-24 text-center">കോഡ് ലെറ്റർ</th>
+                    <th class="border border-slate-800 px-2 py-2 text-center">ജഡ്ജ് 1<br/><span class="font-poppins text-[10px] font-normal">(Judge 1)</span></th>
+                    <th class="border border-slate-800 px-2 py-2 text-center">ജഡ്ജ് 2<br/><span class="font-poppins text-[10px] font-normal">(Judge 2)</span></th>
+                    <th class="border border-slate-800 px-2 py-2 text-center">ജഡ്ജ് 3<br/><span class="font-poppins text-[10px] font-normal">(Judge 3)</span></th>
+                    <th class="border border-slate-800 px-2 py-2 w-24 text-center">ആകെ മാർക്ക്<br/><span class="font-poppins text-[10px] font-normal">(Total)</span></th>
+                    <th class="border border-slate-800 px-2 py-2 w-24 text-center">സ്ഥാനം / ഗ്രേഡ്<br/><span class="font-poppins text-[10px] font-normal">(Rank/Grade)</span></th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }).join('') + `
+          <div class="pt-6 grid grid-cols-3 gap-4 text-center text-xs font-malayalam font-bold text-slate-700">
+            <div>_______________________<br/>Tabulator Sign</div>
+            <div>_______________________<br/>Chief Judge Sign</div>
+            <div>_______________________<br/>Controller Sign</div>
+          </div>
+        </div>`;
+      } else {
+        // 3. SCORE SHEET: One separate A4 page per Judge (3 separate A4 pages: Judge 1, Judge 2, Judge 3)
+        content.innerHTML = itemsToPrint.map((it) => {
+          const students = sortByCodeLetter(getStudentsForItem(it));
+          const rowCount = Math.max(students.length, 8);
+          const rowsHtml = Array.from({ length: rowCount }).map((_, idx) => {
+            const st = students[idx];
+            return `
+              <tr>
+                <td class="border border-slate-800 px-2 py-3 text-center font-poppins font-bold">${idx + 1}</td>
+                <td class="border border-slate-800 px-2 py-3 text-center font-poppins font-black text-sm">${st ? escapeHtml(st.codeLetter || '') : ''}</td>
+                <td class="border border-slate-800 px-2 py-3"></td>
+                <td class="border border-slate-800 px-2 py-3"></td>
+              </tr>
+            `;
+          }).join('');
+
+          return [1, 2, 3].map((judgeNum) => `
+            <div class="a4-sheet-page">
+              <div class="no-print-badge mb-3 flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-royal-900 text-amber-300 font-malayalam font-extrabold text-[11px]">
+                  A4 പേജ് ${judgeNum} / 3 • Judge ${judgeNum} Sheet
+                </span>
+                <span class="font-poppins text-[11px] font-bold text-slate-400">1 Item per A4 Sheet</span>
+              </div>
+              <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-4">
+                <p class="font-poppins font-extrabold text-xs uppercase tracking-wider text-slate-600">Madrasa Noorul Irfan Arabic College • Aluva, Kunnatheri</p>
+                <h2 class="font-malayalam font-black text-base sm:text-lg text-slate-950">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 • ഒഫീഷ്യൽ ജഡ്ജസ് സ്കോർ ഷീറ്റ് (Judge ${judgeNum})</h2>
+              </div>
+              <div class="flex flex-wrap justify-between items-center bg-slate-100 px-3 py-2.5 border border-b-0 border-slate-800 font-malayalam font-extrabold text-xs gap-2">
+                <span>വിഭാഗം: ${escapeHtml(catMl)} • ഇനം: ${escapeHtml(it.name)} (${escapeHtml(it.stageType)})</span>
+                <span class="font-poppins">Judge ${judgeNum} • Code: ${escapeHtml(it.code)}</span>
+              </div>
+              <table class="w-full border-collapse border border-slate-800 text-xs font-malayalam">
+                <thead>
+                  <tr class="bg-slate-50">
+                    <th class="border border-slate-800 px-2 py-2.5 w-16 text-center">ക്രമ നമ്പർ<br/><span class="font-poppins text-[10px] font-normal">(Sl No)</span></th>
+                    <th class="border border-slate-800 px-2 py-2.5 w-28 text-center">കോഡ് നമ്പർ / ലെറ്റർ<br/><span class="font-poppins text-[10px] font-normal">(Code No)</span></th>
+                    <th class="border border-slate-800 px-2 py-2.5 w-32 text-center">മാർക്ക്<br/><span class="font-poppins text-[10px] font-normal">(Marks / 100)</span></th>
+                    <th class="border border-slate-800 px-2 py-2.5 text-center">ഗ്രേഡ് / റിമാർക്സ്<br/><span class="font-poppins text-[10px] font-normal">(Grade / Remarks)</span></th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+              <div class="mt-8 pt-4 flex justify-between items-center text-xs font-malayalam font-bold text-slate-700">
+                <span>Judge ${judgeNum} Name: ___________________________</span>
+                <span>Judge ${judgeNum} Signature: ___________________________</span>
+              </div>
+            </div>
+          `).join('');
+        }).join('');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
     function getApplicableCategoriesForReg(baseCat) {
       if (baseCat === 'Sub-Junior') return ['Sub-Junior', 'Junior Common', 'General'];
       if (baseCat === 'Junior') return ['Junior', 'Junior Common', 'General'];
@@ -2651,7 +3136,9 @@
         ruleStr.includes('ഗ്രൂപ്പ്') ||
         nameStr.includes('സംഘഗാനം') ||
         nameStr.includes('ബുർദ') ||
-        nameStr.includes('ഖവ്വാലി')
+        nameStr.includes('ഖവ്വാലി') ||
+        nameStr.includes('ക്വിസ്') ||
+        nameStr.includes('quiz')
       );
     }
 
@@ -2824,6 +3311,7 @@
         place,
         category,
         team,
+        codeLetter: '',
         photoDataUrl: submittedPhoto,
         items: checked,
         itemPoints: {},
@@ -2944,7 +3432,6 @@
       const colW = (maxTextW - colGap) / 2;
       const colTextW = colW - 32;
 
-      // Measure wrapped lines first so all details stay neatly inside the pass frame
       const measureCanvas = document.createElement('canvas');
       const mCtx = measureCanvas.getContext('2d');
 
@@ -2973,7 +3460,6 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // Royal Purple Gradient Background
       const grad = ctx.createLinearGradient(0, 0, W, H);
       grad.addColorStop(0, '#270530');
       grad.addColorStop(0.55, '#3B0A45');
@@ -2981,12 +3467,10 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Outer Golden Border
       ctx.strokeStyle = '#FACC15';
       ctx.lineWidth = 6;
       ctx.strokeRect(20, 20, W - 40, H - 40);
 
-      // Header Texts
       ctx.fillStyle = '#FACC15';
       ctx.font = 'bold 19px Poppins, sans-serif';
       ctx.fillText('MADRASA NOORUL IRFAN ARABIC COLLEGE • ALUVA', padX, 66);
@@ -2995,14 +3479,12 @@
       ctx.font = '900 30px "Noto Sans Malayalam", sans-serif';
       ctx.fillText('മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 • PARTICIPANT PASS', padX, 110);
 
-      // Pass ID Pill
       ctx.fillStyle = '#16A34A';
       ctx.fillRect(padX, 132, 270, 44);
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 22px Poppins, sans-serif';
       ctx.fillText(id, padX + 18, 162);
 
-      // Draw Participant Photo in Top Right of Pass if available
       const passPhotoEl = document.getElementById('pass-photo-img');
       if (passPhotoEl && !passPhotoEl.classList.contains('hidden') && passPhotoEl.complete && passPhotoEl.naturalWidth > 0) {
         const pSize = 112;
@@ -3021,7 +3503,6 @@
         ctx.stroke();
       }
 
-      // Participant Details Inner Container
       let curY = 198;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fillRect(padX, curY, maxTextW, detailsBoxH);
@@ -3037,12 +3518,10 @@
         textY += 36;
       });
 
-      // Two Separate Stage Containers: On Stage (Left) & Off Stage (Right)
       curY += detailsBoxH + 18;
       const leftColX = padX;
       const rightColX = padX + colW + colGap;
 
-      // Left Box: On Stage
       ctx.fillStyle = 'rgba(136, 19, 55, 0.45)';
       ctx.fillRect(leftColX, curY, colW, itemsBoxH);
       ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
@@ -3068,7 +3547,6 @@
         onY += 31;
       });
 
-      // Right Box: Off Stage
       ctx.fillStyle = 'rgba(6, 78, 59, 0.45)';
       ctx.fillRect(rightColX, curY, colW, itemsBoxH);
       ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
@@ -3094,7 +3572,6 @@
         offY += 31;
       });
 
-      // Footer
       ctx.fillStyle = '#E2E8F0';
       ctx.font = '600 17px Poppins, sans-serif';
       ctx.fillText('Diamond Jubilee & 7th Convocation • 2027 April 14, 15, 16, 17, 18', padX, H - 36);
@@ -3326,7 +3803,6 @@
       const saveBtn = document.getElementById('save-all-item-points-btn');
       const listEl = document.getElementById('registered-students-points-list');
 
-      // Highlight selected button in grid
       const catItems = appState.items.filter((it) => it.category === selectedPointsCategory);
       const itemsGrid = document.getElementById('points-category-items-grid');
       if (itemsGrid) {
@@ -3374,7 +3850,7 @@
         return `
           <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-royal-900 text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="w-7 h-7 rounded-lg bg-royal-900 text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0">${st.codeLetter ? escapeHtml(st.codeLetter) : idx + 1}</span>
               ${st.photoDataUrl
                 ? `<img src="${escapeHtml(st.photoDataUrl)}" alt="" class="w-10 h-10 rounded-xl object-cover border border-slate-300 shrink-0" />`
                 : `<div class="w-10 h-10 rounded-xl bg-purple-100 text-royal-900 font-malayalam font-black text-sm flex items-center justify-center shrink-0">${escapeHtml((st.name || '?')[0])}</div>`
@@ -3438,7 +3914,6 @@
           );
         }
 
-        // Sync top 3 to published results if points were entered
         if (scoredEntries.length > 0) {
           scoredEntries.sort((a, b) => b.pts - a.pts);
           const first = scoredEntries[0];
@@ -3464,83 +3939,139 @@
     }
 
     // =========================================================================
-    // A4 SCORE SHEET PRINT MODAL
+    // A4 SCORE SHEET PRINT MODAL (FROM POINTS ENTRY)
     // =========================================================================
     function openA4ScoreSheet(mode) {
-      const modal = document.getElementById('a4-print-modal');
-      const content = document.getElementById('a4-print-content');
-      if (!modal || !content) return;
-
-      const itemsToPrint = mode === 'category'
-        ? appState.items.filter((it) => it.category === selectedPointsCategory)
-        : appState.items.filter((it) => it.id === selectedPointsItemId);
-
-      if (!itemsToPrint.length) {
-        showToast('പ്രിന്റ് ചെയ്യാൻ മത്സര ഇനം തിരഞ്ഞെടുക്കുക!', true);
-        return;
+      const catSel = document.getElementById('closed-a4-cat-select');
+      const itemSel = document.getElementById('closed-a4-item-select');
+      if (catSel) catSel.value = selectedPointsCategory;
+      populateClosedA4Items();
+      if (itemSel) {
+        itemSel.value = mode === 'category' ? 'ALL' : (selectedPointsItemId || 'ALL');
       }
-
-      content.innerHTML = itemsToPrint.map((it, idx) => {
-        const students = getStudentsForItem(it);
-        return `
-          <div class="${idx > 0 ? 'mt-8 pt-6 border-t-2 border-dashed border-slate-400 break-before-page' : ''} space-y-3">
-            <div class="text-center border-b-2 border-slate-900 pb-2.5">
-              <p class="font-poppins font-extrabold text-xs uppercase tracking-wider text-slate-600">Madrasa Noorul Irfan Arabic College • Aluva, Kunnatheri</p>
-              <h2 class="font-malayalam font-black text-lg text-slate-950">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 — OFFICIAL SCORE SHEET</h2>
-              <div class="mt-1.5 flex flex-wrap items-center justify-center gap-4 text-xs font-malayalam font-bold">
-                <span>വിഭാഗം: <strong>${escapeHtml(CATEGORY_META[it.category]?.ml || it.category)} (${escapeHtml(it.category)})</strong></span>
-                <span>മത്സര ഇനം: <strong>${escapeHtml(it.name)}</strong></span>
-                <span>Code: <strong>${escapeHtml(it.code)} (${escapeHtml(it.stageType)})</strong></span>
-              </div>
-            </div>
-
-            <table class="w-full border-collapse border border-slate-800 text-xs font-malayalam">
-              <thead>
-                <tr class="bg-slate-100">
-                  <th class="border border-slate-800 px-2 py-2 w-12 text-center">Sl.</th>
-                  <th class="border border-slate-800 px-2.5 py-2 w-28 text-left">Chest / ID</th>
-                  <th class="border border-slate-800 px-2.5 py-2 text-left">മത്സരാർത്ഥിയുടെ പേര്</th>
-                  <th class="border border-slate-800 px-2.5 py-2 w-36 text-left">ടീം (Team)</th>
-                  <th class="border border-slate-800 px-2 py-2 w-20 text-center">Marks</th>
-                  <th class="border border-slate-800 px-2 py-2 w-20 text-center">Place</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${students.length ? students.map((st, sIdx) => `
-                  <tr>
-                    <td class="border border-slate-800 px-2 py-2 text-center font-poppins font-bold">${sIdx + 1}</td>
-                    <td class="border border-slate-800 px-2.5 py-2 font-poppins font-semibold">${escapeHtml(st.id)}</td>
-                    <td class="border border-slate-800 px-2.5 py-2 font-bold">${escapeHtml(st.name)}</td>
-                    <td class="border border-slate-800 px-2.5 py-2">${escapeHtml(st.team)}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-center font-poppins font-bold">${st.itemPoints?.[it.id] ? st.itemPoints[it.id] : ''}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-center"></td>
-                  </tr>
-                `).join('') : `
-                  <tr>
-                    <td colspan="6" class="border border-slate-800 px-3 py-6 text-center text-slate-500">രജിസ്റ്റർ ചെയ്ത മത്സരാർത്ഥികൾ ഇല്ല</td>
-                  </tr>
-                `}
-              </tbody>
-            </table>
-
-            <div class="pt-6 grid grid-cols-3 gap-4 text-center text-[11px] font-malayalam font-bold text-slate-700">
-              <div>_______________________<br/>Judge 1 Signature</div>
-              <div>_______________________<br/>Judge 2 Signature</div>
-              <div>_______________________<br/>Stage Convener</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      modal.classList.remove('hidden');
+      openClosedRegA4Sheet('score');
     }
 
     function closeA4PrintModal() {
       document.getElementById('a4-print-modal')?.classList.add('hidden');
     }
 
+    function getCleanA4Clone() {
+      const source = document.getElementById('a4-print-content');
+      if (!source) return null;
+      const clone = source.cloneNode(true);
+      clone.querySelectorAll('.no-print-badge').forEach((el) => el.remove());
+      const pages = clone.querySelectorAll('.a4-sheet-page');
+      pages.forEach((page, idx) => {
+        page.style.boxShadow = 'none';
+        page.style.border = 'none';
+        page.style.borderRadius = '0';
+        page.style.margin = '0';
+        page.style.padding = '12px';
+        if (idx > 0) {
+          page.classList.add('a4-pdf-page-break');
+        }
+      });
+      return clone;
+    }
+
+    function printA4Sheet() {
+      const clone = getCleanA4Clone();
+      if (!clone) return;
+
+      const printWin = window.open('', '_blank', 'width=900,height=1100');
+      if (printWin) {
+        printWin.document.open();
+        printWin.document.write(`
+          <!DOCTYPE html>
+          <html lang="ml">
+          <head>
+            <meta charset="UTF-8" />
+            <title>Mehfil-e-Irfan A4 Sheet</title>
+            <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700;800;900&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+            <script src="https://cdn.tailwindcss.com"><\/script>
+            <style>
+              @page { size: A4 portrait; margin: 12mm; }
+              body { font-family: 'Noto Sans Malayalam', 'Poppins', sans-serif; background: #fff; color: #0f172a; margin: 0; padding: 0; }
+              .a4-sheet-page { page-break-after: always; break-after: page; padding: 4mm 0; }
+              .a4-sheet-page:last-child { page-break-after: auto; break-after: auto; }
+              table { width: 100%; border-collapse: collapse; }
+              th, td { border: 1px solid #1e293b; }
+            </style>
+          </head>
+          <body>
+            ${clone.innerHTML}
+            <script>
+              window.onload = function() {
+                setTimeout(function() {
+                  window.focus();
+                  window.print();
+                }, 450);
+              };
+            <\/script>
+          </body>
+          </html>
+        `);
+        printWin.document.close();
+      } else {
+        window.focus();
+        window.print();
+      }
+    }
+
+    async function saveA4SheetPdf() {
+      const clone = getCleanA4Clone();
+      if (!clone) return;
+
+      showToast('A4 PDF തയ്യാറാക്കുന്നു...');
+
+      const holder = document.createElement('div');
+      holder.style.position = 'fixed';
+      holder.style.left = '-9999px';
+      holder.style.top = '0';
+      holder.style.width = '760px';
+      holder.style.background = '#ffffff';
+      holder.style.color = '#0f172a';
+      holder.appendChild(clone);
+      document.body.appendChild(holder);
+
+      try {
+        if (typeof window.html2pdf === 'undefined') {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+
+        const cat = document.getElementById('closed-a4-cat-select')?.value || 'Mehfil';
+        const fileName = `Mehfil-e-Irfan-${cat}-A4-Sheet.pdf`;
+
+        await window.html2pdf()
+          .set({
+            margin: [10, 10, 10, 10],
+            filename: fileName,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'], before: '.a4-pdf-page-break' }
+          })
+          .from(clone)
+          .save();
+
+        showToast('A4 PDF വിജയകരമായി സേവ് ചെയ്തു!');
+      } catch (err) {
+        console.error('PDF Save Error:', err);
+        showToast('PDF സേവ് ചെയ്യുന്നതിൽ പിശക്! പ്രിന്റ് ബട്ടൺ ഉപയോഗിക്കുക.', true);
+      } finally {
+        holder.remove();
+      }
+    }
+
     // =========================================================================
-    // AUTOMATIC WINNER POSTER (1ST, 2ND, 3RD PLACES + MEHFIL LOGO)
+    // AUTOMATIC WINNER POSTER (1ST, 2ND, 3RD PLACES + 2x MEHFIL LOGO)
     // =========================================================================
     function initWinnerPosterSelectors() {
       const catSel = document.getElementById('winner-cat-select');
@@ -3583,7 +4114,6 @@
       const summaryEl = document.getElementById('winner-auto-summary');
       if (!item) return;
 
-      // 1. Check student itemPoints first
       const studentsWithPts = getStudentsForItem(item)
         .map((st) => ({
           regId: st.id,
@@ -3600,7 +4130,6 @@
         winnerPosterState.places[2] = studentsWithPts[1] || { regId: '', name: '', team: '', photoDataUrl: '' };
         winnerPosterState.places[3] = studentsWithPts[2] || { regId: '', name: '', team: '', photoDataUrl: '' };
       } else {
-        // 2. Fallback to published results matching item name & category
         const matchingRes = appState.results.find((r) =>
           (r.itemId && r.itemId === item.id) ||
           (r.category === item.category && String(r.itemName || '').includes(item.name))
@@ -3672,7 +4201,6 @@
       const W = 1080;
       const H = 1350;
 
-      // Royal Purple & Gold Winner Backdrop
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       bgGrad.addColorStop(0, '#24042C');
       bgGrad.addColorStop(0.5, '#4A0E4E');
@@ -3680,17 +4208,16 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Decorative Golden Frame Border
       ctx.strokeStyle = '#FACC15';
       ctx.lineWidth = 10;
       ctx.strokeRect(28, 28, W - 56, H - 56);
 
-      // Header College Title
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FDE047';
       ctx.font = '800 22px Poppins, sans-serif';
       ctx.fillText('MADRASA NOORUL IRFAN ARABIC COLLEGE • ALUVA', W / 2, 72);
 
+      ctx.Style = '#FFFFFF';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '900 32px "Noto Sans Malayalam", sans-serif';
       ctx.fillText('ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ', W / 2, 112);
@@ -3708,7 +4235,6 @@
         ctx.fillText('മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27', W / 2, 330);
       }
 
-      // Congratulations & Item Banner
       const item = appState.items.find((it) => it.id === winnerPosterState.itemId);
       const itemName = item ? item.name : 'മത്സര വിജയികൾ';
       const catMl = item ? (CATEGORY_META[item.category]?.ml || item.category) : '';
@@ -3733,7 +4259,6 @@
       ctx.font = '700 24px "Noto Sans Malayalam", sans-serif';
       ctx.fillText(`${catMl} (${item?.category || ''}) • ${item?.stageType || ''}`, W / 2, 650);
 
-      // Load 1st, 2nd, 3rd Place Photos
       const p1 = winnerPosterState.places[1] || {};
       const p2 = winnerPosterState.places[2] || {};
       const p3 = winnerPosterState.places[3] || {};
@@ -3744,7 +4269,6 @@
       ]);
 
       const drawWinnerPodiumCard = (person, photoImg, rankLabel, cx, cy, radius, ringColor) => {
-        // Photo Circle
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -3766,14 +4290,12 @@
         }
         ctx.restore();
 
-        // Outer Ring
         ctx.strokeStyle = ringColor;
         ctx.lineWidth = 8;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Rank Badge Pill
         ctx.fillStyle = ringColor;
         ctx.beginPath();
         ctx.roundRect(cx - 76, cy + radius - 20, 152, 34, 17);
@@ -3784,7 +4306,6 @@
         ctx.textAlign = 'center';
         ctx.fillText(rankLabel, cx, cy + radius + 4);
 
-        // Winner Name & Team
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '900 24px "Noto Sans Malayalam", sans-serif';
         const displayName = person.name || '---';
@@ -3795,14 +4316,10 @@
         ctx.fillText(person.team || '', cx, cy + radius + 75);
       };
 
-      // 1st Place (Center Top)
       drawWinnerPodiumCard(p1, img1, '1ST PLACE', W / 2, 785, 114, '#FACC15');
-      // 2nd Place (Bottom Left)
       drawWinnerPodiumCard(p2, img2, '2ND PLACE', 270, 1090, 96, '#E2E8F0');
-      // 3rd Place (Bottom Right)
       drawWinnerPodiumCard(p3, img3, '3RD PLACE', W - 270, 1090, 96, '#FDBA74');
 
-      // Overlay Custom Winner Frame if uploaded by Admin
       if (appState.settings.winnerFrame) {
         const customFrame = await loadImgAsync(appState.settings.winnerFrame);
         if (customFrame) {
@@ -3810,7 +4327,6 @@
         }
       }
 
-      // Footer
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
       ctx.font = '700 20px Poppins, sans-serif';
       ctx.textAlign = 'center';
@@ -3845,7 +4361,6 @@
         });
       });
 
-      // Add points from manually published results whose items were not already counted via registration itemPoints
       appState.results.forEach((res) => {
         if (res.itemId && itemsWithRegPoints.has(res.itemId)) return;
         [res.first, res.second, res.third].forEach((place) => {
@@ -3886,7 +4401,7 @@
         }).join('');
       }
 
-      // 2. Individual Championship Standings (STRICTLY Individual Items Only; Group Items Excluded!)
+      // 2. Individual Championship Standings (STRICTLY Individual Items Only; Group Items including Quiz Excluded!)
       if (studentListEl) {
         const catFilter = document.getElementById('ind-champ-cat-filter')?.value || 'All';
         const studentScores = appState.registrations
@@ -4357,11 +4872,9 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // Base background
       ctx.fillStyle = '#0F172A';
       ctx.fillRect(0, 0, W, H);
 
-      // 1. Draw User Photo with exact transform
       if (campaignState.photoImg) {
         const img = campaignState.photoImg;
         const baseW = stageW;
@@ -4377,14 +4890,12 @@
         ctx.drawImage(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
       }
 
-      // 2. Draw Frame Overlay
       const frameSrc = frameImgEl && !frameImgEl.classList.contains('hidden') ? frameImgEl.src : '';
       const loadedFrame = await loadImgAsync(frameSrc);
       if (loadedFrame) {
         ctx.drawImage(loadedFrame, 0, 0, W, H);
       }
 
-      // 3. Draw Name & Place Only (Right Side for Single, Below Frame for Group)
       if (appState.settings.campaignShowTextOnFrame !== false) {
         const nameVal = document.getElementById('campaign-name-input')?.value.trim() || '';
         const placeVal = document.getElementById('campaign-place-input')?.value.trim() || '';
@@ -4515,6 +5026,7 @@
         }
       });
 
+      updateRegistrationAccessUI();
       renderAdminPhotos();
       renderAdminReels();
       renderAdminNoticesAndPrograms();
@@ -4542,7 +5054,6 @@
         campaignShowTextOnFrame: Boolean(document.getElementById('set-campaign-show-text')?.checked),
         selfieShowTextOnFrame: Boolean(document.getElementById('set-selfie-show-text')?.checked),
         winnerShowTextOnFrame: Boolean(document.getElementById('set-winner-show-text')?.checked),
-        // Clean up legacy large inline asset fields from general doc
         leftLogo: deleteField(),
         rightLogo: deleteField(),
         campusPhoto: deleteField(),
@@ -4891,6 +5402,7 @@
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
           <div class="min-w-0">
             <strong class="text-royal-950">${escapeHtml(r.name)}</strong> <span class="font-poppins text-[10px] text-slate-500">(${escapeHtml(r.id)})</span>
+            ${r.codeLetter ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-royal-900 text-amber-300 font-poppins font-bold text-[10px]">Code: ${escapeHtml(r.codeLetter)}</span>` : ''}
             <p class="text-[11px] text-slate-600 truncate">${escapeHtml(r.place)} • ${escapeHtml(r.category)} • <strong class="text-emerald-700">${escapeHtml(r.team)}</strong></p>
           </div>
           <button type="button" onclick="deleteRegistration('${escapeHtml(r.docId)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">ഡിലീറ്റ്</button>
@@ -4946,9 +5458,10 @@
     }
 
     function exportRegistrationsCsv() {
-      const headers = ['ID', 'Name', 'Place', 'Category', 'Team', 'Items'];
+      const headers = ['ID', 'CodeLetter', 'Name', 'Place', 'Category', 'Team', 'Items'];
       const rows = appState.registrations.map((r) => [
         r.id,
+        r.codeLetter || '',
         r.name,
         r.place,
         r.category,
@@ -5193,8 +5706,15 @@
       focusRegAdminGate,
       verifyRegManagerPin,
       lockRegManagerMode,
+      verifyClosedRegAdminPin,
+      lockClosedRegAdmin,
       toggleRegistrationOpenState,
       updateRegManagerPin,
+      renderCodeLetterAllotmentList,
+      autoAssignCodeLetters,
+      saveCodeLettersToFirestore,
+      populateClosedA4Items,
+      openClosedRegA4Sheet,
       renderRegItemCheckboxes,
       handleRegItemCheckboxChange,
       previewRegistrationPhoto,
@@ -5211,6 +5731,8 @@
       saveAllItemStudentPoints,
       openA4ScoreSheet,
       closeA4PrintModal,
+      printA4Sheet,
+      saveA4SheetPdf,
       renderStandings,
       handleSelfieUpload,
       renderSelfieCanvas,
