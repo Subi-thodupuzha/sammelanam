@@ -722,11 +722,11 @@
                   <i class="fa-solid fa-floppy-disk mr-1"></i> കോഡ് ലെറ്റർ സേവ് ചെയ്യുക
                 </button>
               </div>
-              <div id="code-letter-students-list" class="space-y-2"></div>
+              <div id="code-letter-students-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
             </div>
 
-            <!-- 3 A4 Print/Download Buttons (Registration Sheet, Tabulation Sheet, Score Sheet) -->
-            <div class="pt-3 border-t-2 border-dashed border-purple-300 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <!-- 4 A4 Print/Download Buttons (Registration Sheet, Tabulation Sheet, Score Sheet, Group Wise Student List) -->
+            <div class="pt-3 border-t-2 border-dashed border-purple-300 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <button type="button" onclick="openClosedRegA4Sheet('registration')" class="py-2.5 px-3 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-file-signature text-amber-300"></i> രജിസ്ട്രേഷൻ ഷീറ്റ് (A4)
               </button>
@@ -735,6 +735,9 @@
               </button>
               <button type="button" onclick="openClosedRegA4Sheet('score')" class="py-2.5 px-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-clipboard-list text-amber-300"></i> സ്കോർ ഷീറ്റ് (A4)
+              </button>
+              <button type="button" onclick="openClosedRegA4Sheet('group-list')" class="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-users text-amber-300"></i> ഗ്രൂപ്പ് ലിസ്റ്റ് (A4)
               </button>
             </div>
           </div>
@@ -769,8 +772,44 @@
           </button>
         </div>
 
-        <!-- Team Manager Registration Form -->
-        <form id="reg-entry-form" onsubmit="handleRegistrationSubmit(event)" class="hidden space-y-4">
+        <!-- Step 1: Select Institution Once Before Registering Students -->
+        <div id="reg-institution-selector-card" class="hidden p-4 rounded-2xl bg-amber-50/90 border-2 border-amber-300 space-y-2.5 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="reg-institution-select" class="font-malayalam font-extrabold text-xs sm:text-sm text-royal-950 flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-full bg-royal-900 text-amber-300 font-poppins font-black text-xs inline-flex items-center justify-center">1</span>
+              <span>ആദ്യം സ്ഥാപനത്തിന്റെ പേര് തിരഞ്ഞെടുക്കുക (Select Institution) *</span>
+            </label>
+            <button id="reg-change-inst-btn" type="button" onclick="clearSelectedRegInstitution()" class="hidden px-2.5 py-1 rounded-lg bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-[11px] cursor-pointer">
+              <i class="fa-solid fa-rotate mr-1"></i> സ്ഥാപനം മാറ്റുക
+            </button>
+          </div>
+          <select id="reg-institution-select" onchange="onRegInstitutionSelect(this.value)" class="w-full rounded-xl border-2 border-royal-900/30 focus:border-royal-900 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-poppins font-bold text-royal-950">
+            <option value="">-- സ്ഥാപനം തിരഞ്ഞെടുക്കുക (Select Institution) --</option>
+            <option value="Noorul Irfan Arabic College">Noorul Irfan Arabic College</option>
+            <option value="Faizul Hafiz Hifzul Quran &amp; Douqul Irfan Arabic College">Faizul Hafiz Hifzul Quran &amp; Douqul Irfan Arabic College</option>
+            <option value="Noorul Hafiz Thahfeelul Quran college">Noorul Hafiz Thahfeelul Quran college</option>
+            <option value="Al Irfan Boarding Madrasa">Al Irfan Boarding Madrasa</option>
+          </select>
+          <p id="reg-institution-helper" class="font-malayalam text-[11px] text-amber-900">
+            ഒരു പ്രാവശ്യം സ്ഥാപനം തിരഞ്ഞെടുത്താൽ, തുടർന്ന് ആ സ്ഥാപനത്തിലെ ഓരോ കുട്ടിയെയും വീണ്ടും സ്ഥാപനം തിരഞ്ഞെടുക്കാതെ തന്നെ രജിസ്റ്റർ ചെയ്ത് സേവ് ചെയ്യാവുന്നതാണ്.
+          </p>
+        </div>
+
+        <!-- Step 2: Team Manager Student Registration Form -->
+        <form id="reg-entry-form" onsubmit="handleRegistrationSubmit(event)" class="hidden space-y-4 pt-1">
+          <div id="reg-form-step-banner" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="reg-form-step-badge" class="w-6 h-6 rounded-full bg-emerald-600 text-white font-poppins font-black text-xs inline-flex items-center justify-center shrink-0">2</span>
+              <span id="reg-form-mode-title" class="font-malayalam font-extrabold text-xs text-emerald-950">മത്സരാർത്ഥിയുടെ വിവരങ്ങൾ നൽകുക</span>
+            </div>
+            <div class="flex items-center gap-2 max-w-full">
+              <span id="reg-active-institution-badge" class="px-3 py-1 rounded-full bg-royal-900 text-amber-300 font-poppins font-bold text-[11px] truncate max-w-full"></span>
+              <button id="reg-cancel-edit-btn" type="button" onclick="cancelEditRegistration()" class="hidden px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-malayalam font-extrabold text-[11px] shadow-2xs cursor-pointer shrink-0">
+                <i class="fa-solid fa-xmark mr-1"></i> ക്യാൻസൽ
+              </button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">പേര് (Full Name) *</label>
@@ -823,9 +862,14 @@
             <div id="reg-items-checkboxes" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3 max-h-80 overflow-y-auto"></div>
           </div>
 
-          <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg transition cursor-pointer">
-            <i class="fa-solid fa-paper-plane mr-1.5"></i> രജിസ്ട്രേഷൻ പൂർത്തിയാക്കുക
-          </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="reg-submit-btn" type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg transition cursor-pointer">
+              <i class="fa-solid fa-paper-plane mr-1.5"></i> രജിസ്ട്രേഷൻ പൂർത്തിയാക്കുക
+            </button>
+            <button id="reg-cancel-edit-bottom-btn" type="button" onclick="cancelEditRegistration()" class="hidden w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">
+              എഡിറ്റ് ക്യാൻസൽ ചെയ്യുക
+            </button>
+          </div>
         </form>
 
         <!-- Digital Pass Card -->
@@ -841,6 +885,7 @@
             <span id="pass-id-badge" class="font-poppins font-extrabold text-xs bg-emerald-500 text-white px-3 py-1 rounded-full shrink-0">MNI-2027-1001</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-malayalam bg-white/5 rounded-xl p-3 border border-white/10">
+            <div class="sm:col-span-2 min-w-0 break-words border-b border-white/10 pb-2"><span class="text-purple-200 block text-[11px]">സ്ഥാപനം (Institution):</span><strong id="pass-institution" class="block font-poppins text-amber-300"></strong></div>
             <div class="min-w-0 break-words"><span class="text-purple-200 block text-[11px]">പേര്:</span><strong id="pass-name" class="block"></strong></div>
             <div class="min-w-0 break-words"><span class="text-purple-200 block text-[11px]">സ്ഥലം:</span><strong id="pass-place" class="block"></strong></div>
             <div class="min-w-0 break-words"><span class="text-purple-200 block text-[11px]">വിഭാഗം:</span><strong id="pass-cat" class="block"></strong></div>
@@ -865,9 +910,38 @@
               </div>
             </div>
           </div>
-          <button type="button" onclick="downloadPassCard()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-malayalam font-extrabold text-xs shadow cursor-pointer">
-            <i class="fa-solid fa-download mr-1"></i> ഡിജിറ്റൽ പാസ് ഡൗൺലോഡ് ചെയ്യുക
-          </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="downloadPassCard()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-malayalam font-extrabold text-xs shadow cursor-pointer">
+              <i class="fa-solid fa-download mr-1"></i> ഡിജിറ്റൽ പാസ് ഡൗൺലോഡ് ചെയ്യുക
+            </button>
+            <button type="button" onclick="editCurrentPassRegistration()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 font-malayalam font-extrabold text-xs shadow cursor-pointer">
+              <i class="fa-solid fa-pen-to-square mr-1 text-amber-300"></i> എഡിറ്റ് ചെയ്യുക (Edit)
+            </button>
+          </div>
+        </div>
+
+        <!-- Team Manager Registered Students List (Shown at the Very Bottom After Selecting Institution) -->
+        <div id="reg-manager-registered-list-card" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div class="min-w-0">
+              <h4 class="font-malayalam font-extrabold text-sm text-royal-950 flex flex-wrap items-center gap-1.5">
+                <i class="fa-solid fa-users-viewfinder text-blue-600"></i>
+                <span>രജിസ്റ്റർ ചെയ്ത കുട്ടികളുടെ വിവരങ്ങൾ (<span id="reg-manager-list-count">0</span>)</span>
+                <span id="reg-manager-list-inst-name" class="px-2.5 py-0.5 rounded-full bg-purple-100 text-royal-900 font-poppins font-bold text-[10px] truncate max-w-full"></span>
+              </h4>
+              <p class="font-malayalam text-[11px] text-slate-500 mt-0.5">മത്സര ഇനങ്ങളോ വിവരങ്ങളോ തിരുത്തുന്നതിനായി <strong>എഡിറ്റ് (Edit)</strong> ബട്ടൺ അമർത്തുക.</p>
+            </div>
+            <input id="reg-manager-search-input" type="text" oninput="renderManagerRegisteredList()" placeholder="പേര് / Reg ID തിരയുക..." class="w-full sm:w-52 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-malayalam focus:outline-none focus:border-royal-800 shrink-0" />
+          </div>
+          <div id="reg-manager-students-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
+          <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <p class="font-malayalam text-[11px] text-slate-600">
+              എല്ലാവരെയും രജിസ്റ്റർ ചെയ്ത ശേഷം ഈ സ്ഥാപനത്തിലെ കുട്ടികളുടെ ഫൈനൽ ലിസ്റ്റ് A4 ഷീറ്റിൽ പ്രിന്റ് എടുക്കാം.
+            </p>
+            <button type="button" onclick="openInstitutionFinalListA4()" class="px-4 py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer flex items-center justify-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-print text-amber-300"></i> ഫൈനൽ ലിസ്റ്റ് പ്രിന്റ് (A4)
+            </button>
+          </div>
         </div>
       </div>
 
@@ -962,7 +1036,7 @@
             <h3 class="font-malayalam font-extrabold text-lg text-royal-950">
               <i class="fa-solid fa-circle-plus text-emerald-600 mr-1.5"></i> പോയിന്റ് ചേർക്കുക (Judge 1, Judge 2, Judge 3 &amp; Total)
             </h3>
-            <p class="font-malayalam text-xs text-slate-500">വിഭാഗവും മത്സര ഇനവും തിരഞ്ഞെടുത്ത് മൂന്ന് ജഡ്ജസിന്റെയും മാർക്കുകൾ നൽകുക; ആകെ മാർക്ക് (Total) സ്വയമേവ കണക്കാക്കും.</p>
+            <p class="font-malayalam text-xs text-slate-500">ഓരോ ജഡ്ജും 100-ൽ മാർക്ക് രേഖപ്പെടുത്തുക; സിംഗിൾ ഇനങ്ങൾക്ക് (5, 3, 1) പോയിന്റും ഗ്രൂപ്പ് ഇനങ്ങൾക്ക് (10, 6, 2) പോയിന്റും ടീം ഓവറോൾ നിലയിലേക്ക് സ്വയമേവ ചേർക്കപ്പെടും.</p>
           </div>
         </div>
 
@@ -1052,9 +1126,15 @@
         </div>
 
         <div>
-          <h3 class="font-malayalam font-extrabold text-lg text-royal-950 mb-3">
-            <i class="fa-solid fa-chart-simple text-crimson-600 mr-1.5"></i> ടീം ഓവറോൾ പോയിന്റ് നില (Live Standings)
-          </h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-malayalam font-extrabold text-lg text-royal-950">
+              <i class="fa-solid fa-chart-simple text-crimson-600 mr-1.5"></i> ടീം ഓവറോൾ പോയിന്റ് നില (Live Standings)
+            </h3>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-malayalam font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">സിംഗിൾ: 1st (5), 2nd (3), 3rd (1)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-royal-900 border border-purple-200">ഗ്രൂപ്പ്: 1st (10), 2nd (6), 3rd (2)</span>
+            </div>
+          </div>
           <div id="overall-leaderboard-list" class="space-y-2.5"></div>
         </div>
         <div class="border-t pt-4">
@@ -1653,7 +1733,7 @@
         <div id="adm-panel-items-sched" class="hidden bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-6">
           <div class="space-y-3">
             <h3 class="font-malayalam font-extrabold text-base text-royal-950">പുതിയ മത്സര ഇനം ചേർക്കുക</h3>
-            <form onsubmit="addCompetitionItem(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            <form onsubmit="addCompetitionItem(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
               <input id="adm-item-code" type="text" required placeholder="Code (SJ-ON-06)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins" />
               <input id="adm-item-name" type="text" required placeholder="മത്സര ഇനത്തിന്റെ പേര്" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
               <select id="adm-item-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam font-bold">
@@ -1669,8 +1749,12 @@
                 <option value="On Stage">On Stage</option>
                 <option value="Off Stage">Off Stage</option>
               </select>
+              <select id="adm-item-group-type" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam font-bold">
+                <option value="Single">Single (5, 3, 1 Pts)</option>
+                <option value="Group">Group (10, 6, 2 Pts)</option>
+              </select>
               <input id="adm-item-rule" type="text" required placeholder="വിവരണം / സമയം" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
-              <button type="submit" class="sm:col-span-5 py-2 rounded-xl bg-royal-900 text-white font-malayalam font-bold text-xs cursor-pointer">മത്സര ഇനം ചേർക്കുക</button>
+              <button type="submit" class="sm:col-span-6 py-2 rounded-xl bg-royal-900 text-white font-malayalam font-bold text-xs cursor-pointer">മത്സര ഇനം ചേർക്കുക</button>
             </form>
             <div id="admin-items-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pt-1"></div>
           </div>
@@ -1712,9 +1796,9 @@
 
           <form onsubmit="publishItemResult(event)" class="space-y-3">
             <h3 class="font-malayalam font-extrabold text-base text-royal-950">മത്സര ഫലം പ്രസിദ്ധീകരിക്കുക (ഓവറോൾ പോയിന്റ് സ്വയമേവ കണക്കാക്കും)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="res-item-name" list="official-items-datalist" type="text" required placeholder="മത്സര ഇനം (ഉദാ: ഖിറാഅത്ത്)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
-              <select id="res-item-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam font-bold">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="res-item-name" list="official-items-datalist" oninput="syncManualResultPointType()" type="text" required placeholder="മത്സര ഇനം (ഉദാ: ഖിറാഅത്ത്)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
+              <select id="res-item-cat" onchange="syncManualResultPointType()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam font-bold">
                 <option value="Sub-Junior">സബ്ജൂനിയർ (Sub-Junior)</option>
                 <option value="Junior">ജൂനിയർ (Junior)</option>
                 <option value="Junior Common">ജൂനിയർ കോമൺ (Junior Common)</option>
@@ -1723,20 +1807,24 @@
                 <option value="Senior Common">സീനിയർ കോമൺ (Senior Common)</option>
                 <option value="General">ജനറൽ (General)</option>
               </select>
+              <select id="res-item-type" onchange="updateManualResultPointLabels()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam font-bold bg-purple-50 text-royal-950">
+                <option value="Single">സിംഗിൾ ഇനം (5, 3, 1 Pts)</option>
+                <option value="Group">ഗ്രൂപ്പ് ഇനം (10, 6, 2 Pts)</option>
+              </select>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
-                <span class="font-poppins font-extrabold text-amber-800">1st Place (5 Pts)</span>
+                <span id="res-1-pts-label" class="font-poppins font-extrabold text-amber-800">1st Place (5 Pts)</span>
                 <input id="res-1-name" type="text" required placeholder="വിജയിയുടെ പേര്" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-malayalam bg-white" />
                 <select id="res-1-team" class="team-dropdown w-full rounded-lg border border-slate-300 px-2 py-1.5 font-malayalam bg-white"></select>
               </div>
               <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 space-y-1.5">
-                <span class="font-poppins font-extrabold text-slate-700">2nd Place (3 Pts)</span>
+                <span id="res-2-pts-label" class="font-poppins font-extrabold text-slate-700">2nd Place (3 Pts)</span>
                 <input id="res-2-name" type="text" placeholder="രണ്ടാം സ്ഥാനം" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-malayalam bg-white" />
                 <select id="res-2-team" class="team-dropdown w-full rounded-lg border border-slate-300 px-2 py-1.5 font-malayalam bg-white"></select>
               </div>
               <div class="p-2.5 rounded-xl bg-orange-50 border border-orange-200 space-y-1.5">
-                <span class="font-poppins font-extrabold text-orange-800">3rd Place (1 Pt)</span>
+                <span id="res-3-pts-label" class="font-poppins font-extrabold text-orange-800">3rd Place (1 Pt)</span>
                 <input id="res-3-name" type="text" placeholder="മൂന്നാം സ്ഥാനം" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-malayalam bg-white" />
                 <select id="res-3-team" class="team-dropdown w-full rounded-lg border border-slate-300 px-2 py-1.5 font-malayalam bg-white"></select>
               </div>
@@ -1766,7 +1854,7 @@
         </div>
       </div>
       <p class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide">
-        Noorul Irfan Arabic Collage, Kunnatheri, Aluva-6
+        Madrasa Noorul Irfan Arabic College, Kunnatheri, Aluva-6
       </p>
     </footer>
   </main>
@@ -2201,6 +2289,7 @@
     let isAdminAuthenticated = false;
     let isRegManagerAuthenticated = false;
     let isCodeLetterAdminAuthenticated = false;
+    let selectedRegInstitution = '';
     let isPointsUnlocked = false;
     let selectedCodeLetterCategory = 'Sub-Junior';
     let selectedCodeLetterItemId = null;
@@ -2213,6 +2302,9 @@
     let regOriginalPhotoDataUrl = '';
     let regCropperInstance = null;
     let lastGeneratedPassItems = [];
+    let lastGeneratedPassDocId = '';
+    let editingRegDocId = null;
+    let editingRegPassId = '';
     let currentA4Filename = 'Mehfil-e-Irfan-A4-Sheet.pdf';
 
     const campaignState = {
@@ -2371,6 +2463,7 @@
           }
           renderStandings();
           autoPopulateWinnersForItem();
+          renderManagerRegisteredList();
           if (isCodeLetterAdminAuthenticated) renderCodeLetterWorkspace();
           if (isPointsUnlocked) renderPointsWorkspace();
           if (isAdminAuthenticated) renderAdminRegistrations();
@@ -2811,8 +2904,36 @@
 
     function lockRegManagerMode() {
       isRegManagerAuthenticated = false;
+      selectedRegInstitution = '';
+      resetRegistrationFormState();
+      const instSel = document.getElementById('reg-institution-select');
+      if (instSel) instSel.value = '';
+      document.getElementById('reg-pass-card')?.classList.add('hidden');
+      lastGeneratedPassItems = [];
+      lastGeneratedPassDocId = '';
       updateRegistrationAccessUI();
       showToast('രജിസ്ട്രേഷൻ പാനൽ ലോക്ക് ചെയ്തു.');
+    }
+
+    function onRegInstitutionSelect(instVal) {
+      selectedRegInstitution = (instVal || '').trim();
+      updateRegistrationAccessUI();
+      renderManagerRegisteredList();
+      if (selectedRegInstitution) {
+        document.getElementById('reg-name')?.focus();
+        showToast(`സ്ഥാപനം തിരഞ്ഞെടുത്തു: ${selectedRegInstitution}`);
+      }
+    }
+
+    function clearSelectedRegInstitution() {
+      selectedRegInstitution = '';
+      const instSel = document.getElementById('reg-institution-select');
+      if (instSel) {
+        instSel.value = '';
+        instSel.focus();
+      }
+      updateRegistrationAccessUI();
+      renderManagerRegisteredList();
     }
 
     function verifyCodeLetterAdminPin(e) {
@@ -2849,8 +2970,13 @@
       const codeWorkspace = document.getElementById('code-letter-workspace');
       const managerGate = document.getElementById('reg-manager-gate');
       const adminControls = document.getElementById('reg-admin-controls');
+      const instCard = document.getElementById('reg-institution-selector-card');
+      const instSelect = document.getElementById('reg-institution-select');
+      const changeInstBtn = document.getElementById('reg-change-inst-btn');
+      const activeInstBadge = document.getElementById('reg-active-institution-badge');
       const entryForm = document.getElementById('reg-entry-form');
       const passCard = document.getElementById('reg-pass-card');
+      const managerListCard = document.getElementById('reg-manager-registered-list-card');
       const adminTabToggleBtn = document.getElementById('admin-toggle-reg-open-btn');
 
       if (statusPill) {
@@ -2873,11 +2999,14 @@
       if (!isOpen) {
         // When Closed: Hide Team Manager menu, registration form & digital pass completely
         isRegManagerAuthenticated = false;
+        resetRegistrationFormState();
         topAdminBtn?.classList.add('hidden');
         managerGate?.classList.add('hidden');
         adminControls?.classList.add('hidden');
+        instCard?.classList.add('hidden');
         entryForm?.classList.add('hidden');
         passCard?.classList.add('hidden');
+        managerListCard?.classList.add('hidden');
 
         closedBanner?.classList.remove('hidden');
         closedCodeSec?.classList.remove('hidden');
@@ -2893,7 +3022,7 @@
         return;
       }
 
-      // When Open: Hide closed banners & show Team Manager login/form
+      // When Open: Hide closed banners & show Team Manager login -> Institution -> Student Form
       topAdminBtn?.classList.remove('hidden');
       closedBanner?.classList.add('hidden');
       closedCodeSec?.classList.add('hidden');
@@ -2901,10 +3030,27 @@
       if (isRegManagerAuthenticated) {
         managerGate?.classList.add('hidden');
         adminControls?.classList.remove('hidden');
-        entryForm?.classList.remove('hidden');
+        instCard?.classList.remove('hidden');
+        if (instSelect && selectedRegInstitution && instSelect.value !== selectedRegInstitution) {
+          instSelect.value = selectedRegInstitution;
+        }
+        if (selectedRegInstitution) {
+          changeInstBtn?.classList.remove('hidden');
+          if (activeInstBadge) activeInstBadge.textContent = selectedRegInstitution;
+          entryForm?.classList.remove('hidden');
+          managerListCard?.classList.remove('hidden');
+          renderManagerRegisteredList();
+        } else {
+          changeInstBtn?.classList.add('hidden');
+          entryForm?.classList.add('hidden');
+          managerListCard?.classList.add('hidden');
+        }
       } else {
         adminControls?.classList.add('hidden');
+        instCard?.classList.add('hidden');
         entryForm?.classList.add('hidden');
+        passCard?.classList.add('hidden');
+        managerListCard?.classList.add('hidden');
         managerGate?.classList.remove('hidden');
       }
     }
@@ -3124,6 +3270,91 @@
     }
 
     function openClosedRegA4Sheet(sheetType) {
+      const modal = document.getElementById('a4-print-modal');
+      const content = document.getElementById('a4-print-content');
+      const modalTitle = document.getElementById('a4-modal-title');
+      if (!modal || !content) return;
+
+      // Group-wise Student List (തസ്‌കിയ, തസ്‌ഫിയ, തർബിയ - ഓരോ ഗ്രൂപ്പിനും ഓരോ A4 പേജ്)
+      if (sheetType === 'group-list') {
+        currentA4Filename = 'Mehfil-e-Irfan-Group-Wise-Students-A4.pdf';
+        if (modalTitle) {
+          modalTitle.innerHTML = '<i class="fa-solid fa-users text-emerald-700 mr-1"></i> ഗ്രൂപ്പ് തിരിച്ചുള്ള കുട്ടികളുടെ ലിസ്റ്റ് (A4)';
+        }
+
+        const teamsList = appState.teams.length
+          ? appState.teams
+          : ['തസ്‌കിയ (Thazkiya)', 'തസ്‌ഫിയ (Thasfiya)', 'തർബിയ (Tharbiya)'];
+
+        content.innerHTML = teamsList.map((teamName) => {
+          const teamStudents = appState.registrations
+            .filter((r) => String(r.team || '').trim() === String(teamName || '').trim())
+            .sort((a, b) => {
+              const ordA = CATEGORY_META[a.category]?.order || 99;
+              const ordB = CATEGORY_META[b.category]?.order || 99;
+              if (ordA !== ordB) return ordA - ordB;
+              return String(a.name || '').localeCompare(String(b.name || ''));
+            });
+
+          return `
+            <div class="a4-sheet-page">
+              <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-4">
+                <p class="font-poppins font-extrabold text-[11px] uppercase tracking-wider text-slate-600">Madrasa Noorul Irfan Arabic College • Aluva, Kunnatheri</p>
+                <h2 class="font-malayalam font-black text-lg text-slate-950">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 — GROUP PARTICIPANTS LIST</h2>
+                <div class="mt-1.5 flex flex-wrap items-center justify-center gap-4 text-xs font-malayalam font-bold">
+                  <span class="px-3 py-0.5 rounded-full bg-slate-100 border border-slate-400">ഗ്രൂപ്പ് / ടീം: <strong>${escapeHtml(teamName)}</strong></span>
+                  <span>ആകെ മത്സരാർത്ഥികൾ: <strong>${teamStudents.length}</strong></span>
+                </div>
+              </div>
+
+              <table class="w-full border-collapse border border-slate-800 text-xs font-malayalam">
+                <thead>
+                  <tr class="bg-slate-100">
+                    <th class="border border-slate-800 px-2 py-2.5 w-12 text-center">ക്രമ നം</th>
+                    <th class="border border-slate-800 px-2 py-2.5 w-24 text-left">Reg ID</th>
+                    <th class="border border-slate-800 px-2.5 py-2.5 text-left">മത്സരാർത്ഥിയുടെ പേര്</th>
+                    <th class="border border-slate-800 px-2.5 py-2.5 text-left">സ്ഥാപനം / സ്ഥലം</th>
+                    <th class="border border-slate-800 px-2 py-2.5 w-24 text-left">വിഭാഗം</th>
+                    <th class="border border-slate-800 px-2.5 py-2.5 text-left">മത്സര ഇനങ്ങൾ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${teamStudents.length ? teamStudents.map((st, idx) => {
+                    const cleanItems = (st.items || [])
+                      .map((raw) => String(raw || '').replace(/\s*\[[^\]]*-\s*(On|Off)\s*Stage\]$/i, '').trim())
+                      .filter(Boolean)
+                      .join(', ');
+                    const instAndPlace = [st.institution, st.place].filter(Boolean).join(' • ');
+                    return `
+                      <tr>
+                        <td class="border border-slate-800 px-2 py-2.5 text-center font-poppins font-bold">${idx + 1}</td>
+                        <td class="border border-slate-800 px-2 py-2.5 font-poppins font-semibold text-[11px]">${escapeHtml(st.id)}</td>
+                        <td class="border border-slate-800 px-2.5 py-2.5 font-bold">${escapeHtml(st.name)}</td>
+                        <td class="border border-slate-800 px-2.5 py-2.5 text-[11px]">${escapeHtml(instAndPlace)}</td>
+                        <td class="border border-slate-800 px-2 py-2.5 font-semibold">${escapeHtml(CATEGORY_META[st.category]?.ml || st.category)}</td>
+                        <td class="border border-slate-800 px-2.5 py-2.5 text-[11px] leading-snug">${escapeHtml(cleanItems || '-')}</td>
+                      </tr>
+                    `;
+                  }).join('') : `
+                    <tr>
+                      <td colspan="6" class="border border-slate-800 px-3 py-6 text-center text-slate-500">ഈ ഗ്രൂപ്പിൽ ഇതുവരെ കുട്ടികൾ രജിസ്റ്റർ ചെയ്തിട്ടില്ല</td>
+                    </tr>
+                  `}
+                </tbody>
+              </table>
+
+              <div class="pt-10 flex justify-between text-xs font-malayalam font-bold text-slate-700">
+                <span>Team Manager (${escapeHtml(teamName)}): ______________________</span>
+                <span>Program Convener: ______________________</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        modal.classList.remove('hidden');
+        return;
+      }
+
       const item = appState.items.find((it) => it.id === selectedCodeLetterItemId);
       if (!item) {
         showToast('ആദ്യം ഒരു മത്സര ഇനം തിരഞ്ഞെടുക്കുക!', true);
@@ -3136,11 +3367,6 @@
         const cb = (b.itemCodes?.[item.id] || 'ZZZ').toUpperCase();
         return ca.localeCompare(cb);
       });
-
-      const modal = document.getElementById('a4-print-modal');
-      const content = document.getElementById('a4-print-content');
-      const modalTitle = document.getElementById('a4-modal-title');
-      if (!modal || !content) return;
 
       const catMl = CATEGORY_META[item.category]?.ml || item.category;
       const headerHtml = (subtitle) => `
@@ -3168,9 +3394,10 @@
                   <th class="border border-slate-800 px-2 py-2.5 w-12 text-center">ക്രമ നം</th>
                   <th class="border border-slate-800 px-2.5 py-2.5 w-28 text-left">Reg ID</th>
                   <th class="border border-slate-800 px-2.5 py-2.5 text-left">മത്സരാർത്ഥിയുടെ പേര്</th>
-                  <th class="border border-slate-800 px-2.5 py-2.5 w-36 text-left">ടീം (Team)</th>
-                  <th class="border border-slate-800 px-2 py-2.5 w-24 text-center">കോഡ് ലെറ്റർ</th>
-                  <th class="border border-slate-800 px-2.5 py-2.5 w-32 text-center">ഒപ്പ് (Signature)</th>
+                  <th class="border border-slate-800 px-2.5 py-2.5 text-left">സ്ഥാപനം (Institution)</th>
+                  <th class="border border-slate-800 px-2.5 py-2.5 w-32 text-left">ടീം (Team)</th>
+                  <th class="border border-slate-800 px-2.5 py-2.5 w-24 text-center">കോഡ് ലെറ്റർ</th>
+                  <th class="border border-slate-800 px-2.5 py-2.5 w-28 text-center">ഒപ്പ് (Signature)</th>
                 </tr>
               </thead>
               <tbody>
@@ -3179,12 +3406,13 @@
                     <td class="border border-slate-800 px-2 py-3 text-center font-poppins font-bold">${idx + 1}</td>
                     <td class="border border-slate-800 px-2.5 py-3 font-poppins font-semibold">${escapeHtml(st.id)}</td>
                     <td class="border border-slate-800 px-2.5 py-3 font-bold">${escapeHtml(st.name)}</td>
+                    <td class="border border-slate-800 px-2.5 py-3 font-poppins text-[11px]">${escapeHtml(st.institution || 'Noorul Irfan Arabic College')}</td>
                     <td class="border border-slate-800 px-2.5 py-3">${escapeHtml(st.team)}</td>
                     <td class="border border-slate-800 px-2 py-3 text-center font-poppins font-black text-sm">${escapeHtml(st.itemCodes?.[item.id] || '')}</td>
                     <td class="border border-slate-800 px-2.5 py-3"></td>
                   </tr>
                 `).join('') : `
-                  <tr><td colspan="6" class="border border-slate-800 px-3 py-6 text-center text-slate-500">രജിസ്റ്റർ ചെയ്തവർ ഇല്ല</td></tr>
+                  <tr><td colspan="7" class="border border-slate-800 px-3 py-6 text-center text-slate-500">രജിസ്റ്റർ ചെയ്തവർ ഇല്ല</td></tr>
                 `}
               </tbody>
             </table>
@@ -3544,10 +3772,367 @@
       showToast('ഫോട്ടോ കൃത്യമായി ക്രോപ്പ് ചെയ്ത് ക്രമീകരിച്ചു!');
     }
 
+    function resetRegistrationFormState() {
+      editingRegDocId = null;
+      editingRegPassId = '';
+      const formEl = document.getElementById('reg-entry-form');
+      formEl?.reset();
+
+      regPhotoDataUrl = '';
+      regOriginalPhotoDataUrl = '';
+      document.getElementById('reg-photo-preview')?.classList.add('hidden');
+      const recropBtn = document.getElementById('reg-photo-recrop-btn');
+      recropBtn?.classList.add('hidden');
+      recropBtn?.classList.remove('inline-flex');
+      document.getElementById('reg-photo-placeholder-icon')?.classList.remove('hidden');
+
+      const banner = document.getElementById('reg-form-step-banner');
+      const badge = document.getElementById('reg-form-step-badge');
+      const title = document.getElementById('reg-form-mode-title');
+      const cancelTopBtn = document.getElementById('reg-cancel-edit-btn');
+      const cancelBottomBtn = document.getElementById('reg-cancel-edit-bottom-btn');
+      const submitBtn = document.getElementById('reg-submit-btn');
+
+      if (banner) {
+        banner.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2';
+      }
+      if (badge) {
+        badge.className = 'w-6 h-6 rounded-full bg-emerald-600 text-white font-poppins font-black text-xs inline-flex items-center justify-center shrink-0';
+        badge.innerHTML = '2';
+      }
+      if (title) {
+        title.className = 'font-malayalam font-extrabold text-xs text-emerald-950';
+        title.textContent = 'മത്സരാർത്ഥിയുടെ വിവരങ്ങൾ നൽകുക';
+      }
+      cancelTopBtn?.classList.add('hidden');
+      cancelBottomBtn?.classList.add('hidden');
+      if (submitBtn) {
+        submitBtn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg transition cursor-pointer';
+        submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1.5"></i> രജിസ്ട്രേഷൻ പൂർത്തിയാക്കുക';
+      }
+
+      renderRegItemCheckboxes();
+    }
+
+    function cancelEditRegistration() {
+      resetRegistrationFormState();
+      showToast('എഡിറ്റ് മോഡ് റദ്ദാക്കി.');
+    }
+
+    function editCurrentPassRegistration() {
+      if (!lastGeneratedPassDocId) {
+        showToast('എഡിറ്റ് ചെയ്യാൻ രജിസ്ട്രേഷൻ തിരഞ്ഞെടുക്കുക.', true);
+        return;
+      }
+      startEditRegistration(lastGeneratedPassDocId);
+    }
+
+    function startEditRegistration(docId) {
+      if (appState.settings.registrationOpen === false) {
+        showToast('രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്തിരിക്കുകയാണ്!', true);
+        return;
+      }
+      const reg = appState.registrations.find((r) => r.docId === docId);
+      if (!reg) {
+        showToast('രജിസ്ട്രേഷൻ വിവരങ്ങൾ കണ്ടെത്താനായില്ല!', true);
+        return;
+      }
+
+      editingRegDocId = reg.docId;
+      editingRegPassId = reg.id || '';
+
+      if (reg.institution) {
+        selectedRegInstitution = reg.institution;
+      } else if (!selectedRegInstitution) {
+        const instSel = document.getElementById('reg-institution-select');
+        if (instSel && instSel.options.length > 1) {
+          selectedRegInstitution = instSel.options[1].value;
+        }
+      }
+      updateRegistrationAccessUI();
+
+      const nameInp = document.getElementById('reg-name');
+      const placeInp = document.getElementById('reg-place');
+      const catSel = document.getElementById('reg-category');
+      const teamSel = document.getElementById('reg-team');
+
+      if (nameInp) nameInp.value = reg.name || '';
+      if (placeInp) placeInp.value = reg.place || '';
+      if (catSel && reg.category) catSel.value = reg.category;
+      if (teamSel && reg.team) teamSel.value = reg.team;
+
+      // Render items for the selected category and check registered items
+      renderRegItemCheckboxes();
+      const savedItems = Array.isArray(reg.items) ? reg.items : [];
+      document.querySelectorAll('input[name="reg-item-chk"]').forEach((chk) => {
+        chk.checked = savedItems.includes(chk.value);
+      });
+      updateRegOnStageIndividualLimitUI();
+
+      // Restore student photo if present
+      const previewImg = document.getElementById('reg-photo-preview');
+      const placeholderIcon = document.getElementById('reg-photo-placeholder-icon');
+      const recropBtn = document.getElementById('reg-photo-recrop-btn');
+      const fileInp = document.getElementById('reg-photo-file');
+      if (fileInp) fileInp.value = '';
+
+      if (reg.photoDataUrl) {
+        regPhotoDataUrl = reg.photoDataUrl;
+        regOriginalPhotoDataUrl = reg.photoDataUrl;
+        if (previewImg) {
+          previewImg.src = reg.photoDataUrl;
+          previewImg.classList.remove('hidden');
+        }
+        placeholderIcon?.classList.add('hidden');
+        if (recropBtn) {
+          recropBtn.classList.remove('hidden');
+          recropBtn.classList.add('inline-flex');
+        }
+      } else {
+        regPhotoDataUrl = '';
+        regOriginalPhotoDataUrl = '';
+        previewImg?.classList.add('hidden');
+        recropBtn?.classList.add('hidden');
+        recropBtn?.classList.remove('inline-flex');
+        placeholderIcon?.classList.remove('hidden');
+      }
+
+      // Highlight Edit Mode on Form
+      const banner = document.getElementById('reg-form-step-banner');
+      const badge = document.getElementById('reg-form-step-badge');
+      const title = document.getElementById('reg-form-mode-title');
+      const cancelTopBtn = document.getElementById('reg-cancel-edit-btn');
+      const cancelBottomBtn = document.getElementById('reg-cancel-edit-bottom-btn');
+      const submitBtn = document.getElementById('reg-submit-btn');
+
+      if (banner) {
+        banner.className = 'p-3 rounded-xl bg-amber-100 border-2 border-amber-400 flex flex-wrap items-center justify-between gap-2';
+      }
+      if (badge) {
+        badge.className = 'w-6 h-6 rounded-full bg-amber-600 text-white font-poppins font-black text-xs inline-flex items-center justify-center shrink-0';
+        badge.innerHTML = '<i class="fa-solid fa-pen text-[10px]"></i>';
+      }
+      if (title) {
+        title.className = 'font-malayalam font-extrabold text-xs text-amber-950';
+        title.textContent = `എഡിറ്റ് മോഡ്: ${reg.name} (${reg.id})`;
+      }
+      cancelTopBtn?.classList.remove('hidden');
+      cancelBottomBtn?.classList.remove('hidden');
+      if (submitBtn) {
+        submitBtn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg transition cursor-pointer';
+        submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i> മാറ്റങ്ങൾ സേവ് ചെയ്യുക (Update)';
+      }
+
+      const formEl = document.getElementById('reg-entry-form');
+      formEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`${reg.name}-ന്റെ വിവരങ്ങൾ എഡിറ്റ് ചെയ്യാം.`);
+    }
+
+    function renderManagerRegisteredList() {
+      const listEl = document.getElementById('reg-manager-students-list');
+      const countEl = document.getElementById('reg-manager-list-count');
+      const instNameEl = document.getElementById('reg-manager-list-inst-name');
+      if (!listEl) return;
+
+      if (!selectedRegInstitution) {
+        if (countEl) countEl.textContent = '0';
+        if (instNameEl) instNameEl.textContent = '';
+        listEl.innerHTML = '';
+        return;
+      }
+
+      if (instNameEl) instNameEl.textContent = selectedRegInstitution;
+
+      const search = (document.getElementById('reg-manager-search-input')?.value || '').toLowerCase().trim();
+      const filtered = appState.registrations.filter((r) => {
+        const matchInst = String(r.institution || '').trim() === selectedRegInstitution;
+        const matchSearch = !search ||
+          String(r.name || '').toLowerCase().includes(search) ||
+          String(r.id || '').toLowerCase().includes(search) ||
+          String(r.team || '').toLowerCase().includes(search);
+        return matchInst && matchSearch;
+      });
+
+      if (countEl) countEl.textContent = String(filtered.length);
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="text-center font-malayalam text-xs text-slate-500 py-3">ഈ സ്ഥാപനത്തിൽ നിന്നും ഇതുവരെ ആരും രജിസ്റ്റർ ചെയ്തിട്ടില്ല.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.slice().reverse().map((r, idx) => {
+        const itemsPreview = (r.items || [])
+          .map((raw) => String(raw || '').replace(/\s*\[[^\]]*-\s*(On|Off)\s*Stage\]$/i, '').trim())
+          .filter(Boolean)
+          .join(', ');
+        return `
+          <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              ${r.photoDataUrl
+                ? `<img src="${escapeHtml(r.photoDataUrl)}" alt="" class="w-11 h-11 rounded-xl object-cover border border-slate-300 shrink-0 mt-0.5" />`
+                : `<div class="w-11 h-11 rounded-xl bg-purple-100 text-royal-900 font-malayalam font-black text-sm flex items-center justify-center shrink-0 mt-0.5">${escapeHtml((r.name || '?')[0])}</div>`
+              }
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-poppins font-bold text-[10px]">#${filtered.length - idx}</span>
+                  <strong class="font-malayalam text-xs sm:text-sm text-royal-950">${escapeHtml(r.name)}</strong>
+                  <span class="font-poppins font-bold text-[10px] text-slate-500">(${escapeHtml(r.id)})</span>
+                </div>
+                <p class="font-malayalam text-[11px] text-slate-600">
+                  ${r.place ? `<span>${escapeHtml(r.place)}</span> • ` : ''}${escapeHtml(CATEGORY_META[r.category]?.ml || r.category)} • <strong class="text-emerald-700">${escapeHtml(r.team)}</strong>
+                </p>
+                <p class="font-malayalam text-[11px] text-royal-800 leading-snug break-words">${escapeHtml(itemsPreview || '-')}</p>
+              </div>
+            </div>
+            <button type="button" onclick="startEditRegistration('${escapeHtml(r.docId)}')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-malayalam font-extrabold text-xs shadow-2xs cursor-pointer flex items-center gap-1 shrink-0">
+              <i class="fa-solid fa-pen-to-square"></i> എഡിറ്റ്
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openInstitutionFinalListA4() {
+      if (!selectedRegInstitution) {
+        showToast('ആദ്യം സ്ഥാപനം തിരഞ്ഞെടുക്കുക!', true);
+        return;
+      }
+
+      const modal = document.getElementById('a4-print-modal');
+      const content = document.getElementById('a4-print-content');
+      const modalTitle = document.getElementById('a4-modal-title');
+      if (!modal || !content) return;
+
+      const instStudents = appState.registrations
+        .filter((r) => String(r.institution || '').trim() === selectedRegInstitution)
+        .sort((a, b) => {
+          const ordA = CATEGORY_META[a.category]?.order || 99;
+          const ordB = CATEGORY_META[b.category]?.order || 99;
+          if (ordA !== ordB) return ordA - ordB;
+          return String(a.id || '').localeCompare(String(b.id || ''));
+        });
+
+      const safeSlug = selectedRegInstitution.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+      currentA4Filename = `${safeSlug || 'Institution'}-Final-Registration-List-A4.pdf`;
+
+      if (modalTitle) {
+        modalTitle.innerHTML = '<i class="fa-solid fa-print text-royal-800 mr-1"></i> ഫൈനൽ രജിസ്ട്രേഷൻ ലിസ്റ്റ് (A4)';
+      }
+
+      content.innerHTML = `
+        <div class="a4-sheet-page">
+          <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-4">
+            <p class="font-poppins font-extrabold text-[11px] uppercase tracking-wider text-slate-600">Madrasa Noorul Irfan Arabic College • Aluva, Kunnatheri</p>
+            <h2 class="font-malayalam font-black text-lg text-slate-950">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 — INSTITUTION FINAL REGISTRATION LIST</h2>
+            <div class="mt-1.5 flex flex-wrap items-center justify-center gap-4 text-xs font-malayalam font-bold">
+              <span class="px-3 py-0.5 rounded-full bg-slate-100 border border-slate-400">സ്ഥാപനം: <strong class="font-poppins">${escapeHtml(selectedRegInstitution)}</strong></span>
+              <span>ആകെ മത്സരാർത്ഥികൾ: <strong>${instStudents.length}</strong></span>
+            </div>
+          </div>
+
+          <table class="w-full border-collapse border border-slate-800 text-xs font-malayalam">
+            <thead>
+              <tr class="bg-slate-100">
+                <th class="border border-slate-800 px-2 py-2.5 w-12 text-center">ക്രമ നം</th>
+                <th class="border border-slate-800 px-2 py-2.5 w-24 text-left">Reg ID</th>
+                <th class="border border-slate-800 px-2.5 py-2.5 text-left">മത്സരാർത്ഥിയുടെ പേര്</th>
+                <th class="border border-slate-800 px-2 py-2.5 w-24 text-left">സ്ഥലം</th>
+                <th class="border border-slate-800 px-2 py-2.5 w-24 text-left">വിഭാഗം</th>
+                <th class="border border-slate-800 px-2 py-2.5 w-28 text-left">ടീം / ഗ്രൂപ്പ്</th>
+                <th class="border border-slate-800 px-2.5 py-2.5 text-left">മത്സര ഇനങ്ങൾ (On Stage &amp; Off Stage)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${instStudents.length ? instStudents.map((st, idx) => {
+                const { onStage, offStage } = parsePassItemsByStage(st.items || []);
+                const itemParts = [];
+                if (onStage.length) itemParts.push(`<strong>On Stage:</strong> ${escapeHtml(onStage.join(', '))}`);
+                if (offStage.length) itemParts.push(`<strong>Off Stage:</strong> ${escapeHtml(offStage.join(', '))}`);
+                return `
+                  <tr>
+                    <td class="border border-slate-800 px-2 py-2.5 text-center font-poppins font-bold">${idx + 1}</td>
+                    <td class="border border-slate-800 px-2 py-2.5 font-poppins font-semibold text-[11px]">${escapeHtml(st.id)}</td>
+                    <td class="border border-slate-800 px-2.5 py-2.5 font-bold">${escapeHtml(st.name)}</td>
+                    <td class="border border-slate-800 px-2 py-2.5 text-[11px]">${escapeHtml(st.place || '-')}</td>
+                    <td class="border border-slate-800 px-2 py-2.5 font-semibold">${escapeHtml(CATEGORY_META[st.category]?.ml || st.category)}</td>
+                    <td class="border border-slate-800 px-2 py-2.5 text-[11px]">${escapeHtml(st.team)}</td>
+                    <td class="border border-slate-800 px-2.5 py-2.5 text-[11px] leading-snug">${itemParts.length ? itemParts.join('<br/>') : '-'}</td>
+                  </tr>
+                `;
+              }).join('') : `
+                <tr>
+                  <td colspan="7" class="border border-slate-800 px-3 py-6 text-center text-slate-500">ഈ സ്ഥാപനത്തിൽ നിന്നും ഇതുവരെ ആരും രജിസ്റ്റർ ചെയ്തിട്ടില്ല</td>
+                </tr>
+              `}
+            </tbody>
+          </table>
+
+          <div class="pt-10 flex justify-between text-xs font-malayalam font-bold text-slate-700">
+            <span>Team Manager (<span class="font-poppins">${escapeHtml(selectedRegInstitution)}</span>): ______________________</span>
+            <span>Program Convener: ______________________</span>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function populateDigitalPassCard({ docId, id, institution, name, place, category, team, photoDataUrl, items }) {
+      lastGeneratedPassDocId = docId || '';
+      lastGeneratedPassItems = [...(items || [])];
+      const { onStage, offStage } = parsePassItemsByStage(items);
+
+      document.getElementById('pass-id-badge').textContent = id;
+      const passInstEl = document.getElementById('pass-institution');
+      if (passInstEl) passInstEl.textContent = institution;
+      document.getElementById('pass-name').textContent = name;
+      document.getElementById('pass-place').textContent = place;
+      document.getElementById('pass-cat').textContent = `${CATEGORY_META[category]?.ml || category} (${category})`;
+      document.getElementById('pass-team').textContent = team;
+
+      const onCountEl = document.getElementById('pass-onstage-count');
+      const offCountEl = document.getElementById('pass-offstage-count');
+      const onListEl = document.getElementById('pass-onstage-list');
+      const offListEl = document.getElementById('pass-offstage-list');
+
+      if (onCountEl) onCountEl.textContent = String(onStage.length);
+      if (offCountEl) offCountEl.textContent = String(offStage.length);
+      if (onListEl) {
+        onListEl.innerHTML = onStage.length
+          ? onStage.map((itName) => `<li>${escapeHtml(itName)}</li>`).join('')
+          : '<li class="list-none text-purple-200/70 font-normal">തിരഞ്ഞെടുത്തിട്ടില്ല</li>';
+      }
+      if (offListEl) {
+        offListEl.innerHTML = offStage.length
+          ? offStage.map((itName) => `<li>${escapeHtml(itName)}</li>`).join('')
+          : '<li class="list-none text-purple-200/70 font-normal">തിരഞ്ഞെടുത്തിട്ടില്ല</li>';
+      }
+
+      const passPhotoEl = document.getElementById('pass-photo-img');
+      if (passPhotoEl) {
+        if (photoDataUrl) {
+          passPhotoEl.src = photoDataUrl;
+          passPhotoEl.classList.remove('hidden');
+        } else {
+          passPhotoEl.classList.add('hidden');
+        }
+      }
+
+      const passCard = document.getElementById('reg-pass-card');
+      passCard.classList.remove('hidden');
+      passCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     async function handleRegistrationSubmit(e) {
       e.preventDefault();
       if (appState.settings.registrationOpen === false) {
         showToast('രജിസ്ട്രേഷൻ ക്ലോസ് ചെയ്തിരിക്കുകയാണ്!', true);
+        return;
+      }
+      const institution = (selectedRegInstitution || document.getElementById('reg-institution-select')?.value || '').trim();
+      if (!institution) {
+        showToast('ആദ്യം സ്ഥാപനത്തിന്റെ പേര് തിരഞ്ഞെടുക്കുക!', true);
+        document.getElementById('reg-institution-select')?.focus();
         return;
       }
       const name = document.getElementById('reg-name').value.trim();
@@ -3571,11 +4156,54 @@
         return;
       }
 
+      const submittedPhoto = regPhotoDataUrl || '';
+
+      // If in Edit Mode, update the existing Firestore document
+      if (editingRegDocId) {
+        const targetDocId = editingRegDocId;
+        const targetPassId = editingRegPassId;
+        try {
+          await setDoc(
+            doc(db, 'sammeelanam_registrations', targetDocId),
+            {
+              institution,
+              name,
+              place,
+              category,
+              team,
+              photoDataUrl: submittedPhoto,
+              items: checked,
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+
+          populateDigitalPassCard({
+            docId: targetDocId,
+            id: targetPassId,
+            institution,
+            name,
+            place,
+            category,
+            team,
+            photoDataUrl: submittedPhoto,
+            items: checked
+          });
+
+          resetRegistrationFormState();
+          showToast(`${name}-ന്റെ രജിസ്ട്രേഷൻ വിവരങ്ങൾ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!`);
+        } catch (err) {
+          console.error(err);
+          showToast('രജിസ്ട്രേഷൻ അപ്ഡേറ്റ് ചെയ്യുന്നതിൽ പിശക്!', true);
+        }
+        return;
+      }
+
       const nextNum = 1001 + appState.registrations.length;
       const passId = `MNI-2027-${nextNum}`;
-      const submittedPhoto = regPhotoDataUrl || '';
       const newReg = {
         id: passId,
+        institution,
         name,
         place,
         category,
@@ -3590,58 +4218,21 @@
       };
 
       try {
-        await addDoc(collection(db, 'sammeelanam_registrations'), newReg);
-        lastGeneratedPassItems = [...checked];
-        const { onStage, offStage } = parsePassItemsByStage(checked);
+        const docRef = await addDoc(collection(db, 'sammeelanam_registrations'), newReg);
+        populateDigitalPassCard({
+          docId: docRef.id,
+          id: passId,
+          institution,
+          name,
+          place,
+          category,
+          team,
+          photoDataUrl: submittedPhoto,
+          items: checked
+        });
 
-        document.getElementById('pass-id-badge').textContent = passId;
-        document.getElementById('pass-name').textContent = name;
-        document.getElementById('pass-place').textContent = place;
-        document.getElementById('pass-cat').textContent = `${CATEGORY_META[category]?.ml || category} (${category})`;
-        document.getElementById('pass-team').textContent = team;
-
-        const onCountEl = document.getElementById('pass-onstage-count');
-        const offCountEl = document.getElementById('pass-offstage-count');
-        const onListEl = document.getElementById('pass-onstage-list');
-        const offListEl = document.getElementById('pass-offstage-list');
-
-        if (onCountEl) onCountEl.textContent = String(onStage.length);
-        if (offCountEl) offCountEl.textContent = String(offStage.length);
-        if (onListEl) {
-          onListEl.innerHTML = onStage.length
-            ? onStage.map((itName) => `<li>${escapeHtml(itName)}</li>`).join('')
-            : '<li class="list-none text-purple-200/70 font-normal">തിരഞ്ഞെടുത്തിട്ടില്ല</li>';
-        }
-        if (offListEl) {
-          offListEl.innerHTML = offStage.length
-            ? offStage.map((itName) => `<li>${escapeHtml(itName)}</li>`).join('')
-            : '<li class="list-none text-purple-200/70 font-normal">തിരഞ്ഞെടുത്തിട്ടില്ല</li>';
-        }
-
-        const passPhotoEl = document.getElementById('pass-photo-img');
-        if (passPhotoEl) {
-          if (submittedPhoto) {
-            passPhotoEl.src = submittedPhoto;
-            passPhotoEl.classList.remove('hidden');
-          } else {
-            passPhotoEl.classList.add('hidden');
-          }
-        }
-
-        const passCard = document.getElementById('reg-pass-card');
-        passCard.classList.remove('hidden');
-        passCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        e.target.reset();
-        regPhotoDataUrl = '';
-        regOriginalPhotoDataUrl = '';
-        document.getElementById('reg-photo-preview')?.classList.add('hidden');
-        const recropBtn = document.getElementById('reg-photo-recrop-btn');
-        recropBtn?.classList.add('hidden');
-        recropBtn?.classList.remove('inline-flex');
-        document.getElementById('reg-photo-placeholder-icon')?.classList.remove('hidden');
-        renderRegItemCheckboxes();
-        showToast('രജിസ്ട്രേഷനും ഫോട്ടോയും Firestore-ലേക്ക് സേവ് ചെയ്തു!');
+        resetRegistrationFormState();
+        showToast(`${name} (${institution}) രജിസ്ട്രേഷൻ പൂർത്തിയായി! അടുത്ത കുട്ടിയെ ചേർക്കാം.`);
       } catch (err) {
         console.error(err);
         showToast('Firestore സേവ് പിശക്! Rules പരിശോധിക്കുക.', true);
@@ -3692,6 +4283,7 @@
 
     function downloadPassCard() {
       const id = document.getElementById('pass-id-badge').textContent.trim();
+      const institution = document.getElementById('pass-institution')?.textContent.trim() || '';
       const name = document.getElementById('pass-name').textContent.trim();
       const place = document.getElementById('pass-place').textContent.trim();
       const cat = document.getElementById('pass-cat').textContent.trim();
@@ -3710,6 +4302,7 @@
       const mCtx = measureCanvas.getContext('2d');
 
       mCtx.font = 'bold 23px "Noto Sans Malayalam", sans-serif';
+      const instLines = institution ? wrapCanvasLines(mCtx, `സ്ഥാപനം: ${institution}`, maxTextW - 36) : [];
       const nameLines = wrapCanvasLines(mCtx, `പേര്: ${name}`, maxTextW - 36);
       const placeLines = wrapCanvasLines(mCtx, `സ്ഥലം: ${place}`, maxTextW - 36);
       const catLines = wrapCanvasLines(mCtx, `വിഭാഗം: ${cat}`, maxTextW - 36);
@@ -3723,7 +4316,7 @@
         ? offStage.flatMap((it, idx) => wrapCanvasLines(mCtx, `${idx + 1}. ${it}`, colTextW))
         : ['തിരഞ്ഞെടുത്തിട്ടില്ല'];
 
-      const detailsCount = nameLines.length + placeLines.length + catLines.length + teamLines.length;
+      const detailsCount = instLines.length + nameLines.length + placeLines.length + catLines.length + teamLines.length;
       const detailsBoxH = detailsCount * 36 + 26;
       const maxColLines = Math.max(onStageLines.length, offStageLines.length, 1);
       const itemsBoxH = 58 + maxColLines * 31 + 18;
@@ -3787,7 +4380,7 @@
       let textY = curY + 36;
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 23px "Noto Sans Malayalam", sans-serif';
-      [...nameLines, ...placeLines, ...catLines, ...teamLines].forEach((line) => {
+      [...instLines, ...nameLines, ...placeLines, ...catLines, ...teamLines].forEach((line) => {
         ctx.fillText(line, padX + 18, textY);
         textY += 36;
       });
@@ -4091,8 +4684,12 @@
 
       if (!item || !listEl) return;
 
+      const isGrpItem = isGroupItem(item);
       if (titleEl) {
-        titleEl.textContent = `${item.name} — ${CATEGORY_META[item.category]?.ml || item.category} (${item.stageType})`;
+        const ptsBadge = isGrpItem
+          ? 'ഗ്രൂപ്പ് ഇനം • 1st: 10 Pts, 2nd: 6 Pts, 3rd: 2 Pts'
+          : 'സിംഗിൾ ഇനം • 1st: 5 Pts, 2nd: 3 Pts, 3rd: 1 Pt';
+        titleEl.innerHTML = `${escapeHtml(item.name)} — ${escapeHtml(CATEGORY_META[item.category]?.ml || item.category)} (${escapeHtml(item.stageType)}) <span class="ml-1.5 inline-block px-2.5 py-0.5 rounded-full ${isGrpItem ? 'bg-purple-900 text-amber-300' : 'bg-blue-100 text-blue-900'} font-malayalam font-bold text-[11px]">${ptsBadge}</span>`;
       }
 
       const students = getStudentsForItem(item);
@@ -4113,8 +4710,8 @@
         const j2 = jm.j2 !== undefined ? Number(jm.j2) : '';
         const j3 = jm.j3 !== undefined ? Number(jm.j3) : '';
         const total = jm.j1 !== undefined || jm.j2 !== undefined || jm.j3 !== undefined
-          ? Number(jm.j1 || 0) + Number(jm.j2 || 0) + Number(jm.j3 || 0)
-          : Number(st.itemPoints?.[item.id] || 0);
+          ? Number((Number(jm.j1 || 0) + Number(jm.j2 || 0) + Number(jm.j3 || 0)).toFixed(2))
+          : 0;
         const codeLetter = st.itemCodes?.[item.id] ? ` • Code: ${st.itemCodes[item.id]}` : '';
 
         return `
@@ -4132,7 +4729,7 @@
             </div>
             <div class="grid grid-cols-4 gap-2 items-center shrink-0">
               <div class="text-center">
-                <label class="block font-poppins font-bold text-[10px] text-slate-600 mb-0.5">Judge 1</label>
+                <label class="block font-poppins font-bold text-[10px] text-slate-600 mb-0.5">Judge 1 <span class="text-slate-400">/100</span></label>
                 <input
                   type="number"
                   min="0"
@@ -4146,7 +4743,7 @@
                 />
               </div>
               <div class="text-center">
-                <label class="block font-poppins font-bold text-[10px] text-slate-600 mb-0.5">Judge 2</label>
+                <label class="block font-poppins font-bold text-[10px] text-slate-600 mb-0.5">Judge 2 <span class="text-slate-400">/100</span></label>
                 <input
                   type="number"
                   min="0"
@@ -4160,7 +4757,7 @@
                 />
               </div>
               <div class="text-center">
-                <label class="block font-poppins font-bold text-[10px] text-slate-600 mb-0.5">Judge 3</label>
+                <label class="block font-poppins font-bold text-[10px] text-slate-600 mb-0.5">Judge 3 <span class="text-slate-400">/100</span></label>
                 <input
                   type="number"
                   min="0"
@@ -4174,7 +4771,7 @@
                 />
               </div>
               <div class="text-center">
-                <label class="block font-poppins font-bold text-[10px] text-royal-900 mb-0.5">Total</label>
+                <label class="block font-poppins font-bold text-[10px] text-royal-900 mb-0.5">Total <span class="text-slate-400">/300</span></label>
                 <div
                   data-total-display="${escapeHtml(st.docId)}"
                   class="w-16 sm:w-20 py-1.5 rounded-lg bg-royal-900 text-amber-300 font-poppins font-black text-xs sm:text-sm text-center shadow-2xs"
@@ -4187,9 +4784,22 @@
     }
 
     function onJudgeMarkInput(docId) {
-      const j1 = Number(document.querySelector(`input[data-j1-input="${docId}"]`)?.value || 0);
-      const j2 = Number(document.querySelector(`input[data-j2-input="${docId}"]`)?.value || 0);
-      const j3 = Number(document.querySelector(`input[data-j3-input="${docId}"]`)?.value || 0);
+      const clamp100 = (inp) => {
+        if (!inp || inp.value === '') return 0;
+        let v = Number(inp.value);
+        if (Number.isNaN(v)) v = 0;
+        if (v > 100) {
+          v = 100;
+          inp.value = '100';
+        } else if (v < 0) {
+          v = 0;
+          inp.value = '0';
+        }
+        return v;
+      };
+      const j1 = clamp100(document.querySelector(`input[data-j1-input="${docId}"]`));
+      const j2 = clamp100(document.querySelector(`input[data-j2-input="${docId}"]`));
+      const j3 = clamp100(document.querySelector(`input[data-j3-input="${docId}"]`));
       const total = Number((j1 + j2 + j3).toFixed(2));
       const disp = document.querySelector(`div[data-total-display="${docId}"]`);
       if (disp) disp.textContent = String(total);
@@ -4203,30 +4813,49 @@
       const rows = Array.from(document.querySelectorAll('div[data-student-mark-row]'));
       if (!rows.length) return;
 
+      const isGrp = isGroupItem(item);
+      const rankPointsScale = isGrp ? [10, 6, 2] : [5, 3, 1];
+
       try {
-        const scoredEntries = [];
+        const rowDataList = [];
         for (const row of rows) {
           const docId = row.getAttribute('data-student-mark-row');
           const j1Raw = row.querySelector(`input[data-j1-input="${docId}"]`)?.value ?? '';
           const j2Raw = row.querySelector(`input[data-j2-input="${docId}"]`)?.value ?? '';
           const j3Raw = row.querySelector(`input[data-j3-input="${docId}"]`)?.value ?? '';
 
-          const j1 = Math.max(0, Number(j1Raw || 0));
-          const j2 = Math.max(0, Number(j2Raw || 0));
-          const j3 = Math.max(0, Number(j3Raw || 0));
+          const j1 = Math.min(100, Math.max(0, Number(j1Raw || 0)));
+          const j2 = Math.min(100, Math.max(0, Number(j2Raw || 0)));
+          const j3 = Math.min(100, Math.max(0, Number(j3Raw || 0)));
           const total = Number((j1 + j2 + j3).toFixed(2));
 
           const reg = appState.registrations.find((r) => r.docId === docId);
           if (!reg) continue;
 
+          rowDataList.push({ docId, reg, j1Raw, j2Raw, j3Raw, j1, j2, j3, total });
+        }
+
+        const scoredEntries = rowDataList
+          .filter((entry) => entry.total > 0)
+          .sort((a, b) => b.total - a.total);
+
+        const awardedPointsByDocId = {};
+        scoredEntries.forEach((entry, rankIdx) => {
+          awardedPointsByDocId[entry.docId] = rankIdx < 3 ? rankPointsScale[rankIdx] : 0;
+        });
+
+        for (const entry of rowDataList) {
+          const { docId, reg, j1Raw, j2Raw, j3Raw, j1, j2, j3, total } = entry;
           const updatedItemPoints = { ...(reg.itemPoints || {}) };
           const updatedJudgeMarks = { ...(reg.judgeMarks || {}) };
+          const awardedPts = awardedPointsByDocId[docId] || 0;
 
           if (total > 0 || j1Raw !== '' || j2Raw !== '' || j3Raw !== '') {
-            updatedItemPoints[selectedPointsItemId] = total;
             updatedJudgeMarks[selectedPointsItemId] = { j1, j2, j3, total };
-            if (total > 0) {
-              scoredEntries.push({ reg, pts: total });
+            if (awardedPts > 0) {
+              updatedItemPoints[selectedPointsItemId] = awardedPts;
+            } else {
+              delete updatedItemPoints[selectedPointsItemId];
             }
           } else {
             delete updatedItemPoints[selectedPointsItemId];
@@ -4244,7 +4873,6 @@
         }
 
         if (scoredEntries.length > 0) {
-          scoredEntries.sort((a, b) => b.pts - a.pts);
           const first = scoredEntries[0];
           const second = scoredEntries[1];
           const third = scoredEntries[2];
@@ -4253,15 +4881,20 @@
             itemId: item.id,
             itemName: `${item.name} (${CATEGORY_META[item.category]?.ml || item.category} - ${item.stageType})`,
             category: item.category,
-            first: first ? { name: first.reg.name, team: first.reg.team, pts: first.pts, photoDataUrl: first.reg.photoDataUrl || '' } : null,
-            second: second ? { name: second.reg.name, team: second.reg.team, pts: second.pts, photoDataUrl: second.reg.photoDataUrl || '' } : null,
-            third: third ? { name: third.reg.name, team: third.reg.team, pts: third.pts, photoDataUrl: third.reg.photoDataUrl || '' } : null,
+            isGroup: isGrp,
+            first: first ? { name: first.reg.name, team: first.reg.team, pts: rankPointsScale[0], marks: first.total, photoDataUrl: first.reg.photoDataUrl || '' } : null,
+            second: second ? { name: second.reg.name, team: second.reg.team, pts: rankPointsScale[1], marks: second.total, photoDataUrl: second.reg.photoDataUrl || '' } : null,
+            third: third ? { name: third.reg.name, team: third.reg.team, pts: rankPointsScale[2], marks: third.total, photoDataUrl: third.reg.photoDataUrl || '' } : null,
             publishedAtMs: Date.now(),
             updatedAt: serverTimestamp()
           });
         }
 
-        showToast('ജഡ്ജസിന്റെ മാർക്കുകളും ആകെ പോയിന്റും സേവ് ചെയ്തു!');
+        showToast(
+          isGrp
+            ? 'ഗ്രൂപ്പ് ഇനത്തിന്റെ മാർക്കുകളും (10, 6, 2) ഓവറോൾ പോയിന്റും സേവ് ചെയ്തു!'
+            : 'സിംഗിൾ ഇനത്തിന്റെ മാർക്കുകളും (5, 3, 1) ഓവറോൾ പോയിന്റും സേവ് ചെയ്തു!'
+        );
       } catch (err) {
         console.error(err);
         showToast('പോയിന്റുകൾ സേവ് ചെയ്യുന്നതിൽ പിശക്!', true);
@@ -4295,6 +4928,8 @@
       }
 
       content.innerHTML = itemsToPrint.map((it) => {
+        const isGrp = isGroupItem(it);
+        const rankScale = isGrp ? [10, 6, 2] : [5, 3, 1];
         const students = getStudentsForItem(it)
           .map((st) => {
             const jm = st.judgeMarks?.[it.id] || {};
@@ -4303,7 +4938,7 @@
             const j3 = Number(jm.j3 || 0);
             const total = jm.j1 !== undefined || jm.j2 !== undefined || jm.j3 !== undefined
               ? Number((j1 + j2 + j3).toFixed(2))
-              : Number(st.itemPoints?.[it.id] || 0);
+              : 0;
             return { ...st, j1, j2, j3, total };
           })
           .sort((a, b) => b.total - a.total);
@@ -4320,7 +4955,7 @@
               <h2 class="font-malayalam font-black text-lg text-slate-950">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 — OFFICIAL FINAL RESULT</h2>
               <div class="mt-1.5 flex flex-wrap items-center justify-center gap-4 text-xs font-malayalam font-bold">
                 <span>വിഭാഗം: <strong>${escapeHtml(CATEGORY_META[it.category]?.ml || it.category)} (${escapeHtml(it.category)})</strong></span>
-                <span>മത്സര ഇനം: <strong>${escapeHtml(it.name)}</strong></span>
+                <span>മത്സര ഇനം: <strong>${escapeHtml(itemNameWithType(it))}</strong></span>
                 <span>Code: <strong>${escapeHtml(it.code)} (${escapeHtml(it.stageType)})</strong></span>
               </div>
             </div>
@@ -4328,19 +4963,19 @@
             <!-- Top 3 Final Winners Summary Box -->
             <div class="grid grid-cols-3 gap-2.5 text-xs font-malayalam">
               <div class="p-2.5 rounded-lg border border-amber-400 bg-amber-50/70">
-                <span class="font-poppins font-black text-[10px] uppercase text-amber-800 block">1st Place</span>
+                <span class="font-poppins font-black text-[10px] uppercase text-amber-800 block">1st Place (${rankScale[0]} Pts)</span>
                 <strong class="block text-sm text-slate-950">${first ? escapeHtml(first.name) : '---'}</strong>
-                <span class="text-[11px] text-slate-700">${first ? `${escapeHtml(first.team)} (${first.total} Marks)` : ''}</span>
+                <span class="text-[11px] text-slate-700">${first ? `${escapeHtml(first.team)} (${first.total}/300)` : ''}</span>
               </div>
               <div class="p-2.5 rounded-lg border border-slate-300 bg-slate-50">
-                <span class="font-poppins font-black text-[10px] uppercase text-slate-700 block">2nd Place</span>
+                <span class="font-poppins font-black text-[10px] uppercase text-slate-700 block">2nd Place (${rankScale[1]} Pts)</span>
                 <strong class="block text-sm text-slate-950">${second ? escapeHtml(second.name) : '---'}</strong>
-                <span class="text-[11px] text-slate-700">${second ? `${escapeHtml(second.team)} (${second.total} Marks)` : ''}</span>
+                <span class="text-[11px] text-slate-700">${second ? `${escapeHtml(second.team)} (${second.total}/300)` : ''}</span>
               </div>
               <div class="p-2.5 rounded-lg border border-orange-300 bg-orange-50/70">
-                <span class="font-poppins font-black text-[10px] uppercase text-orange-800 block">3rd Place</span>
+                <span class="font-poppins font-black text-[10px] uppercase text-orange-800 block">3rd Place (${rankScale[2]} Pts)</span>
                 <strong class="block text-sm text-slate-950">${third ? escapeHtml(third.name) : '---'}</strong>
-                <span class="text-[11px] text-slate-700">${third ? `${escapeHtml(third.team)} (${third.total} Marks)` : ''}</span>
+                <span class="text-[11px] text-slate-700">${third ? `${escapeHtml(third.team)} (${third.total}/300)` : ''}</span>
               </div>
             </div>
 
@@ -4348,38 +4983,41 @@
             <table class="w-full border-collapse border border-slate-800 text-xs font-malayalam">
               <thead>
                 <tr class="bg-slate-100">
-                  <th class="border border-slate-800 px-2 py-2 w-11 text-center">Sl.</th>
+                  <th class="border border-slate-800 px-2 py-2 w-10 text-center">Sl.</th>
                   <th class="border border-slate-800 px-2 py-2 w-24 text-left">ID / Code</th>
-                  <th class="border border-slate-800 px-2.5 py-2 text-left">മത്സരാർത്ഥിയുടെ പേര്</th>
-                  <th class="border border-slate-800 px-2 py-2 w-32 text-left">ടീം (Team)</th>
-                  <th class="border border-slate-800 px-1.5 py-2 w-16 text-center">Judge 1</th>
-                  <th class="border border-slate-800 px-1.5 py-2 w-16 text-center">Judge 2</th>
-                  <th class="border border-slate-800 px-1.5 py-2 w-16 text-center">Judge 3</th>
-                  <th class="border border-slate-800 px-2 py-2 w-16 text-center">Total</th>
-                  <th class="border border-slate-800 px-2 py-2 w-16 text-center">Rank</th>
+                  <th class="border border-slate-800 px-2 py-2 text-left">മത്സരാർത്ഥിയുടെ പേര്</th>
+                  <th class="border border-slate-800 px-2 py-2 w-28 text-left">ടീം (Team)</th>
+                  <th class="border border-slate-800 px-1 py-2 w-14 text-center">J1 /100</th>
+                  <th class="border border-slate-800 px-1 py-2 w-14 text-center">J2 /100</th>
+                  <th class="border border-slate-800 px-1 py-2 w-14 text-center">J3 /100</th>
+                  <th class="border border-slate-800 px-1.5 py-2 w-16 text-center">Total</th>
+                  <th class="border border-slate-800 px-1.5 py-2 w-14 text-center">Rank</th>
+                  <th class="border border-slate-800 px-1.5 py-2 w-14 text-center">Pts</th>
                 </tr>
               </thead>
               <tbody>
                 ${students.length ? students.map((st, sIdx) => {
                   const rankIdx = rankedWinners.findIndex((x) => x.docId === st.docId);
                   const rankLabel = rankIdx === 0 ? '1st' : rankIdx === 1 ? '2nd' : rankIdx === 2 ? '3rd' : '-';
+                  const ptsVal = rankIdx >= 0 && rankIdx < 3 ? rankScale[rankIdx] : '-';
                   const codeStr = st.itemCodes?.[it.id] ? ` (${st.itemCodes[it.id]})` : '';
                   return `
                     <tr>
                       <td class="border border-slate-800 px-2 py-2 text-center font-poppins font-bold">${sIdx + 1}</td>
                       <td class="border border-slate-800 px-2 py-2 font-poppins font-semibold text-[11px]">${escapeHtml(st.id)}${escapeHtml(codeStr)}</td>
-                      <td class="border border-slate-800 px-2.5 py-2 font-bold">${escapeHtml(st.name)}</td>
+                      <td class="border border-slate-800 px-2 py-2 font-bold">${escapeHtml(st.name)}</td>
                       <td class="border border-slate-800 px-2 py-2">${escapeHtml(st.team)}</td>
-                      <td class="border border-slate-800 px-1.5 py-2 text-center font-poppins">${st.j1 || '-'}</td>
-                      <td class="border border-slate-800 px-1.5 py-2 text-center font-poppins">${st.j2 || '-'}</td>
-                      <td class="border border-slate-800 px-1.5 py-2 text-center font-poppins">${st.j3 || '-'}</td>
-                      <td class="border border-slate-800 px-2 py-2 text-center font-poppins font-black">${st.total || '-'}</td>
-                      <td class="border border-slate-800 px-2 py-2 text-center font-poppins font-extrabold">${rankLabel}</td>
+                      <td class="border border-slate-800 px-1 py-2 text-center font-poppins">${st.j1 || '-'}</td>
+                      <td class="border border-slate-800 px-1 py-2 text-center font-poppins">${st.j2 || '-'}</td>
+                      <td class="border border-slate-800 px-1 py-2 text-center font-poppins">${st.j3 || '-'}</td>
+                      <td class="border border-slate-800 px-1.5 py-2 text-center font-poppins font-black">${st.total || '-'}</td>
+                      <td class="border border-slate-800 px-1.5 py-2 text-center font-poppins font-extrabold">${rankLabel}</td>
+                      <td class="border border-slate-800 px-1.5 py-2 text-center font-poppins font-black">${ptsVal}</td>
                     </tr>
                   `;
                 }).join('') : `
                   <tr>
-                    <td colspan="9" class="border border-slate-800 px-3 py-6 text-center text-slate-500">രജിസ്റ്റർ ചെയ്ത മത്സരാർത്ഥികൾ ഇല്ല</td>
+                    <td colspan="10" class="border border-slate-800 px-3 py-6 text-center text-slate-500">രജിസ്റ്റർ ചെയ്ത മത്സരാർത്ഥികൾ ഇല്ല</td>
                   </tr>
                 `}
               </tbody>
@@ -4395,6 +5033,10 @@
       }).join('');
 
       modal.classList.remove('hidden');
+    }
+
+    function itemNameWithType(it) {
+      return `${it.name} [${isGroupItem(it) ? 'Group' : 'Single'}]`;
     }
 
     function printA4ModalContent() {
@@ -4508,13 +5150,17 @@
       if (!item) return;
 
       const studentsWithPts = getStudentsForItem(item)
-        .map((st) => ({
-          regId: st.id,
-          name: st.name,
-          team: st.team,
-          photoDataUrl: st.photoDataUrl || '',
-          pts: Number(st.itemPoints?.[item.id] || 0)
-        }))
+        .map((st) => {
+          const jm = st.judgeMarks?.[item.id];
+          const markScore = jm ? Number(jm.total || (Number(jm.j1 || 0) + Number(jm.j2 || 0) + Number(jm.j3 || 0))) : Number(st.itemPoints?.[item.id] || 0);
+          return {
+            regId: st.id,
+            name: st.name,
+            team: st.team,
+            photoDataUrl: st.photoDataUrl || '',
+            pts: markScore
+          };
+        })
         .filter((x) => x.pts > 0)
         .sort((a, b) => b.pts - a.pts);
 
@@ -4742,26 +5388,63 @@
         teamTotals[t] = 0;
       });
 
-      const itemsWithRegPoints = new Set();
+      const computedItems = new Set();
+
+      // 1. Compute official rank points from Judges' Marks (Single: 5, 3, 1 | Group: 10, 6, 2)
+      appState.items.forEach((it) => {
+        const isGrp = isGroupItem(it);
+        const rankScale = isGrp ? [10, 6, 2] : [5, 3, 1];
+        const entries = [];
+
+        appState.registrations.forEach((reg) => {
+          if (!reg.team || isLegacyRemovedTeam(reg.team)) return;
+          const jm = reg.judgeMarks?.[it.id];
+          if (jm && (jm.j1 !== undefined || jm.j2 !== undefined || jm.j3 !== undefined)) {
+            const totalMarks = Number((Number(jm.j1 || 0) + Number(jm.j2 || 0) + Number(jm.j3 || 0)).toFixed(2));
+            if (totalMarks > 0) {
+              entries.push({ team: reg.team, totalMarks });
+            }
+          }
+        });
+
+        if (entries.length > 0) {
+          computedItems.add(it.id);
+          entries.sort((a, b) => b.totalMarks - a.totalMarks);
+          entries.slice(0, 3).forEach((entry, rankIdx) => {
+            if (teamTotals[entry.team] === undefined) teamTotals[entry.team] = 0;
+            teamTotals[entry.team] += rankScale[rankIdx];
+          });
+        }
+      });
+
+      // 2. Include any itemPoints stored directly without judgeMarks (only valid rank points <= 10)
       appState.registrations.forEach((reg) => {
         if (!reg.team || isLegacyRemovedTeam(reg.team)) return;
         if (teamTotals[reg.team] === undefined) teamTotals[reg.team] = 0;
         const ptsMap = reg.itemPoints || {};
         Object.entries(ptsMap).forEach(([itemId, pts]) => {
+          if (computedItems.has(itemId)) return;
           const val = Number(pts || 0);
-          if (val > 0) {
+          if (val > 0 && val <= 10) {
             teamTotals[reg.team] += val;
-            itemsWithRegPoints.add(itemId);
+            computedItems.add(itemId);
           }
         });
       });
 
+      // 3. Include manually published results in Admin Panel
       appState.results.forEach((res) => {
-        if (res.itemId && itemsWithRegPoints.has(res.itemId)) return;
-        [res.first, res.second, res.third].forEach((place) => {
+        if (res.itemId && computedItems.has(res.itemId)) return;
+        const isGrpRes = res.isGroup !== undefined
+          ? Boolean(res.isGroup)
+          : isGroupItem({ name: res.itemName || '', rule: res.itemName || '' });
+        const fallbackScale = isGrpRes ? [10, 6, 2] : [5, 3, 1];
+        [res.first, res.second, res.third].forEach((place, idx) => {
           if (place && place.team && !isLegacyRemovedTeam(place.team)) {
             if (teamTotals[place.team] === undefined) teamTotals[place.team] = 0;
-            teamTotals[place.team] += Number(place.pts || 0);
+            const rawPts = Number(place.pts || 0);
+            const validPts = rawPts > 0 && rawPts <= 10 ? rawPts : fallbackScale[idx];
+            teamTotals[place.team] += validPts;
           }
         });
       });
@@ -4824,18 +5507,37 @@
 
       if (studentListEl) {
         const catFilter = document.getElementById('ind-champ-cat-filter')?.value || 'All';
+        // Compute Individual Championship Points (5, 3, 1 for Single items ONLY; Group items excluded)
+        const indPointsByReg = {};
+        appState.items.forEach((it) => {
+          if (isGroupItem(it)) return;
+          const entries = [];
+          appState.registrations.forEach((reg) => {
+            const jm = reg.judgeMarks?.[it.id];
+            if (jm && (jm.j1 !== undefined || jm.j2 !== undefined || jm.j3 !== undefined)) {
+              const totalMarks = Number((Number(jm.j1 || 0) + Number(jm.j2 || 0) + Number(jm.j3 || 0)).toFixed(2));
+              if (totalMarks > 0) entries.push({ docId: reg.docId, totalMarks });
+            } else {
+              const fallbackPts = Number(reg.itemPoints?.[it.id] || 0);
+              if (fallbackPts > 0 && fallbackPts <= 5) {
+                entries.push({ docId: reg.docId, totalMarks: fallbackPts, isDirectPts: true });
+              }
+            }
+          });
+          entries.sort((a, b) => b.totalMarks - a.totalMarks);
+          const singleScale = [5, 3, 1];
+          entries.slice(0, 3).forEach((entry, rankIdx) => {
+            const pts = entry.isDirectPts ? entry.totalMarks : singleScale[rankIdx];
+            indPointsByReg[entry.docId] = (indPointsByReg[entry.docId] || 0) + pts;
+          });
+        });
+
         const studentScores = appState.registrations
           .filter((reg) => catFilter === 'All' || reg.category === catFilter)
-          .map((reg) => {
-            let indPts = 0;
-            Object.entries(reg.itemPoints || {}).forEach(([itemId, pts]) => {
-              const itemObj = appState.items.find((it) => it.id === itemId);
-              if (itemObj && !isGroupItem(itemObj)) {
-                indPts += Number(pts || 0);
-              }
-            });
-            return { ...reg, indPts };
-          })
+          .map((reg) => ({
+            ...reg,
+            indPts: indPointsByReg[reg.docId] || 0
+          }))
           .filter((st) => st.indPts > 0)
           .sort((a, b) => b.indPts - a.indPts)
           .slice(0, 15);
@@ -6139,6 +6841,7 @@
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
           <div class="min-w-0">
             <strong class="text-royal-950">${escapeHtml(r.name)}</strong> <span class="font-poppins text-[10px] text-slate-500">(${escapeHtml(r.id)})</span>
+            ${r.institution ? `<p class="font-poppins font-bold text-[10px] text-royal-800 truncate">${escapeHtml(r.institution)}</p>` : ''}
             <p class="text-[11px] text-slate-600 truncate">${escapeHtml(r.place)} • ${escapeHtml(r.category)} • <strong class="text-emerald-700">${escapeHtml(r.team)}</strong></p>
           </div>
           <button type="button" onclick="deleteRegistration('${escapeHtml(r.docId)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">ഡിലീറ്റ്</button>
@@ -6194,9 +6897,10 @@
     }
 
     function exportRegistrationsCsv() {
-      const headers = ['ID', 'Name', 'Place', 'Category', 'Team', 'Items'];
+      const headers = ['ID', 'Institution', 'Name', 'Place', 'Category', 'Team', 'Items'];
       const rows = appState.registrations.map((r) => [
         r.id,
+        r.institution || '',
         r.name,
         r.place,
         r.category,
@@ -6219,7 +6923,11 @@
       const name = document.getElementById('adm-item-name')?.value.trim();
       const category = document.getElementById('adm-item-cat')?.value;
       const stageType = document.getElementById('adm-item-stage-type')?.value;
-      const rule = document.getElementById('adm-item-rule')?.value.trim();
+      const groupType = document.getElementById('adm-item-group-type')?.value || 'Single';
+      const rawRule = document.getElementById('adm-item-rule')?.value.trim();
+      const rule = groupType === 'Group' && !rawRule.toLowerCase().includes('group')
+        ? `${rawRule} (Group)`
+        : rawRule;
 
       try {
         await addDoc(collection(db, 'sammeelanam_items'), {
@@ -6354,10 +7062,40 @@
       }
     }
 
+    function syncManualResultPointType() {
+      const itemName = (document.getElementById('res-item-name')?.value || '').trim();
+      const category = document.getElementById('res-item-cat')?.value || '';
+      const typeSel = document.getElementById('res-item-type');
+      if (!typeSel) return;
+
+      const matchedItem = appState.items.find((it) =>
+        itemName.includes(it.name) && (!category || it.category === category)
+      ) || appState.items.find((it) => itemName.includes(it.name));
+
+      const isGrp = matchedItem
+        ? isGroupItem(matchedItem)
+        : isGroupItem({ name: itemName, rule: itemName });
+
+      typeSel.value = isGrp ? 'Group' : 'Single';
+      updateManualResultPointLabels();
+    }
+
+    function updateManualResultPointLabels() {
+      const isGrp = document.getElementById('res-item-type')?.value === 'Group';
+      const l1 = document.getElementById('res-1-pts-label');
+      const l2 = document.getElementById('res-2-pts-label');
+      const l3 = document.getElementById('res-3-pts-label');
+      if (l1) l1.textContent = isGrp ? '1st Place (10 Pts)' : '1st Place (5 Pts)';
+      if (l2) l2.textContent = isGrp ? '2nd Place (6 Pts)' : '2nd Place (3 Pts)';
+      if (l3) l3.textContent = isGrp ? '3rd Place (2 Pts)' : '3rd Place (1 Pt)';
+    }
+
     async function publishItemResult(e) {
       e.preventDefault();
       const itemName = document.getElementById('res-item-name')?.value.trim();
       const category = document.getElementById('res-item-cat')?.value;
+      const isGrp = document.getElementById('res-item-type')?.value === 'Group';
+      const scale = isGrp ? [10, 6, 2] : [5, 3, 1];
       const fName = document.getElementById('res-1-name')?.value.trim();
       const fTeam = document.getElementById('res-1-team')?.value;
       const sName = document.getElementById('res-2-name')?.value.trim();
@@ -6369,14 +7107,20 @@
         await addDoc(collection(db, 'sammeelanam_results'), {
           itemName,
           category,
-          first: fName ? { name: fName, team: fTeam, pts: 5 } : null,
-          second: sName ? { name: sName, team: sTeam, pts: 3 } : null,
-          third: tName ? { name: tName, team: tTeam, pts: 1 } : null,
+          isGroup: isGrp,
+          first: fName ? { name: fName, team: fTeam, pts: scale[0] } : null,
+          second: sName ? { name: sName, team: sTeam, pts: scale[1] } : null,
+          third: tName ? { name: tName, team: tTeam, pts: scale[2] } : null,
           publishedAtMs: Date.now(),
           createdAt: serverTimestamp()
         });
         e.target.reset();
-        showToast('മത്സര ഫലം പ്രസിദ്ധീകരിച്ചു!');
+        updateManualResultPointLabels();
+        showToast(
+          isGrp
+            ? 'ഗ്രൂപ്പ് മത്സര ഫലം (10, 6, 2 പോയിന്റ്) പ്രസിദ്ധീകരിച്ചു!'
+            : 'സിംഗിൾ മത്സര ഫലം (5, 3, 1 പോയിന്റ്) പ്രസിദ്ധീകരിച്ചു!'
+        );
       } catch (err) {
         console.error(err);
         showToast('ഫലം പ്രസിദ്ധീകരിക്കുന്നതിൽ പിശക്!', true);
@@ -6440,6 +7184,8 @@
       focusRegAdminGate,
       verifyRegManagerPin,
       lockRegManagerMode,
+      onRegInstitutionSelect,
+      clearSelectedRegInstitution,
       verifyCodeLetterAdminPin,
       lockCodeLetterAdminMode,
       selectCodeLetterCategory,
@@ -6455,6 +7201,11 @@
       adjustRegCropper,
       cancelRegPhotoCrop,
       applyRegPhotoCrop,
+      startEditRegistration,
+      cancelEditRegistration,
+      editCurrentPassRegistration,
+      renderManagerRegisteredList,
+      openInstitutionFinalListA4,
       handleRegistrationSubmit,
       downloadPassCard,
       renderPublicItems,
@@ -6518,6 +7269,8 @@
       deleteScheduleSlot,
       addTeamWing,
       removeTeamWing,
+      syncManualResultPointType,
+      updateManualResultPointLabels,
       publishItemResult,
       deleteItemResult,
       exportBackupJson
