@@ -2786,6 +2786,41 @@
       });
     }
 
+    function optimizeParticipantPhotoDataUrl(dataUrl, maxDim = 280, quality = 0.76) {
+      return new Promise((resolve) => {
+        if (!dataUrl) {
+          resolve('');
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          let out = canvas.toDataURL('image/jpeg', quality);
+          if (out.length > 120000) {
+            out = canvas.toDataURL('image/jpeg', 0.62);
+          }
+          resolve(out);
+        };
+        img.onerror = () => resolve(dataUrl.length <= 250000 ? dataUrl : '');
+        img.src = dataUrl;
+      });
+    }
+
     function initStarfield() {
       const container = document.getElementById('starfield');
       if (!container) return;
@@ -2930,9 +2965,6 @@
       renderPublicNoticesAndPrograms();
     }
 
-    // =========================================================================
-    // NAVIGATION (VIEWS & MEHFIL-E-IRFAN TABS)
-    // =========================================================================
     function openView(viewName) {
       ['home', 'mehfil', 'location', 'selfie', 'reels', 'gallery', 'campaign', 'notices', 'admin'].forEach((v) => {
         document.getElementById(`view-${v}`)?.classList.add('hidden');
@@ -2978,9 +3010,6 @@
       switchMehfilTab(tabName);
     }
 
-    // =========================================================================
-    // REGISTRATION, TEAM MANAGER ACCESS, PHOTO CROPPER & CODE LETTER A4 SHEETS
-    // =========================================================================
     function updateRegistrationAccessUI() {
       const isClosed = appState.settings.registrationOpen === false;
       const statusPill = document.getElementById('reg-status-pill');
@@ -3275,14 +3304,19 @@
       }
     }
 
-    function applyRegPhotoCrop() {
+    async function applyRegPhotoCrop() {
+      let rawCropped = '';
       if (regCropperInstance) {
-        const croppedCanvas = regCropperInstance.getCroppedCanvas({ width: 420, height: 420 });
+        const croppedCanvas = regCropperInstance.getCroppedCanvas({ width: 320, height: 320 });
         if (croppedCanvas) {
-          regPhotoDataUrl = croppedCanvas.toDataURL('image/jpeg', 0.85);
+          rawCropped = croppedCanvas.toDataURL('image/jpeg', 0.8);
         }
       } else if (regOriginalPhotoDataUrl) {
-        regPhotoDataUrl = regOriginalPhotoDataUrl;
+        rawCropped = regOriginalPhotoDataUrl;
+      }
+
+      if (rawCropped) {
+        regPhotoDataUrl = await optimizeParticipantPhotoDataUrl(rawCropped, 280, 0.76);
       }
 
       const prev = document.getElementById('reg-photo-preview');
@@ -3296,7 +3330,7 @@
         recropBtn?.classList.add('inline-flex');
       }
       cancelRegPhotoCrop();
-      showToast('ഫോട്ടോ ക്രോപ്പ് ചെയ്ത് ക്രമീകരിച്ചു!');
+      showToast('ഫോട്ടോ ക്രോപ്പ് ചെയ്ത് ഒപ്റ്റിമൈസ് ചെയ്തു!');
     }
 
     function getNextRegistrationCode() {
@@ -3383,6 +3417,9 @@
       }
 
       try {
+        const rawPhotoToSave = regPhotoDataUrl || (editingRegDocId ? (appState.registrations.find((r) => r.docId === editingRegDocId)?.photoDataUrl || '') : '');
+        const safePhotoDataUrl = rawPhotoToSave ? await optimizeParticipantPhotoDataUrl(rawPhotoToSave, 280, 0.76) : '';
+
         if (editingRegDocId) {
           const existing = appState.registrations.find((r) => r.docId === editingRegDocId) || {};
           const updatedRecord = {
@@ -3393,7 +3430,7 @@
             category,
             team,
             items: selectedItems,
-            photoDataUrl: regPhotoDataUrl || existing.photoDataUrl || '',
+            photoDataUrl: safePhotoDataUrl,
             itemPoints: existing.itemPoints || {},
             judgeMarks: existing.judgeMarks || {},
             itemCodes: existing.itemCodes || {},
@@ -3414,7 +3451,7 @@
             category,
             team,
             items: selectedItems,
-            photoDataUrl: regPhotoDataUrl || '',
+            photoDataUrl: safePhotoDataUrl,
             itemPoints: {},
             judgeMarks: {},
             itemCodes: {},
