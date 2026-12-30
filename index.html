@@ -1520,8 +1520,12 @@
             <span class="text-[10px] font-poppins uppercase tracking-wider text-amber-300">Event Control Center</span>
             <h2 class="font-malayalam font-black text-lg">അഡ്മിൻ ഡാഷ്‌ബോർഡ്</h2>
           </div>
-          <div class="flex gap-2">
-            <button onclick="exportBackupJson()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-malayalam font-bold cursor-pointer">Backup JSON</button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportBackupJson()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-malayalam font-bold cursor-pointer">Backup JSON</button>
+            <label class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-royal-950 text-xs font-malayalam font-extrabold cursor-pointer inline-flex items-center gap-1">
+              <i class="fa-solid fa-upload"></i> Restore JSON
+              <input id="restore-json-file-input" type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
             <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-malayalam font-bold cursor-pointer">ലോഗൗട്ട്</button>
             <button onclick="openView('home')" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-malayalam font-bold cursor-pointer">ഹോം</button>
           </div>
@@ -6462,6 +6466,114 @@
       a.click();
     }
 
+    async function importBackupJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object') {
+          showToast('സാധുവായ Backup JSON ഫയൽ അല്ല!', true);
+          return;
+        }
+        const ok = await customConfirm('ഈ Backup JSON ഫയലിലെ വിവരങ്ങൾ ആപ്പിലേക്ക് റീസ്റ്റോർ ചെയ്യണമോ?');
+        if (!ok) return;
+
+        showToast('വിവരങ്ങൾ റീസ്റ്റോർ ചെയ്യുന്നു...');
+
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          const cleanSettings = { ...parsed.settings };
+          for (const k of ASSET_KEYS) {
+            if (cleanSettings[k]) {
+              await setDoc(doc(db, 'sammeelanam_assets', k), { dataUrl: cleanSettings[k], updatedAt: serverTimestamp() });
+            }
+            delete cleanSettings[k];
+          }
+          if (Array.isArray(parsed.teams) && parsed.teams.length) {
+            cleanSettings.teams = parsed.teams;
+          }
+          cleanSettings.updatedAt = serverTimestamp();
+          await setDoc(doc(db, 'sammeelanam_settings', 'general'), cleanSettings, { merge: true });
+        }
+
+        if (Array.isArray(parsed.registrations)) {
+          for (const r of parsed.registrations) {
+            const { docId, ...rest } = r;
+            if (rest.photoDataUrl) {
+              rest.photoDataUrl = await optimizeParticipantPhotoDataUrl(rest.photoDataUrl, 280, 0.76);
+            }
+            if (docId) {
+              await setDoc(doc(db, 'sammeelanam_registrations', String(docId)), rest, { merge: true });
+            } else {
+              await addDoc(collection(db, 'sammeelanam_registrations'), rest);
+            }
+          }
+        }
+
+        if (Array.isArray(parsed.results)) {
+          for (const res of parsed.results) {
+            const { id, ...rest } = res;
+            if (id) {
+              await setDoc(doc(db, 'sammeelanam_results', String(id)), rest, { merge: true });
+            } else {
+              await addDoc(collection(db, 'sammeelanam_results'), rest);
+            }
+          }
+        }
+
+        if (Array.isArray(parsed.items)) {
+          for (const it of parsed.items) {
+            const { id, ...rest } = it;
+            if (id) {
+              await setDoc(doc(db, 'sammeelanam_items', String(id)), rest, { merge: true });
+            } else {
+              await addDoc(collection(db, 'sammeelanam_items'), rest);
+            }
+          }
+        }
+
+        if (Array.isArray(parsed.schedule)) {
+          for (const sc of parsed.schedule) {
+            const { id, ...rest } = sc;
+            if (id) {
+              await setDoc(doc(db, 'sammeelanam_schedules', String(id)), rest, { merge: true });
+            } else {
+              await addDoc(collection(db, 'sammeelanam_schedules'), rest);
+            }
+          }
+        }
+
+        if (Array.isArray(parsed.notices)) {
+          for (const nt of parsed.notices) {
+            const { id, ...rest } = nt;
+            if (id) {
+              await setDoc(doc(db, 'sammeelanam_notices', String(id)), rest, { merge: true });
+            } else {
+              await addDoc(collection(db, 'sammeelanam_notices'), rest);
+            }
+          }
+        }
+
+        if (Array.isArray(parsed.dayPrograms)) {
+          for (const dp of parsed.dayPrograms) {
+            const { id, ...rest } = dp;
+            if (id) {
+              await setDoc(doc(db, 'sammeelanam_day_programs', String(id)), rest, { merge: true });
+            } else {
+              await addDoc(collection(db, 'sammeelanam_day_programs'), rest);
+            }
+          }
+        }
+
+        showToast('Backup JSON വിവരങ്ങൾ വിജയകരമായി റീസ്റ്റോർ ചെയ്തു!');
+      } catch (err) {
+        console.error('Restore JSON error:', err);
+        showToast('JSON ഫയൽ റീസ്റ്റോർ ചെയ്യുന്നതിൽ പിശക്!', true);
+      } finally {
+        if (e.target) e.target.value = '';
+      }
+    }
+
     function downloadCanvas(id, filename) {
       const c = document.getElementById(id);
       if (!c) return;
@@ -6576,7 +6688,8 @@
       updateManualResultPointLabels,
       publishItemResult,
       deleteItemResult,
-      exportBackupJson
+      exportBackupJson,
+      importBackupJson
     });
 
     initStarfield();
