@@ -6050,12 +6050,26 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const dataUrl = await compressImageFile(file, 1100, 0.85, file.type === 'image/png' || file.type === 'image/webp');
+        const isSmallLogo = ['leftLogo', 'rightLogo', 'mehfilLogo', 'footerLogo'].includes(assetKey);
+        const maxDim = isSmallLogo ? 420 : 960;
+        const preserveAlpha = file.type === 'image/png' || file.type === 'image/webp';
+        let dataUrl = await compressImageFile(file, maxDim, 0.82, preserveAlpha);
+
+        // Ensure Data URL stays well below Firestore's 1MB document limit
+        if (dataUrl.length > 750000) {
+          dataUrl = await compressImageFile(file, isSmallLogo ? 280 : 720, 0.72, false);
+        }
+
         await setDoc(doc(db, 'sammeelanam_assets', assetKey), { dataUrl, updatedAt: serverTimestamp() });
-        showToast('ചിത്രം അപ്‌ലോഡ് ചെയ്തു!');
+        assetCache[assetKey] = dataUrl;
+        appState.settings[assetKey] = dataUrl;
+        syncAllUI();
+        showToast('ചിത്രം വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു!');
       } catch (err) {
-        console.error(err);
+        console.error('Asset upload error:', err);
         showToast('ചിത്രം അപ്‌ലോഡ് ചെയ്യുന്നതിൽ പിശക്!', true);
+      } finally {
+        if (e.target) e.target.value = '';
       }
     }
 
@@ -6063,12 +6077,20 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const dataUrl = await compressImageFile(file, 1200, 0.9, true);
+        let dataUrl = await compressImageFile(file, 960, 0.85, true);
+        if (dataUrl.length > 820000) {
+          dataUrl = await compressImageFile(file, 720, 0.78, true);
+        }
         await setDoc(doc(db, 'sammeelanam_assets', frameKey), { dataUrl, updatedAt: serverTimestamp() });
+        assetCache[frameKey] = dataUrl;
+        appState.settings[frameKey] = dataUrl;
+        renderCampaignPoster();
         showToast('പോസ്റ്റർ ഫ്രെയിം അപ്‌ലോഡ് ചെയ്തു!');
       } catch (err) {
-        console.error(err);
+        console.error('Frame upload error:', err);
         showToast('ഫ്രെയിം അപ്‌ലോഡ് ചെയ്യുന്നതിൽ പിശക്!', true);
+      } finally {
+        if (e.target) e.target.value = '';
       }
     }
 
