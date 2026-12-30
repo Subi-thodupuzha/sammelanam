@@ -17,8 +17,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
-  <!-- html2pdf.js for Direct A4 PDF Download -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- html2canvas & jsPDF for Reliable Direct A4 PDF Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -249,9 +250,41 @@
       color: #0f172a;
       border-radius: 0.75rem;
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
-      padding: 1.75rem 2.25rem;
+      padding: 1.5rem 1.75rem;
       border: 1px solid #cbd5e1;
       margin-bottom: 1.5rem;
+      width: 100%;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+    .a4-sheet-page:last-child {
+      margin-bottom: 0;
+    }
+    .a4-sheet-page table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    .a4-sheet-page th,
+    .a4-sheet-page td {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      vertical-align: middle;
+    }
+    .a4-winners-row {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 6px;
+      margin-bottom: 10px;
+    }
+    .a4-winners-row td {
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background-color: #f8fafc;
+      vertical-align: top;
     }
     .a4-sheet-page:last-child {
       margin-bottom: 0;
@@ -2426,6 +2459,7 @@
     const winnerPosterState = {
       cat: 'Sub-Junior',
       itemId: 'sj_on_1',
+      winnersList: [],
       places: {
         1: { regId: '', name: '', team: '', photoDataUrl: '' },
         2: { regId: '', name: '', team: '', photoDataUrl: '' },
@@ -2559,6 +2593,7 @@
         (snap) => {
           if (!snap.empty) {
             appState.results = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            normalizeLegacyResultPoints();
           } else if (appState.settings.dataCleared) {
             appState.results = [];
           } else {
@@ -3653,10 +3688,33 @@
 
     function getRegisteredStudentsForItem(itemObj) {
       if (!itemObj) return [];
-      const exactTag = `${itemObj.name} [${itemObj.category} - ${itemObj.stageType}]`;
-      return appState.registrations.filter((r) =>
-        Array.isArray(r.items) && r.items.some((x) => x === exactTag || x.startsWith(`${itemObj.name} [`))
-      );
+      const itemName = String(itemObj.name || '').trim().toLowerCase();
+      const itemCat = String(itemObj.category || '').trim().toLowerCase();
+      const itemStage = String(itemObj.stageType || '').trim().toLowerCase();
+      const exactTag = `${itemName} [${itemCat} - ${itemStage}]`;
+
+      return appState.registrations.filter((r) => {
+        if (!Array.isArray(r.items) || !r.items.length) return false;
+        return r.items.some((rawEntry) => {
+          const entry = String(rawEntry || '').trim().toLowerCase();
+          if (!entry) return false;
+          if (entry === exactTag) return true;
+
+          const bracketMatch = entry.match(/^(.*?)\s*\[(.*?)\s*-\s*(.*?)\]$/);
+          if (bracketMatch) {
+            const entryName = bracketMatch[1].trim();
+            const entryCat = bracketMatch[2].trim();
+            const entryStage = bracketMatch[3].trim();
+            return (
+              entryName === itemName &&
+              (!itemCat || entryCat === itemCat) &&
+              (!itemStage || entryStage === itemStage)
+            );
+          }
+
+          return entry === itemName;
+        });
+      });
     }
 
     function renderCodeLetterWorkspace() {
@@ -3759,7 +3817,6 @@
 
     function printA4ModalContent() {
       const contentHtml = document.getElementById('a4-print-content')?.innerHTML || '';
-      const closeScriptTag = '<' + '/script>';
       const printWin = window.open('', '_blank', 'width=900,height=1100');
       if (printWin) {
         printWin.document.write(`
@@ -3769,21 +3826,26 @@
             <meta charset="UTF-8" />
             <title>${escapeHtml(currentA4Filename)}</title>
             <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700;800;900&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet" />
-            <script src="https://cdn.tailwindcss.com">${closeScriptTag}
+            <script src="https://cdn.tailwindcss.com"><\/script>
             <style>
               @page { size: A4 portrait; margin: 10mm; }
-              body { font-family: 'Noto Sans Malayalam', 'Poppins', sans-serif; background: #fff; color: #0f172a; }
-              .a4-sheet-page { page-break-after: always; break-after: page; padding-bottom: 12px; }
+              * { box-sizing: border-box; }
+              body { font-family: 'Noto Sans Malayalam', 'Poppins', sans-serif; background: #fff; color: #0f172a; margin: 0; padding: 8px; }
+              .a4-sheet-page { width: 100%; page-break-after: always; break-after: page; padding-bottom: 10px; }
               .a4-sheet-page:last-child { page-break-after: auto; break-after: auto; }
+              .a4-sheet-page table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+              .a4-sheet-page th, .a4-sheet-page td { word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; }
+              .a4-winners-row { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 6px; margin-bottom: 10px; }
+              .a4-winners-row td { border: 1px solid #94a3b8; border-radius: 6px; padding: 6px 8px; background: #f8fafc; vertical-align: top; }
             </style>
           </head>
-          <body class="p-4">
+          <body>
             ${contentHtml}
             <script>
               window.onload = function () {
                 setTimeout(function () { window.print(); }, 450);
               };
-            ${closeScriptTag}
+            <\/script>
           </body>
           </html>
         `);
@@ -3793,33 +3855,130 @@
       }
     }
 
-    function saveA4ModalAsPdf() {
-      const element = document.getElementById('a4-print-content');
-      if (!element) return;
-      if (typeof html2pdf !== 'undefined') {
-        showToast('A4 PDF തയ്യാറാക്കുന്നു...');
-        html2pdf()
-          .set({
-            margin: 8,
-            filename: currentA4Filename,
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-            pagebreak: { mode: ['css', 'legacy'] }
-          })
-          .from(element)
-          .save();
-      } else {
-        printA4ModalContent();
+    async function saveA4ModalAsPdf() {
+      const sourceEl = document.getElementById('a4-print-content');
+      if (!sourceEl || !sourceEl.innerHTML.trim()) {
+        showToast('സേവ് ചെയ്യാൻ വിവരങ്ങൾ ലഭ്യമല്ല!', true);
+        return;
+      }
+
+      const loadExternalScript = (src) =>
+        new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+
+      showToast('A4 PDF ഡൗൺലോഡ് തയ്യാറാക്കുന്നു...');
+
+      try {
+        if (typeof html2canvas === 'undefined') {
+          await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+        }
+        if (!((window.jspdf && window.jspdf.jsPDF) || window.jsPDF)) {
+          await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        }
+      } catch (libErr) {
+        console.error('PDF library load error:', libErr);
+        showToast('PDF ലൈബ്രറി ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.', true);
+        return;
+      }
+
+      const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+      if (!JsPdfCtor || typeof html2canvas === 'undefined') {
+        showToast('PDF ലൈബ്രറി ലഭ്യമല്ല. പേജ് റീഫ്രഷ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.', true);
+        return;
+      }
+
+      const host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '0';
+      host.style.top = '0';
+      host.style.width = '794px';
+      host.style.backgroundColor = '#ffffff';
+      host.style.color = '#0f172a';
+      host.style.zIndex = '99999';
+      host.style.pointerEvents = 'none';
+      document.body.appendChild(host);
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const pageNodes = Array.from(sourceEl.querySelectorAll('.a4-sheet-page'));
+        const pagesToRender = pageNodes.length ? pageNodes : [sourceEl];
+
+        const pdf = new JsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        let isFirstPdfPage = true;
+
+        for (const pageNode of pagesToRender) {
+          host.innerHTML = '';
+          const clone = pageNode.cloneNode(true);
+          clone.style.boxShadow = 'none';
+          clone.style.border = 'none';
+          clone.style.borderRadius = '0';
+          clone.style.padding = '28px 32px';
+          clone.style.margin = '0';
+          clone.style.width = '794px';
+          clone.style.backgroundColor = '#ffffff';
+          host.appendChild(clone);
+
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+          const canvas = await html2canvas(clone, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 794
+          });
+
+          const pageHeightPx = Math.floor((canvas.width * 297) / 210);
+          const totalSlices = Math.max(1, Math.ceil(canvas.height / pageHeightPx));
+
+          for (let sliceIdx = 0; sliceIdx < totalSlices; sliceIdx++) {
+            const sliceCanvas = document.createElement('canvas');
+            sliceCanvas.width = canvas.width;
+            sliceCanvas.height = pageHeightPx;
+            const sCtx = sliceCanvas.getContext('2d');
+            sCtx.fillStyle = '#ffffff';
+            sCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+
+            const srcY = sliceIdx * pageHeightPx;
+            const srcH = Math.min(pageHeightPx, canvas.height - srcY);
+            sCtx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
+
+            if (!isFirstPdfPage) {
+              pdf.addPage('a4', 'portrait');
+            }
+            isFirstPdfPage = false;
+            pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+          }
+        }
+
+        pdf.save(currentA4Filename || 'Mehfil-e-Irfan-A4.pdf');
+        showToast('A4 PDF ഫയൽ ഡൗൺലോഡ് ചെയ്തു!');
+      } catch (err) {
+        console.error('Direct A4 PDF download error:', err);
+        showToast('PDF ഡൗൺലോഡ് ചെയ്യുന്നതിൽ പിശക് സംഭവിച്ചു.', true);
+      } finally {
+        if (host.parentNode) {
+          host.parentNode.removeChild(host);
+        }
       }
     }
 
     function buildA4HeaderHtml(subtitle) {
       return `
-        <div class="text-center border-b-2 border-slate-800 pb-2.5 mb-3">
-          <p class="font-poppins font-extrabold text-xs uppercase tracking-wider text-slate-600">Madrasa Noorul Irfan Arabic College, Kunnatheri, Aluva-6</p>
-          <h2 class="font-malayalam font-black text-lg text-slate-950">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 • Diamond Jubilee &amp; 7th Convocation</h2>
-          <p class="font-malayalam font-extrabold text-sm text-royal-900 mt-0.5">${escapeHtml(subtitle)}</p>
+        <div class="text-center border-b-2 border-slate-800 pb-2 mb-2.5">
+          <p class="font-poppins font-extrabold text-[11px] uppercase tracking-wider text-slate-600">Madrasa Noorul Irfan Arabic College, Kunnatheri, Aluva-6</p>
+          <h2 class="font-malayalam font-black text-base text-slate-950 leading-snug">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 • Diamond Jubilee &amp; 7th Convocation</h2>
+          <p class="font-malayalam font-extrabold text-xs text-royal-900 mt-0.5 leading-snug">${escapeHtml(subtitle)}</p>
         </div>
       `;
     }
@@ -4002,9 +4161,6 @@
       openA4ModalWithHtml(`ഫൈനൽ ലിസ്റ്റ് — ${selectedRegInstitution}`, `${selectedRegInstitution.replace(/\s+/g, '-')}-Final-List.pdf`, html);
     }
 
-    // =========================================================================
-    // PUBLIC ITEMS & SCHEDULE
-    // =========================================================================
     function renderPublicItems() {
       const grid = document.getElementById('public-items-grid');
       if (!grid) return;
@@ -4042,16 +4198,90 @@
       }).join('');
     }
 
-    function filterScheduleDate(dateStr) {
-      currentScheduleFilter = dateStr;
-      document.querySelectorAll('.sched-date-btn').forEach((btn) => {
-        const label = btn.textContent.trim();
-        const active = (dateStr === 'All' && label === 'എല്ലാം') || dateStr.endsWith(label.replace('ഏപ്രിൽ ', ''));
-        btn.className = active
-          ? 'sched-date-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer'
-          : 'sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer';
+    function renderPublicReels() {
+      const grid = document.getElementById('public-reels-grid');
+      if (!grid) return;
+      if (!appState.reels.length) {
+        grid.innerHTML = '<p class="col-span-full text-center font-malayalam text-xs text-slate-500 py-6">റീൽസ് വീഡിയോകൾ ലഭ്യമല്ല.</p>';
+        return;
+      }
+      grid.innerHTML = appState.reels.map((r) => {
+        const url = String(r.url || '').trim();
+        let embedSrc = '';
+        const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (ytMatch) embedSrc = `https://www.youtube.com/embed/${ytMatch[1]}`;
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden shadow-xs flex flex-col justify-between">
+            ${embedSrc ? `
+              <div class="aspect-video bg-black">
+                <iframe src="${escapeHtml(embedSrc)}" class="w-full h-full border-0" allowfullscreen loading="lazy"></iframe>
+              </div>
+            ` : `
+              <div class="aspect-video bg-gradient-to-br from-royal-950 via-royal-900 to-crimson-700 text-white flex flex-col items-center justify-center p-4 text-center">
+                <i class="fa-solid fa-circle-play text-4xl text-amber-300 mb-2"></i>
+                <span class="font-poppins font-bold text-xs uppercase tracking-wider text-amber-200">${escapeHtml(r.duration || 'Promo Video')}</span>
+              </div>
+            `}
+            <div class="p-3.5 space-y-2">
+              <h4 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(r.title)}</h4>
+              ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-malayalam font-bold text-xs"><i class="fa-solid fa-arrow-up-right-from-square"></i> വീഡിയോ കാണുക</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function isGroupItem(itemObj) {
+      if (!itemObj) return false;
+      if (itemObj.isGroup === true) return true;
+      const combined = `${itemObj.name || ''} ${itemObj.rule || ''}`.toLowerCase();
+      return (
+        combined.includes('(group)') ||
+        combined.includes('സംഘഗാനം') ||
+        combined.includes('ബുർദ') ||
+        combined.includes('ഖവ്വാലി') ||
+        combined.includes('ക്വിസ്') ||
+        combined.includes('quiz') ||
+        combined.includes('burda') ||
+        combined.includes('qawwali')
+      );
+    }
+
+    function getNormalizedResultScale(resultObj) {
+      const isGrp = typeof resultObj?.isGroup === 'boolean'
+        ? resultObj.isGroup
+        : isGroupItem({ name: resultObj?.itemName, rule: resultObj?.itemName });
+      return isGrp ? [10, 6, 2] : [5, 3, 1];
+    }
+
+    function normalizeLegacyResultPoints() {
+      const fallbackScale = [5, 3, 1];
+      appState.results.forEach((r) => {
+        const scale = r ? getNormalizedResultScale(r) : fallbackScale;
+        ['first', 'second', 'third'].forEach((key, idx) => {
+          const entry = r?.[key];
+          if (entry && Number(entry.pts) > 10) {
+            entry.pts = scale[idx];
+          }
+        });
       });
-      renderPublicSchedule();
+    }
+
+    function getComputedTeamStandings() {
+      const totals = {};
+      appState.teams.forEach((t) => { totals[t] = 0; });
+      appState.results.forEach((r) => {
+        const scale = getNormalizedResultScale(r);
+        [
+          { entry: r.first, pts: scale[0] },
+          { entry: r.second, pts: scale[1] },
+          { entry: r.third, pts: scale[2] }
+        ].forEach(({ entry, pts }) => {
+          if (entry?.team) totals[entry.team] = (totals[entry.team] || 0) + pts;
+        });
+      });
+      return Object.entries(totals).sort((a, b) => b[1] - a[1]);
     }
 
     function renderPublicSchedule() {
@@ -4074,9 +4304,20 @@
       `).join('');
     }
 
-    // =========================================================================
-    // WINNER POSTER GENERATOR (1ST, 2ND, 3RD PLACES)
-    // =========================================================================
+    function filterScheduleDate(dateStr) {
+      currentScheduleFilter = dateStr || 'All';
+      document.querySelectorAll('.sched-date-btn').forEach((btn) => {
+        const label = btn.textContent.trim();
+        const active =
+          (currentScheduleFilter === 'All' && label === 'എല്ലാം') ||
+          (currentScheduleFilter !== 'All' && currentScheduleFilter.endsWith(label.replace('ഏപ്രിൽ ', '')));
+        btn.className = active
+          ? 'sched-date-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer'
+          : 'sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer';
+      });
+      renderPublicSchedule();
+    }
+
     function initWinnerPosterSelectors() {
       const catSel = document.getElementById('winner-cat-select');
       if (!catSel) return;
@@ -4103,30 +4344,143 @@
       onWinnerItemChange();
     }
 
+    function resolveWinnerRegMeta(person) {
+      if (!person) return { regId: '', institution: '' };
+      const targetName = String(person.name || '').trim().toLowerCase();
+      const targetTeam = String(person.team || '').trim().toLowerCase();
+      const matchedReg = appState.registrations.find((r) => {
+        const regName = String(r.name || '').trim().toLowerCase();
+        const regTeam = String(r.team || '').trim().toLowerCase();
+        return regName === targetName && (!targetTeam || regTeam === targetTeam);
+      }) || appState.registrations.find((r) => String(r.name || '').trim().toLowerCase() === targetName);
+      return {
+        regId: person.regId || matchedReg?.id || '',
+        institution: person.institution || matchedReg?.institution || ''
+      };
+    }
+
+    function buildOrderedPodiumWinners(activeItem, matchedResult) {
+      let rawList = [];
+
+      // 1. Check live judge marks in registrations first so tied 1st/2nd/3rd winners appear automatically
+      if (activeItem) {
+        const students = getRegisteredStudentsForItem(activeItem);
+        const scored = students.map((st) => {
+          const jm = st.judgeMarks?.[activeItem.id] || {};
+          const total = Number(jm.total ?? ((Number(jm.j1) || 0) + (Number(jm.j2) || 0) + (Number(jm.j3) || 0)));
+          return { st, total: Number(total.toFixed(2)) };
+        }).filter((x) => x.total > 0).sort((a, b) => b.total - a.total);
+
+        if (scored.length > 0) {
+          const distinctTotals = [...new Set(scored.map((s) => s.total))].slice(0, 3);
+          scored.forEach((entry) => {
+            const rIdx = distinctTotals.indexOf(entry.total);
+            if (rIdx >= 0 && rIdx < 3) {
+              rawList.push({
+                rank: rIdx + 1,
+                regId: entry.st.id || '',
+                name: entry.st.name,
+                team: entry.st.team,
+                institution: entry.st.institution || '',
+                photoDataUrl: entry.st.photoDataUrl || ''
+              });
+            }
+          });
+        }
+      }
+
+      // 2. Fallback to saved result winnersList or first/second/third fields
+      if (!rawList.length && matchedResult) {
+        if (Array.isArray(matchedResult.winnersList) && matchedResult.winnersList.length) {
+          rawList = matchedResult.winnersList.map((w) => {
+            const meta = resolveWinnerRegMeta(w);
+            return {
+              rank: Number(w.rank) || 1,
+              regId: meta.regId,
+              name: w.name || '',
+              team: w.team || '',
+              institution: meta.institution,
+              photoDataUrl: resolveWinnerAvatar(w)
+            };
+          });
+        } else {
+          [
+            { rank: 1, obj: matchedResult.first },
+            { rank: 2, obj: matchedResult.second },
+            { rank: 3, obj: matchedResult.third }
+          ].forEach(({ rank, obj }) => {
+            if (obj?.name) {
+              const meta = resolveWinnerRegMeta(obj);
+              rawList.push({
+                rank,
+                regId: meta.regId,
+                name: obj.name,
+                team: obj.team || '',
+                institution: meta.institution,
+                photoDataUrl: resolveWinnerAvatar(obj)
+              });
+            }
+          });
+        }
+      }
+
+      // Podium arrangement matching uploaded poster: 2nd on left, 1st elevated in center, 3rd on right
+      const firsts = rawList.filter((w) => w.rank === 1);
+      const seconds = rawList.filter((w) => w.rank === 2);
+      const thirds = rawList.filter((w) => w.rank === 3);
+      return [...seconds, ...firsts, ...thirds];
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth, maxLines = 2) {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const lines = [];
+      let current = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const test = `${current} ${words[i]}`;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          lines.push(current);
+          current = words[i];
+          if (lines.length === maxLines - 1) {
+            const rest = [current, ...words.slice(i + 1)].join(' ');
+            lines.push(rest);
+            return lines.slice(0, maxLines);
+          }
+        }
+      }
+      lines.push(current);
+      return lines.slice(0, maxLines);
+    }
+
     function onWinnerItemChange() {
       const itemSel = document.getElementById('winner-item-select');
       winnerPosterState.itemId = itemSel?.value || '';
       const activeItem = appState.items.find((it) => it.id === winnerPosterState.itemId);
-
       const matchedResult = activeItem
         ? appState.results.find((r) => r.itemId === activeItem.id || (String(r.itemName || '').includes(activeItem.name) && (!r.category || r.category === activeItem.category)))
         : null;
 
+      const podiumList = buildOrderedPodiumWinners(activeItem, matchedResult);
+      winnerPosterState.winnersList = podiumList;
       winnerPosterState.places = {
-        1: matchedResult?.first ? { ...matchedResult.first, photoDataUrl: resolveWinnerAvatar(matchedResult.first) } : { name: '', team: '', photoDataUrl: '' },
-        2: matchedResult?.second ? { ...matchedResult.second, photoDataUrl: resolveWinnerAvatar(matchedResult.second) } : { name: '', team: '', photoDataUrl: '' },
-        3: matchedResult?.third ? { ...matchedResult.third, photoDataUrl: resolveWinnerAvatar(matchedResult.third) } : { name: '', team: '', photoDataUrl: '' }
+        1: podiumList.find((w) => w.rank === 1) || { name: '', team: '', photoDataUrl: '' },
+        2: podiumList.find((w) => w.rank === 2) || { name: '', team: '', photoDataUrl: '' },
+        3: podiumList.find((w) => w.rank === 3) || { name: '', team: '', photoDataUrl: '' }
       };
 
       const summaryEl = document.getElementById('winner-auto-summary');
       if (summaryEl) {
         summaryEl.innerHTML = [1, 2, 3].map((rank) => {
-          const w = winnerPosterState.places[rank];
+          const rankWinners = podiumList.filter((w) => w.rank === rank);
+          const namesText = rankWinners.length ? rankWinners.map((w) => w.name).join(', ') : 'പ്രഖ്യാപിച്ചിട്ടില്ല';
+          const teamsText = rankWinners.length ? [...new Set(rankWinners.map((w) => w.team).filter(Boolean))].join(', ') : '';
           return `
             <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-malayalam">
-              <span class="font-poppins font-extrabold text-[10px] text-royal-800 block">${rank === 1 ? '1ST PLACE' : rank === 2 ? '2ND PLACE' : '3RD PLACE'}</span>
-              <strong class="block text-sm text-royal-950 truncate">${escapeHtml(w?.name || 'പ്രഖ്യാപിച്ചിട്ടില്ല')}</strong>
-              <span class="text-[11px] text-emerald-700">${escapeHtml(w?.team || '')}</span>
+              <span class="font-poppins font-extrabold text-[10px] text-royal-800 block">${rank === 1 ? '1ST PLACE' : rank === 2 ? '2ND PLACE' : '3RD PLACE'} ${rankWinners.length > 1 ? `(${rankWinners.length})` : ''}</span>
+              <strong class="block text-sm text-royal-950 truncate">${escapeHtml(namesText)}</strong>
+              <span class="text-[11px] text-emerald-700">${escapeHtml(teamsText)}</span>
             </div>
           `;
         }).join('');
@@ -4142,120 +4496,274 @@
       const W = 1080;
       const H = 1350;
 
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#22042B');
-      grad.addColorStop(0.5, '#4A0E4E');
-      grad.addColorStop(1, '#7C144E');
-      ctx.fillStyle = grad;
+      // 1. Soft Light Lavender-White Background matching uploaded poster theme
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#F5F4FA');
+      bgGrad.addColorStop(0.5, '#EFEFF8');
+      bgGrad.addColorStop(1, '#E8E7F4');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = '#FACC15';
-      ctx.lineWidth = 12;
-      ctx.strokeRect(24, 24, W - 48, H - 48);
+      // Subtle outer framing border
+      ctx.strokeStyle = '#DCD9EE';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(22, 22, W - 44, H - 44, 42);
+      ctx.stroke();
+
+      // 2. Top Heading: "മെഹ്ഫിലെ ഇർഫാൻ 2027" + Properly Proportioned Mehfil-e-Irfan Logo
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#3B0A45';
+      ctx.font = '900 44px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('മെഹ്ഫിലെ ഇർഫാൻ 2027', W / 2, 92);
+
+      ctx.fillStyle = '#7C144E';
+      ctx.font = '700 19px Poppins, sans-serif';
+      ctx.fillText('MADRASA NOORUL IRFAN ARABIC COLLEGE • ALUVA', W / 2, 126);
 
       const mehfilLogoSrc = appState.settings.mehfilLogo || document.getElementById('home-mehfil-logo')?.src || 'Mehfil Logo-01.webp';
       const logoImg = await loadImgAsync(mehfilLogoSrc);
-      if (logoImg) {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.roundRect(W / 2 - 140, 52, 280, 175, 28);
-        ctx.fill();
-        ctx.drawImage(logoImg, W / 2 - 125, 62, 250, 155);
+      if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+        const maxLogoW = 580;
+        const maxLogoH = 296;
+        const ratio = Math.min(maxLogoW / logoImg.naturalWidth, maxLogoH / logoImg.naturalHeight);
+        const drawW = Math.round(logoImg.naturalWidth * ratio);
+        const drawH = Math.round(logoImg.naturalHeight * ratio);
+        const drawX = Math.round((W - drawW) / 2);
+        const drawY = 136 + Math.round((maxLogoH - drawH) / 2);
+        ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
       }
 
+      // 3. Competition Item Title & Category Pill
       const activeItem = appState.items.find((it) => it.id === winnerPosterState.itemId);
       const catMl = CATEGORY_META[winnerPosterState.cat]?.ml || winnerPosterState.cat;
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#FACC15';
-      ctx.font = '800 28px Poppins, sans-serif';
-      ctx.fillText('CONGRATULATIONS TO THE WINNERS', W / 2, 280);
+      ctx.fillStyle = '#1E1B2E';
+      ctx.font = '900 44px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText(activeItem?.name || 'മത്സര ഫലം', W / 2, 476);
 
+      const catBadgeText = `${catMl} (${winnerPosterState.cat}) • ${activeItem?.stageType || ''}`;
+      ctx.font = '700 24px "Noto Sans Malayalam", sans-serif';
+      const badgeW = Math.min(W - 140, ctx.measureText(catBadgeText).width + 56);
+      ctx.fillStyle = '#E6E3F5';
+      ctx.beginPath();
+      ctx.roundRect((W - badgeW) / 2, 496, badgeW, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = '#4A0E4E';
+      ctx.fillText(catBadgeText, W / 2, 525);
+
+      // 4. Main White Podium Card Container (matching uploaded reference layout)
+      const cardX = 48;
+      const cardY = 556;
+      const cardW = W - 96;
+      const cardH = 696;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(30, 27, 46, 0.08)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 46px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText(activeItem?.name || 'മത്സര ഫലം', W / 2, 342);
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, 46);
+      ctx.fill();
+      ctx.restore();
 
-      ctx.fillStyle = '#E9D5FF';
-      ctx.font = '700 30px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText(`${catMl} (${winnerPosterState.cat})`, W / 2, 392);
+      ctx.strokeStyle = '#E5E3F2';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, 46);
+      ctx.stroke();
 
-      const slots = [
-        { rank: 1, label: '1ST PLACE', y: 440, color: '#FACC15' },
-        { rank: 2, label: '2ND PLACE', y: 695, color: '#E2E8F0' },
-        { rank: 3, label: '3RD PLACE', y: 950, color: '#FDBA74' }
-      ];
+      // 5. Render Winners on Podium (supports 1st, multiple 2nd, multiple 3rd dynamically)
+      const winners = winnerPosterState.winnersList && winnerPosterState.winnersList.length
+        ? winnerPosterState.winnersList
+        : [
+            { rank: 2, regId: '', name: '---', team: '', institution: '', photoDataUrl: '' },
+            { rank: 1, regId: '', name: '---', team: '', institution: '', photoDataUrl: '' },
+            { rank: 3, regId: '', name: '---', team: '', institution: '', photoDataUrl: '' }
+          ];
 
-      for (const slot of slots) {
-        const person = winnerPosterState.places[slot.rank] || {};
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      const count = winners.length;
+      const innerPad = 34;
+      const availW = cardW - innerPad * 2;
+      const gap = count >= 5 ? 16 : count === 4 ? 22 : 28;
+      const baseColW = Math.floor((availW - gap * (count - 1)) / count);
+
+      // Calculate dynamic slot widths so 1st place stands taller and slightly wider
+      const slotSpecs = winners.map((w) => {
+        const isFirst = w.rank === 1;
+        const boxW = Math.min(255, Math.max(145, isFirst ? Math.round(baseColW * 1.1) : Math.round(baseColW * 0.94)));
+        const boxH = Math.round(boxW * 1.24);
+        return { w, isFirst, boxW, boxH };
+      });
+
+      const totalRowW = slotSpecs.reduce((acc, s) => acc + s.boxW, 0) + gap * (count - 1);
+      const scaleFit = totalRowW > availW ? availW / totalRowW : 1;
+      let cursorX = cardX + (cardW - totalRowW * scaleFit) / 2;
+
+      const rankTheme = {
+        1: { label: '1st', badgeBg: '#E5B526', border: '#E5B526' },
+        2: { label: '2nd', badgeBg: '#8B95A5', border: '#FFFFFF' },
+        3: { label: '3rd', badgeBg: '#C87533', border: '#FFFFFF' }
+      };
+
+      for (const spec of slotSpecs) {
+        const boxW = Math.round(spec.boxW * scaleFit);
+        const boxH = Math.round(spec.boxH * scaleFit);
+        const boxX = Math.round(cursorX);
+        // Elevate 1st place card higher like the reference poster
+        const boxY = spec.isFirst ? cardY + 86 : cardY + 128;
+        const theme = rankTheme[spec.w.rank] || rankTheme[3];
+        const cornerR = Math.round(boxW * 0.16);
+
+        // Card drop shadow
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.roundRect(80, slot.y, W - 160, 220, 28);
+        ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
         ctx.fill();
-        ctx.strokeStyle = slot.color;
-        ctx.lineWidth = 4;
+        ctx.restore();
+
+        // Photo or Initials Card Fill
+        const avatar = spec.w.photoDataUrl ? await loadImgAsync(spec.w.photoDataUrl) : null;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
+        ctx.clip();
+
+        if (avatar) {
+          const imgScale = Math.max(boxW / avatar.width, boxH / avatar.height);
+          const dw = avatar.width * imgScale;
+          const dh = avatar.height * imgScale;
+          ctx.drawImage(avatar, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+        } else {
+          // Purple gradient monogram box (like "MN" in reference image when photo is absent)
+          const monoGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
+          monoGrad.addColorStop(0, '#6A2C91');
+          monoGrad.addColorStop(1, '#4C1D70');
+          ctx.fillStyle = monoGrad;
+          ctx.fillRect(boxX, boxY, boxW, boxH);
+
+          const initials = String(spec.w.name || '?')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((p) => p[0] || '')
+            .join('')
+            .toUpperCase();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.font = `800 ${Math.round(boxW * 0.3)}px Poppins, "Noto Sans Malayalam", sans-serif`;
+          ctx.fillText(initials || '?', boxX + boxW / 2, boxY + boxH / 2 + Math.round(boxW * 0.1));
+        }
+        ctx.restore();
+
+        // Outer Frame Border (Gold for 1st, White for 2nd & 3rd)
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = spec.isFirst ? 8 : 7;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
         ctx.stroke();
 
-        const avatar = person.photoDataUrl ? await loadImgAsync(person.photoDataUrl) : null;
-        if (avatar) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(205, slot.y + 110, 82, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.drawImage(avatar, 123, slot.y + 28, 164, 164);
-          ctx.restore();
-        } else {
-          ctx.fillStyle = '#3B0A45';
-          ctx.beginPath();
-          ctx.arc(205, slot.y + 110, 82, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = slot.color;
-          ctx.font = '900 54px "Noto Sans Malayalam", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(person.name ? person.name[0] : String(slot.rank), 205, slot.y + 128);
-        }
+        // Circular Rank Badge on Top-Right Corner (1st / 2nd / 3rd)
+        const badgeR = Math.round((spec.isFirst ? 44 : 38) * scaleFit);
+        const badgeCx = boxX + boxW - Math.round(badgeR * 0.45);
+        const badgeCy = boxY - Math.round(badgeR * 0.25);
 
-        ctx.textAlign = 'left';
-        ctx.fillStyle = slot.color;
-        ctx.font = '900 24px Poppins, sans-serif';
-        ctx.fillText(slot.label, 325, slot.y + 62);
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = theme.badgeBg;
+        ctx.beginPath();
+        ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
+        ctx.stroke();
 
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 38px "Noto Sans Malayalam", sans-serif';
-        ctx.fillText(person.name || '---', 325, slot.y + 122);
+        ctx.textAlign = 'center';
+        ctx.font = `800 ${Math.round(badgeR * 0.62)}px Poppins, sans-serif`;
+        ctx.fillText(theme.label, badgeCx, badgeCy + Math.round(badgeR * 0.22));
 
-        ctx.fillStyle = '#6EE7B7';
-        ctx.font = '700 28px "Noto Sans Malayalam", sans-serif';
-        ctx.fillText(person.team || '', 325, slot.y + 172);
+        // Typography Below Photo Card: #RegID, Bold Name, Institution / Team
+        const centerX = boxX + boxW / 2;
+        const maxTextW = boxW + Math.round(gap * 0.65);
+        let textY = boxY + boxH + 42;
+
+        if (spec.w.regId) {
+          ctx.fillStyle = '#6B6880';
+          ctx.font = `800 ${Math.max(18, Math.round(23 * scaleFit))}px Poppins, sans-serif`;
+          ctx.fillText(`#${spec.w.regId.replace(/^MNI-2027-/, '')}`, centerX, textY);
+          textY += 34;
+        }
+
+        const nameFontSize = Math.max(20, Math.round(26 * scaleFit));
+        ctx.fillStyle = '#181526';
+        ctx.font = `900 ${nameFontSize}px "Noto Sans Malayalam", Poppins, sans-serif`;
+        const nameLines = wrapCanvasLines(ctx, spec.w.name || '---', maxTextW, 2);
+        nameLines.forEach((line) => {
+          ctx.fillText(line, centerX, textY);
+          textY += nameFontSize + 7;
+        });
+
+        textY += 4;
+        const subLabel = spec.w.institution || spec.w.team || '';
+        if (subLabel) {
+          const subFontSize = Math.max(15, Math.round(18 * scaleFit));
+          ctx.fillStyle = '#5E5B73';
+          ctx.font = `700 ${subFontSize}px Poppins, "Noto Sans Malayalam", sans-serif`;
+          const subLines = wrapCanvasLines(ctx, subLabel.toUpperCase(), maxTextW, 3);
+          subLines.forEach((line) => {
+            ctx.fillText(line, centerX, textY);
+            textY += subFontSize + 6;
+          });
+        }
+
+        if (spec.w.team) {
+          const teamFontSize = Math.max(14, Math.round(17 * scaleFit));
+          ctx.fillStyle = '#0F766E';
+          ctx.font = `800 ${teamFontSize}px "Noto Sans Malayalam", sans-serif`;
+          ctx.fillText(spec.w.team, centerX, textY + 2);
+        }
+
+        cursorX += boxW + gap * scaleFit;
       }
 
+      // 6. Optional Custom Admin Frame Overlay
       if (appState.settings.winnerFrame) {
         const customFrame = await loadImgAsync(appState.settings.winnerFrame);
         if (customFrame) ctx.drawImage(customFrame, 0, 0, W, H);
       }
 
+      // 7. Clean Bottom College Footer Pill
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#FACC15';
-      ctx.font = '800 22px Poppins, sans-serif';
-      ctx.fillText('MADRASA NOORUL IRFAN ARABIC COLLEGE • KUNNATHERI, ALUVA', W / 2, 1265);
+      ctx.fillStyle = '#4A0E4E';
+      ctx.font = '800 20px Poppins, sans-serif';
+      ctx.fillText('DIAMOND JUBILEE & 7TH CONVOCATION • KUNNATHERI, ALUVA', W / 2, 1295);
     }
 
     // =========================================================================
-    // JUDGE 1, 2, 3 MARKS ENTRY, LIVE TOTAL & FINAL RESULT A4 PRINT OUT
+    // JUDGE 1, 2, 3 MARKS ENTRY, LIVE RANK & POINTS + FINAL RESULT A4 PRINT
     // =========================================================================
-    function isGroupItem(itemObj) {
-      if (!itemObj) return false;
-      if (itemObj.isGroup === true) return true;
-      const combined = `${itemObj.name || ''} ${itemObj.rule || ''}`.toLowerCase();
-      return (
-        combined.includes('(group)') ||
-        combined.includes('സംഘഗാനം') ||
-        combined.includes('ബുർദ') ||
-        combined.includes('ഖവ്വാലി') ||
-        combined.includes('ക്വിസ്') ||
-        combined.includes('quiz') ||
-        combined.includes('burda') ||
-        combined.includes('qawwali')
-      );
+    function resolveWinnerAvatar(person) {
+      if (!person) return '';
+      if (person.photoDataUrl) return person.photoDataUrl;
+      const targetName = String(person.name || '').trim().toLowerCase();
+      const targetTeam = String(person.team || '').trim().toLowerCase();
+      const matched = appState.registrations.find((r) => {
+        const regName = String(r.name || '').trim().toLowerCase();
+        const regTeam = String(r.team || '').trim().toLowerCase();
+        return regName === targetName && (!targetTeam || regTeam === targetTeam) && r.photoDataUrl;
+      }) || appState.registrations.find((r) => String(r.name || '').trim().toLowerCase() === targetName && r.photoDataUrl);
+      return matched?.photoDataUrl || '';
     }
 
     function verifyPointsPin(e) {
@@ -4283,6 +4791,30 @@
     function selectPointsItem(itemId) {
       selectedPointsItemId = itemId;
       renderPointsWorkspace();
+    }
+
+    function computeItemRankingsMap(itemObj, studentsList) {
+      const isGrp = isGroupItem(itemObj);
+      const scale = isGrp ? [10, 6, 2] : [5, 3, 1];
+      const scored = studentsList.map((st) => {
+        const jm = st.judgeMarks?.[itemObj.id] || {};
+        const total = Number(jm.total ?? ((Number(jm.j1) || 0) + (Number(jm.j2) || 0) + (Number(jm.j3) || 0)));
+        return { docId: st.docId, total: Number(total.toFixed(2)) };
+      }).filter((x) => x.total > 0).sort((a, b) => b.total - a.total);
+
+      const distinctTotals = [...new Set(scored.map((s) => s.total))].slice(0, 3);
+      const rankMap = {};
+      scored.forEach((entry) => {
+        const idx = distinctTotals.indexOf(entry.total);
+        if (idx >= 0 && idx < 3) {
+          rankMap[entry.docId] = {
+            rank: idx + 1,
+            label: idx === 0 ? '1st' : idx === 1 ? '2nd' : '3rd',
+            pts: scale[idx]
+          };
+        }
+      });
+      return rankMap;
     }
 
     function renderPointsWorkspace() {
@@ -4346,7 +4878,9 @@
         return;
       }
 
+      const rankMap = computeItemRankingsMap(activeItem, students);
       saveBtn?.classList.remove('hidden');
+
       listEl.innerHTML = students.map((st, idx) => {
         const jm = st.judgeMarks?.[activeItem.id] || {};
         const j1 = jm.j1 ?? '';
@@ -4354,8 +4888,12 @@
         const j3 = jm.j3 ?? '';
         const total = Number(((Number(j1) || 0) + (Number(j2) || 0) + (Number(j3) || 0)).toFixed(2));
         const codeLetter = st.itemCodes?.[activeItem.id];
+        const info = rankMap[st.docId];
+        const rankLabel = info ? info.label : '-';
+        const ptsLabel = info ? `+${info.pts}` : '0';
+
         return `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="min-w-0 font-malayalam">
               <div class="flex flex-wrap items-center gap-1.5">
                 <strong class="text-sm text-royal-950">${idx + 1}. ${escapeHtml(st.name)}</strong>
@@ -4364,22 +4902,30 @@
               <p class="text-[11px] text-emerald-700 font-bold mt-0.5">${escapeHtml(st.team)}</p>
             </div>
 
-            <div class="grid grid-cols-4 gap-2 items-center shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
               <div>
                 <label class="block font-poppins font-bold text-[10px] text-slate-600 text-center mb-0.5">Judge 1</label>
-                <input id="j1-${escapeHtml(st.docId)}" data-point-doc="${escapeHtml(st.docId)}" oninput="onJudgeMarkInput('${escapeHtml(st.docId)}')" type="number" min="0" max="100" step="0.5" value="${escapeHtml(j1)}" placeholder="0" class="w-16 sm:w-20 text-center font-poppins font-bold text-xs rounded-xl border border-slate-300 bg-white py-2" />
+                <input id="j1-${escapeHtml(st.docId)}" data-point-doc="${escapeHtml(st.docId)}" oninput="onJudgeMarkInput('${escapeHtml(st.docId)}')" type="number" min="0" max="100" step="0.5" value="${escapeHtml(j1)}" placeholder="0" class="w-16 text-center font-poppins font-bold text-xs rounded-xl border border-slate-300 bg-white py-2" />
               </div>
               <div>
                 <label class="block font-poppins font-bold text-[10px] text-slate-600 text-center mb-0.5">Judge 2</label>
-                <input id="j2-${escapeHtml(st.docId)}" oninput="onJudgeMarkInput('${escapeHtml(st.docId)}')" type="number" min="0" max="100" step="0.5" value="${escapeHtml(j2)}" placeholder="0" class="w-16 sm:w-20 text-center font-poppins font-bold text-xs rounded-xl border border-slate-300 bg-white py-2" />
+                <input id="j2-${escapeHtml(st.docId)}" oninput="onJudgeMarkInput('${escapeHtml(st.docId)}')" type="number" min="0" max="100" step="0.5" value="${escapeHtml(j2)}" placeholder="0" class="w-16 text-center font-poppins font-bold text-xs rounded-xl border border-slate-300 bg-white py-2" />
               </div>
               <div>
                 <label class="block font-poppins font-bold text-[10px] text-slate-600 text-center mb-0.5">Judge 3</label>
-                <input id="j3-${escapeHtml(st.docId)}" oninput="onJudgeMarkInput('${escapeHtml(st.docId)}')" type="number" min="0" max="100" step="0.5" value="${escapeHtml(j3)}" placeholder="0" class="w-16 sm:w-20 text-center font-poppins font-bold text-xs rounded-xl border border-slate-300 bg-white py-2" />
+                <input id="j3-${escapeHtml(st.docId)}" oninput="onJudgeMarkInput('${escapeHtml(st.docId)}')" type="number" min="0" max="100" step="0.5" value="${escapeHtml(j3)}" placeholder="0" class="w-16 text-center font-poppins font-bold text-xs rounded-xl border border-slate-300 bg-white py-2" />
               </div>
-              <div class="text-center bg-royal-900 text-white rounded-xl py-1.5 px-2">
+              <div class="text-center bg-royal-900 text-white rounded-xl py-1.5 px-2.5 min-w-[58px]">
                 <span class="block font-poppins font-bold text-[9px] text-amber-300 uppercase">Total</span>
                 <strong id="total-mark-${escapeHtml(st.docId)}" class="font-poppins font-black text-xs sm:text-sm">${total}</strong>
+              </div>
+              <div class="text-center bg-amber-100 border border-amber-300 text-royal-950 rounded-xl py-1.5 px-2.5 min-w-[52px]">
+                <span class="block font-poppins font-bold text-[9px] text-amber-800 uppercase">Rank</span>
+                <strong id="live-rank-${escapeHtml(st.docId)}" class="font-poppins font-black text-xs sm:text-sm">${rankLabel}</strong>
+              </div>
+              <div class="text-center bg-emerald-600 text-white rounded-xl py-1.5 px-2.5 min-w-[54px]">
+                <span class="block font-poppins font-bold text-[9px] text-emerald-100 uppercase">Pts</span>
+                <strong id="live-pts-${escapeHtml(st.docId)}" class="font-poppins font-black text-xs sm:text-sm">${ptsLabel}</strong>
               </div>
             </div>
           </div>
@@ -4419,9 +4965,25 @@
         .filter((e) => e.total > 0)
         .sort((a, b) => b.total - a.total);
 
+      const distinctTotals = [...new Set(ranked.map((r) => r.total))].slice(0, 3);
       const awardedMap = {};
-      ranked.slice(0, 3).forEach((entry, idx) => {
-        awardedMap[entry.student.docId] = pointScale[idx];
+      const winnersList = [];
+
+      ranked.forEach((entry) => {
+        const rankIdx = distinctTotals.indexOf(entry.total);
+        if (rankIdx >= 0 && rankIdx < 3) {
+          const pts = pointScale[rankIdx];
+          awardedMap[entry.student.docId] = pts;
+          winnersList.push({
+            rank: rankIdx + 1,
+            regId: entry.student.id || '',
+            name: entry.student.name,
+            team: entry.student.team,
+            institution: entry.student.institution || '',
+            pts,
+            photoDataUrl: entry.student.photoDataUrl || ''
+          });
+        }
       });
 
       try {
@@ -4444,8 +5006,10 @@
 
         if (ranked.length > 0) {
           const toWinnerObj = (entry, pts) => entry ? {
+            regId: entry.student.id || '',
             name: entry.student.name,
             team: entry.student.team,
+            institution: entry.student.institution || '',
             pts,
             photoDataUrl: entry.student.photoDataUrl || ''
           } : null;
@@ -4455,6 +5019,7 @@
             itemName: `${activeItem.name} (${CATEGORY_META[activeItem.category]?.ml || activeItem.category} - ${activeItem.stageType})`,
             category: activeItem.category,
             isGroup: isGrp,
+            winnersList,
             first: toWinnerObj(ranked[0], pointScale[0]),
             second: toWinnerObj(ranked[1], pointScale[1]),
             third: toWinnerObj(ranked[2], pointScale[2]),
@@ -4465,6 +5030,7 @@
           await setDoc(doc(db, 'sammeelanam_results', `res_${activeItem.id}`), resultPayload, { merge: true });
         }
 
+        renderPointsWorkspace();
         showToast(
           isGrp
             ? 'മാർക്കുകളും ഗ്രൂപ്പ് പോയിന്റുകളും (10, 6, 2) ഫൈനൽ റിസൾട്ടിലേക്ക് സേവ് ചെയ്തു!'
@@ -4490,51 +5056,55 @@
         return { st, j1, j2, j3, total };
       }).sort((a, b) => b.total - a.total);
 
-      const top3 = rows.filter((r) => r.total > 0).slice(0, 3);
+      const distinctTotals = [...new Set(rows.filter((r) => r.total > 0).map((r) => r.total))].slice(0, 3);
 
       return `
         <div class="a4-sheet-page">
           ${buildA4HeaderHtml(`ഫൈനൽ റിസൾട്ട് (FINAL RESULT) — ${itemObj.name} (${CATEGORY_META[itemObj.category]?.ml || itemObj.category} • ${itemObj.stageType})`)}
 
-          <div class="grid grid-cols-3 gap-2 mb-3 text-xs font-malayalam">
-            ${[0, 1, 2].map((idx) => {
-              const w = top3[idx];
-              return `
-                <div class="border border-slate-400 rounded-lg p-2 bg-slate-50">
-                  <span class="font-poppins font-extrabold text-[10px] text-royal-900 block">${idx === 0 ? '1ST PLACE' : idx === 1 ? '2ND PLACE' : '3RD PLACE'} (${scale[idx]} Pts)</span>
-                  <strong class="block text-sm text-slate-950">${escapeHtml(w?.st.name || '---')}</strong>
-                  <span class="text-[11px] text-emerald-800 font-bold">${escapeHtml(w?.st.team || '')}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
+          <table class="a4-winners-row text-xs font-malayalam">
+            <tr>
+              ${[0, 1, 2].map((idx) => {
+                const targetTotal = distinctTotals[idx];
+                const placeWinners = targetTotal ? rows.filter((r) => r.total === targetTotal) : [];
+                return `
+                  <td style="width:33.33%;">
+                    <span class="font-poppins font-extrabold text-[10px] text-royal-900 block">${idx === 0 ? '1ST PLACE' : idx === 1 ? '2ND PLACE' : '3RD PLACE'} (${scale[idx]} Pts)</span>
+                    <strong class="block text-xs text-slate-950">${escapeHtml(placeWinners.length ? placeWinners.map((w) => w.st.name).join(', ') : '---')}</strong>
+                    <span class="text-[10px] text-emerald-800 font-bold">${escapeHtml(placeWinners.length ? [...new Set(placeWinners.map((w) => w.st.team))].join(', ') : '')}</span>
+                  </td>
+                `;
+              }).join('')}
+            </tr>
+          </table>
 
-          <table class="w-full border-collapse border border-slate-400 text-xs font-malayalam">
+          <table class="w-full border-collapse border border-slate-400 text-[11px] font-malayalam">
             <thead>
               <tr class="bg-slate-100">
-                <th class="border border-slate-400 px-2 py-1.5">Rank</th>
-                <th class="border border-slate-400 px-2 py-1.5">Code / ID</th>
-                <th class="border border-slate-400 px-2 py-1.5 text-left">പേര് &amp; ടീം</th>
-                <th class="border border-slate-400 px-2 py-1.5">Judge 1</th>
-                <th class="border border-slate-400 px-2 py-1.5">Judge 2</th>
-                <th class="border border-slate-400 px-2 py-1.5">Judge 3</th>
-                <th class="border border-slate-400 px-2 py-1.5">Total (300)</th>
-                <th class="border border-slate-400 px-2 py-1.5">Team Pts</th>
+                <th style="width:8%;" class="border border-slate-400 px-1.5 py-1.5">Rank</th>
+                <th style="width:14%;" class="border border-slate-400 px-1.5 py-1.5">Code / ID</th>
+                <th style="width:32%;" class="border border-slate-400 px-2 py-1.5 text-left">പേര് &amp; ടീം</th>
+                <th style="width:9%;" class="border border-slate-400 px-1 py-1.5">J1</th>
+                <th style="width:9%;" class="border border-slate-400 px-1 py-1.5">J2</th>
+                <th style="width:9%;" class="border border-slate-400 px-1 py-1.5">J3</th>
+                <th style="width:11%;" class="border border-slate-400 px-1.5 py-1.5">Total</th>
+                <th style="width:8%;" class="border border-slate-400 px-1 py-1.5">Pts</th>
               </tr>
             </thead>
             <tbody>
-              ${rows.length ? rows.map((r, idx) => {
-                const pts = r.total > 0 && idx < 3 ? scale[idx] : 0;
+              ${rows.length ? rows.map((r) => {
+                const rankIdx = r.total > 0 ? distinctTotals.indexOf(r.total) : -1;
+                const pts = rankIdx >= 0 && rankIdx < 3 ? scale[rankIdx] : 0;
                 return `
                   <tr>
-                    <td class="border border-slate-400 px-2 py-1.5 font-poppins font-bold text-center">${r.total > 0 ? idx + 1 : '-'}</td>
-                    <td class="border border-slate-400 px-2 py-1.5 font-poppins font-bold text-center">${escapeHtml(r.st.itemCodes?.[itemObj.id] || r.st.id)}</td>
-                    <td class="border border-slate-400 px-2 py-1.5"><strong>${escapeHtml(r.st.name)}</strong> <span class="text-[11px] text-slate-600">(${escapeHtml(r.st.team)})</span></td>
-                    <td class="border border-slate-400 px-2 py-1.5 font-poppins text-center">${r.j1}</td>
-                    <td class="border border-slate-400 px-2 py-1.5 font-poppins text-center">${r.j2}</td>
-                    <td class="border border-slate-400 px-2 py-1.5 font-poppins text-center">${r.j3}</td>
-                    <td class="border border-slate-400 px-2 py-1.5 font-poppins font-black text-center">${r.total}</td>
-                    <td class="border border-slate-400 px-2 py-1.5 font-poppins font-bold text-center">${pts || '-'}</td>
+                    <td class="border border-slate-400 px-1.5 py-1.5 font-poppins font-bold text-center">${rankIdx >= 0 ? rankIdx + 1 : '-'}</td>
+                    <td class="border border-slate-400 px-1.5 py-1.5 font-poppins font-bold text-center">${escapeHtml(r.st.itemCodes?.[itemObj.id] || r.st.id)}</td>
+                    <td class="border border-slate-400 px-2 py-1.5"><strong>${escapeHtml(r.st.name)}</strong> <span class="text-[10px] text-slate-600">(${escapeHtml(r.st.team)})</span></td>
+                    <td class="border border-slate-400 px-1 py-1.5 font-poppins text-center">${r.j1}</td>
+                    <td class="border border-slate-400 px-1 py-1.5 font-poppins text-center">${r.j2}</td>
+                    <td class="border border-slate-400 px-1 py-1.5 font-poppins text-center">${r.j3}</td>
+                    <td class="border border-slate-400 px-1.5 py-1.5 font-poppins font-black text-center">${r.total}</td>
+                    <td class="border border-slate-400 px-1 py-1.5 font-poppins font-bold text-center">${pts || '-'}</td>
                   </tr>
                 `;
               }).join('') : '<tr><td colspan="8" class="border border-slate-400 p-4 text-center text-slate-500">മത്സരാർത്ഥികൾ ഇല്ല.</td></tr>'}
@@ -4565,329 +5135,277 @@
     }
 
     // =========================================================================
-    // OVERALL STANDINGS, LIVE STAGE PROJECTOR & RESULT PUBLICATION COUNTER
+    // OVERALL STANDINGS, TEAM BREAKDOWN, PUBLISHED MARKS MODAL & LIVE PROJECTOR
     // =========================================================================
-    function getComputedTeamStandings() {
-      const totals = {};
-      appState.teams.forEach((t) => {
-        totals[t] = 0;
-      });
-
-      appState.results.forEach((r) => {
-        const isGrp = typeof r.isGroup === 'boolean'
-          ? r.isGroup
-          : isGroupItem({ name: r.itemName, rule: r.itemName });
-        const fallbackScale = isGrp ? [10, 6, 2] : [5, 3, 1];
-
-        [
-          { entry: r.first, fallback: fallbackScale[0] },
-          { entry: r.second, fallback: fallbackScale[1] },
-          { entry: r.third, fallback: fallbackScale[2] }
-        ].forEach(({ entry, fallback }) => {
-          if (entry && entry.team) {
-            const pts = Number(entry.pts) > 0 ? Number(entry.pts) : fallback;
-            totals[entry.team] = (totals[entry.team] || 0) + pts;
-          }
-        });
-      });
-
-      return Object.entries(totals).sort((a, b) => b[1] - a[1]);
-    }
-
-    function getLatestThreeResults() {
-      return [...appState.results]
-        .sort((a, b) => {
-          const ta = Number(a.publishedAtMs || (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0));
-          const tb = Number(b.publishedAtMs || (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0));
-          return tb - ta;
-        })
-        .slice(0, 3);
-    }
-
-    function resolveWinnerAvatar(person) {
-      if (!person || !person.name) return '';
-      if (person.photoDataUrl) return person.photoDataUrl;
-      const reg = appState.registrations.find((x) => x.name === person.name && x.team === person.team)
-        || appState.registrations.find((x) => x.name === person.name);
-      return reg?.photoDataUrl || '';
-    }
-
-    function getResultPublicationStatus() {
+    function renderResultPublicationStatus() {
       const totalItems = appState.items.length;
-      const publishedItems = [];
+      const publishedList = appState.results;
+      const publishedCount = publishedList.length;
+      const pendingCount = Math.max(0, totalItems - publishedCount);
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setTxt('results-published-count-badge', publishedCount);
+      setTxt('results-total-count-badge', totalItems);
+      setTxt('results-pending-count-badge', pendingCount);
+      setTxt('results-status-summary-text', `ഇതുവരെ ${publishedCount} മത്സരഫലങ്ങൾ പ്രസിദ്ധീകരിച്ചു • ഇനി ${pendingCount} മത്സരഫലങ്ങൾ പ്രസിദ്ധീകരിക്കാനുണ്ട്`);
+
+      const publishedItemIds = new Set(publishedList.map((r) => r.itemId).filter(Boolean));
+      const publishedNames = publishedList.map((r) => String(r.itemName || '').toLowerCase());
+
       const pendingItems = [];
-
+      const doneItems = [];
       appState.items.forEach((it) => {
-        const catMl = CATEGORY_META[it.category]?.ml || it.category;
-        const isInResults = appState.results.some((r) => {
-          if (r.itemId && r.itemId === it.id) return true;
-          const rName = String(r.itemName || '').trim();
-          const rCat = String(r.category || '').trim();
-          return rName.includes(it.name) && (!rCat || rCat === it.category);
-        });
-
-        const hasJudgeMarks = appState.registrations.some((reg) => {
-          const jm = reg.judgeMarks?.[it.id];
-          if (!jm) return false;
-          const total = Number(jm.total || (Number(jm.j1 || 0) + Number(jm.j2 || 0) + Number(jm.j3 || 0)));
-          return total > 0;
-        });
-
-        const enriched = { ...it, catMl };
-        if (isInResults || hasJudgeMarks) {
-          publishedItems.push(enriched);
-        } else {
-          pendingItems.push(enriched);
-        }
+        const isDone = publishedItemIds.has(it.id) || publishedNames.some((n) => n.includes(String(it.name || '').toLowerCase()));
+        if (isDone) doneItems.push(it);
+        else pendingItems.push(it);
       });
 
-      return {
-        totalCount: totalItems,
-        publishedCount: publishedItems.length,
-        pendingCount: pendingItems.length,
-        publishedItems,
-        pendingItems
-      };
+      setTxt('pending-items-list-count', pendingItems.length);
+      setTxt('published-items-list-count', doneItems.length);
+
+      const pendingEl = document.getElementById('pending-results-items-list');
+      const doneEl = document.getElementById('published-results-items-list');
+      if (pendingEl) {
+        pendingEl.innerHTML = pendingItems.length
+          ? pendingItems.map((it, i) => `<div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200/70">${i + 1}. <strong>${escapeHtml(it.name)}</strong> <span class="text-[10px] text-slate-600">(${escapeHtml(CATEGORY_META[it.category]?.ml || it.category)})</span></div>`).join('')
+          : '<p class="text-slate-500 py-2">എല്ലാ മത്സരഫലങ്ങളും പ്രസിദ്ധീകരിച്ചു കഴിഞ്ഞു!</p>';
+      }
+      if (doneEl) {
+        doneEl.innerHTML = doneItems.length
+          ? doneItems.map((it, i) => `<div class="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200/70">${i + 1}. <strong>${escapeHtml(it.name)}</strong> <span class="text-[10px] text-slate-600">(${escapeHtml(CATEGORY_META[it.category]?.ml || it.category)})</span></div>`).join('')
+          : '<p class="text-slate-500 py-2">ഇതുവരെ ഫലങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.</p>';
+      }
     }
 
     function toggleResultProgressDetails() {
       const box = document.getElementById('results-progress-details-box');
-      const chevron = document.getElementById('results-progress-chevron');
-      if (!box) return;
-      const isHidden = box.classList.contains('hidden');
-      box.classList.toggle('hidden', !isHidden);
-      if (chevron) {
-        chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-      }
+      const chev = document.getElementById('results-progress-chevron');
+      if (box) box.classList.toggle('hidden');
+      if (chev) chev.classList.toggle('rotate-180');
     }
 
-    function renderResultPublicationStatus() {
-      const status = getResultPublicationStatus();
-      const summaryEl = document.getElementById('results-status-summary-text');
-      const pubBadge = document.getElementById('results-published-count-badge');
-      const totBadge = document.getElementById('results-total-count-badge');
-      const penBadge = document.getElementById('results-pending-count-badge');
-      const penCountEl = document.getElementById('pending-items-list-count');
-      const pubCountEl = document.getElementById('published-items-list-count');
-      const penListEl = document.getElementById('pending-results-items-list');
-      const pubListEl = document.getElementById('published-results-items-list');
-
-      if (summaryEl) {
-        summaryEl.innerHTML = `ഇതുവരെ <span class="text-emerald-700 underline decoration-emerald-400">${status.publishedCount} മത്സരഫലങ്ങൾ</span> പ്രസിദ്ധീകരിച്ചു • ഇനി <span class="text-crimson-600 underline decoration-rose-400">${status.pendingCount} മത്സരഫലങ്ങൾ</span> പ്രസിദ്ധീകരിക്കാനുണ്ട്`;
-      }
-      if (pubBadge) pubBadge.textContent = String(status.publishedCount);
-      if (totBadge) totBadge.textContent = String(status.totalCount);
-      if (penBadge) penBadge.textContent = String(status.pendingCount);
-      if (penCountEl) penCountEl.textContent = String(status.pendingCount);
-      if (pubCountEl) pubCountEl.textContent = String(status.publishedCount);
-
-      if (penListEl) {
-        penListEl.innerHTML = status.pendingItems.length
-          ? status.pendingItems.map((it, idx) => `
-              <div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200/70 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <strong class="text-royal-950 block truncate">${idx + 1}. ${escapeHtml(it.name)}</strong>
-                  <span class="text-[10px] text-slate-600">${escapeHtml(it.catMl)} • ${escapeHtml(it.stageType)}</span>
-                </div>
-                <span class="font-poppins font-bold text-[10px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded shrink-0">${escapeHtml(it.code)}</span>
-              </div>
-            `).join('')
-          : '<p class="text-emerald-700 font-bold py-3 text-center">എല്ലാ മത്സരഫലങ്ങളും പ്രസിദ്ധീകരിച്ചു കഴിഞ്ഞു!</p>';
-      }
-
-      if (pubListEl) {
-        pubListEl.innerHTML = status.publishedItems.length
-          ? status.publishedItems.map((it, idx) => `
-              <div onclick="openPublishedItemMarksModal('${escapeHtml(it.id)}')" class="p-2 rounded-lg bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200/70 flex items-center justify-between gap-2 cursor-pointer transition">
-                <div class="min-w-0">
-                  <strong class="text-royal-950 block truncate">${idx + 1}. ${escapeHtml(it.name)}</strong>
-                  <span class="text-[10px] text-slate-600">${escapeHtml(it.catMl)} • ${escapeHtml(it.stageType)}</span>
-                </div>
-                <span class="font-malayalam font-bold text-[10px] text-emerald-900 bg-emerald-200/70 px-2 py-0.5 rounded shrink-0">മാർക്ക് കാണുക</span>
-              </div>
-            `).join('')
-          : '<p class="text-slate-500 py-3 text-center">ഇതുവരെ മത്സരഫലങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.</p>';
-      }
-    }
-
-    function findItemAndResultForIdentifier(identifier) {
-      let res = appState.results.find((r) => r.id === identifier || r.itemId === identifier) || null;
-      let itemObj = appState.items.find((it) => it.id === identifier) || null;
-
-      if (res && !itemObj) {
-        itemObj = (res.itemId && appState.items.find((it) => it.id === res.itemId))
-          || appState.items.find((it) => String(res.itemName || '').includes(it.name) && (!res.category || it.category === res.category))
-          || appState.items.find((it) => String(res.itemName || '').includes(it.name))
-          || null;
-      }
-
-      if (itemObj && !res) {
-        res = appState.results.find((r) =>
-          r.itemId === itemObj.id ||
-          (String(r.itemName || '').includes(itemObj.name) && (!r.category || r.category === itemObj.category))
-        ) || null;
-      }
-
-      return { itemObj, res };
-    }
-
-    function onPublishedItemDropdownSelect(val) {
-      if (!val) return;
-      openPublishedItemMarksModal(val);
-      const sel = document.getElementById('published-item-quick-select');
-      if (sel) sel.value = '';
-    }
-
-    function openPublishedItemMarksModal(identifier) {
-      const modal = document.getElementById('item-participants-marks-modal');
-      const titleEl = document.getElementById('ipm-modal-title');
-      const badgeEl = document.getElementById('ipm-modal-badge');
-      const summaryEl = document.getElementById('ipm-modal-summary-bar');
-      const winnersEl = document.getElementById('ipm-modal-winners-grid');
-      const tbodyEl = document.getElementById('ipm-modal-table-body');
-      if (!modal || !tbodyEl) return;
-
-      const { itemObj, res } = findItemAndResultForIdentifier(identifier);
-      if (!itemObj && !res) return;
-
-      const catKey = itemObj?.category || res?.category || '';
-      const catMl = CATEGORY_META[catKey]?.ml || catKey;
-      const isGrp = itemObj ? isGroupItem(itemObj) : Boolean(res?.isGroup || isGroupItem({ name: res?.itemName, rule: res?.itemName }));
-      const scale = isGrp ? [10, 6, 2] : [5, 3, 1];
-
-      if (badgeEl) {
-        badgeEl.textContent = `${catKey ? `${catKey} • ` : ''}${itemObj?.stageType || ''} • ${isGrp ? 'Group Item (10, 6, 2)' : 'Single Item (5, 3, 1)'}`;
-      }
-      if (titleEl) {
-        titleEl.textContent = itemObj
-          ? `${itemObj.name} (${catMl})`
-          : (res?.itemName || 'മത്സര ഫലം');
-      }
-
-      const regStudents = itemObj ? getRegisteredStudentsForItem(itemObj) : [];
-      const rows = regStudents.map((st) => {
-        const jm = itemObj ? (st.judgeMarks?.[itemObj.id] || {}) : {};
-        const j1 = Number(jm.j1 || 0);
-        const j2 = Number(jm.j2 || 0);
-        const j3 = Number(jm.j3 || 0);
-        const total = Number((jm.total ?? (j1 + j2 + j3)).toFixed(2));
-        const directPts = itemObj ? Number(st.itemPoints?.[itemObj.id] || 0) : 0;
-        return {
-          name: st.name,
-          institution: st.institution || '',
-          regId: st.id,
-          codeLetter: itemObj ? (st.itemCodes?.[itemObj.id] || '') : '',
-          team: st.team,
-          total,
-          directPts,
-          manualRank: null
-        };
-      });
-
-      if (res) {
+    function getTeamPointsBreakdownList(teamName) {
+      const list = [];
+      appState.results.forEach((r) => {
+        const scale = getNormalizedResultScale(r);
+        const isGrp = scale[0] === 10;
         [
-          { entry: res.first, rank: 1, pts: scale[0] },
-          { entry: res.second, rank: 2, pts: scale[1] },
-          { entry: res.third, rank: 3, pts: scale[2] }
-        ].forEach(({ entry, rank, pts }) => {
-          if (!entry || !entry.name) return;
-          const existing = rows.find((r) => r.name === entry.name && (!entry.team || r.team === entry.team));
-          if (existing) {
-            existing.manualRank = rank;
-            if (!existing.directPts) existing.directPts = Number(entry.pts || pts);
-          } else {
-            const matchedReg = appState.registrations.find((x) => x.name === entry.name && (!entry.team || x.team === entry.team));
-            rows.push({
-              name: entry.name,
-              institution: entry.institution || matchedReg?.institution || '',
-              regId: matchedReg?.id || '-',
-              codeLetter: '',
-              team: entry.team || '',
-              total: 0,
-              directPts: Number(entry.pts || pts),
-              manualRank: rank
+          { entry: r.first, place: '1st Place', pts: scale[0] },
+          { entry: r.second, place: '2nd Place', pts: scale[1] },
+          { entry: r.third, place: '3rd Place', pts: scale[2] }
+        ].forEach(({ entry, place, pts }) => {
+          if (entry?.team === teamName) {
+            list.push({
+              itemName: r.itemName || 'മത്സര ഇനം',
+              winnerName: entry.name || '---',
+              place,
+              pts,
+              typeLabel: isGrp ? 'ഗ്രൂപ്പ് (Group)' : 'സിംഗിൾ (Single)'
             });
           }
         });
-      }
-
-      rows.sort((a, b) => {
-        if (b.total !== a.total) return b.total - a.total;
-        const ra = a.manualRank || 999;
-        const rb = b.manualRank || 999;
-        return ra - rb;
       });
+      return list;
+    }
 
-      const rankedRows = rows.map((r, idx) => {
-        const hasScore = r.total > 0;
-        const computedRank = hasScore ? idx + 1 : r.manualRank;
-        const pts = computedRank && computedRank <= 3 ? (r.directPts || scale[computedRank - 1]) : 0;
-        return { ...r, computedRank, pts };
-      });
+    function toggleTeamPointsBreakdown(idx) {
+      const box = document.getElementById(`team-breakdown-box-${idx}`);
+      const chev = document.getElementById(`team-breakdown-chev-${idx}`);
+      if (box) box.classList.toggle('hidden');
+      if (chev) chev.classList.toggle('rotate-180');
+    }
 
-      if (summaryEl) {
-        summaryEl.innerHTML = `
-          <span class="font-extrabold text-royal-950"><i class="fa-solid fa-users text-royal-700 mr-1"></i> ആകെ പങ്കെടുത്തവർ: <strong class="text-crimson-600">${rankedRows.length}</strong> പേർ</span>
-          <span class="px-2.5 py-1 rounded-lg bg-white border border-purple-200 font-bold text-royal-900">
-            ${isGrp ? 'ഗ്രൂപ്പ് പോയിന്റ്: 1st (10), 2nd (6), 3rd (2)' : 'സിംഗിൾ പോയിന്റ്: 1st (5), 2nd (3), 3rd (1)'}
-          </span>
-        `;
-      }
+    function renderStandings() {
+      renderResultPublicationStatus();
 
-      if (winnersEl) {
-        const top3 = [1, 2, 3].map((rk) => rankedRows.find((x) => x.computedRank === rk) || null);
-        winnersEl.innerHTML = [0, 1, 2].map((idx) => {
-          const w = top3[idx];
-          const cardBg = idx === 0
-            ? 'bg-amber-50 border-amber-300'
-            : idx === 1
-              ? 'bg-slate-50 border-slate-300'
-              : 'bg-orange-50 border-orange-300';
+      const overallEl = document.getElementById('overall-leaderboard-list');
+      if (overallEl) {
+        const rows = getComputedTeamStandings();
+        overallEl.innerHTML = rows.map(([team, pts], i) => {
+          const breakdown = getTeamPointsBreakdownList(team);
           return `
-            <div class="p-3 rounded-xl border ${cardBg} text-xs font-malayalam">
-              <div class="flex items-center justify-between">
-                <span class="font-poppins font-extrabold text-[10px] text-royal-900">${idx === 0 ? '1ST PLACE' : idx === 1 ? '2ND PLACE' : '3RD PLACE'}</span>
-                <span class="font-poppins font-bold text-[10px] text-emerald-700">${scale[idx]} Pts</span>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden">
+              <button type="button" onclick="toggleTeamPointsBreakdown(${i})" class="w-full p-3.5 flex items-center justify-between hover:bg-purple-50/60 transition cursor-pointer text-left">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-8 h-8 rounded-xl bg-royal-900 text-amber-300 font-poppins font-black text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+                  <div class="min-w-0">
+                    <strong class="font-malayalam font-extrabold text-sm text-royal-950 block truncate">${escapeHtml(team)}</strong>
+                    <span class="font-malayalam text-[11px] text-slate-500">പോയിന്റ് വിവരങ്ങൾ കാണാൻ ക്ലിക്ക് ചെയ്യുക (${breakdown.length} വിജയങ്ങൾ)</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-poppins font-black text-xs">${pts} PTS</span>
+                  <i id="team-breakdown-chev-${i}" class="fa-solid fa-chevron-down text-xs text-slate-500 transition-transform"></i>
+                </div>
+              </button>
+              <div id="team-breakdown-box-${i}" class="hidden border-t border-slate-200 bg-white p-3 space-y-1.5 text-xs font-malayalam">
+                ${breakdown.length ? breakdown.map((b) => `
+                  <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <strong class="text-royal-950 block truncate">${escapeHtml(b.itemName)}</strong>
+                      <span class="text-[11px] text-slate-600">${escapeHtml(b.winnerName)} • <span class="text-royal-700 font-bold">${b.typeLabel}</span></span>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="block font-poppins font-extrabold text-[11px] text-amber-700">${b.place}</span>
+                      <span class="font-poppins font-black text-xs text-emerald-700">+${b.pts} Pts</span>
+                    </div>
+                  </div>
+                `).join('') : '<p class="text-slate-500 text-center py-2">ഇതുവരെ പോയിന്റുകൾ ലഭിച്ചിട്ടില്ല.</p>'}
               </div>
-              <strong class="block text-sm text-royal-950 truncate mt-0.5">${escapeHtml(w?.name || '---')}</strong>
-              <span class="text-[11px] text-slate-600 block truncate">${escapeHtml(w?.team || '')}${w && w.total > 0 ? ` • ${w.total}/300` : ''}</span>
             </div>
           `;
         }).join('');
       }
 
-      if (!rankedRows.length) {
-        tbodyEl.innerHTML = '<tr><td colspan="5" class="p-5 text-center text-slate-500">ഈ മത്സര ഇനത്തിൽ പങ്കെടുത്തവരുടെ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>';
-      } else {
-        tbodyEl.innerHTML = rankedRows.map((r) => {
-          const rankBadge = r.computedRank === 1
-            ? 'bg-amber-400 text-royal-950'
-            : r.computedRank === 2
-              ? 'bg-slate-200 text-slate-900'
-              : r.computedRank === 3
-                ? 'bg-orange-300 text-orange-950'
-                : 'bg-slate-100 text-slate-700';
-          const rowHighlight = r.computedRank && r.computedRank <= 3 ? 'bg-amber-50/40' : '';
+      // Individual Championship (Single Items Only)
+      const indListEl = document.getElementById('student-leaderboard-list');
+      if (indListEl) {
+        const catFilter = document.getElementById('ind-champ-cat-filter')?.value || 'All';
+        const indScores = appState.registrations
+          .filter((r) => catFilter === 'All' || r.category === catFilter)
+          .map((r) => {
+            let totalPts = 0;
+            Object.entries(r.itemPoints || {}).forEach(([itemId, pts]) => {
+              const itemObj = appState.items.find((x) => x.id === itemId);
+              if (itemObj && !isGroupItem(itemObj)) {
+                totalPts += Number(pts) || 0;
+              }
+            });
+            return { reg: r, totalPts };
+          })
+          .filter((x) => x.totalPts > 0)
+          .sort((a, b) => b.totalPts - a.totalPts)
+          .slice(0, 10);
+
+        indListEl.innerHTML = indScores.length
+          ? indScores.map((entry, idx) => `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs font-malayalam">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-lg bg-blue-700 text-white font-poppins font-bold text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <div class="min-w-0">
+                    <strong class="text-royal-950 block truncate">${escapeHtml(entry.reg.name)}</strong>
+                    <span class="text-[11px] text-slate-600">${escapeHtml(CATEGORY_META[entry.reg.category]?.ml || entry.reg.category)} • ${escapeHtml(entry.reg.team)}</span>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-poppins font-extrabold text-xs shrink-0">${entry.totalPts} PTS</span>
+              </div>
+            `).join('')
+          : '<p class="font-malayalam text-xs text-slate-500 py-2">വ്യക്തിഗത പോയിന്റുകൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.</p>';
+      }
+
+      // Published Item Results + Dropdown
+      const pubCatFilter = document.getElementById('published-res-cat-filter')?.value || 'All';
+      const filteredResults = appState.results.filter((r) => pubCatFilter === 'All' || r.category === pubCatFilter);
+
+      const quickSel = document.getElementById('published-item-quick-select');
+      if (quickSel) {
+        quickSel.innerHTML = '<option value="">-- ഇനം തിരഞ്ഞെടുത്ത് മാർക്ക് കാണുക --</option>' +
+          filteredResults.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.itemName || r.id)}</option>`).join('');
+      }
+
+      const resListEl = document.getElementById('item-results-list');
+      if (resListEl) {
+        if (!filteredResults.length) {
+          resListEl.innerHTML = '<p class="col-span-full font-malayalam text-xs text-slate-500 py-4 text-center">പ്രസിദ്ധീകരിച്ച മത്സര ഫലങ്ങൾ ലഭ്യമല്ല.</p>';
+          return;
+        }
+        resListEl.innerHTML = filteredResults.map((r) => {
+          const scale = getNormalizedResultScale(r);
           return `
-            <tr class="${rowHighlight} hover:bg-purple-50/50 transition">
-              <td class="px-2.5 py-2.5 text-center">
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full ${rankBadge} font-poppins font-black text-[11px]">
-                  ${r.computedRank || '-'}
-                </span>
-              </td>
-              <td class="px-2.5 py-2.5 text-center font-poppins font-bold text-[11px] text-slate-700">
-                ${escapeHtml(r.codeLetter || r.regId)}
-              </td>
-              <td class="px-3 py-2.5">
-                <strong class="block text-royal-950 text-xs sm:text-sm">${escapeHtml(r.name)}</strong>
-                ${r.institution ? `<span class="block font-poppins font-semibold text-[11px] text-royal-800">${escapeHtml(r.institution)}</span>` : ''}
-                <span class="text-[11px] text-emerald-700 font-bold">${escapeHtml(r.team)}</span>
-              </td>
-              <td class="px-2.5 py-2.5 text-center font-poppins font-black text-royal-950">${r.total > 0 ? r.total : '-'}</td>
-              <td class="px-2.5 py-2.5 text-center font-poppins font-extrabold text-crimson-600">${r.pts > 0 ? r.pts : '-'}</td>
-            </tr>
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <h5 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(r.itemName || '')}</h5>
+                  <span class="px-2 py-0.5 rounded bg-purple-100 text-royal-900 font-poppins font-bold text-[10px] shrink-0">${scale[0] === 10 ? 'Group' : 'Single'}</span>
+                </div>
+                <div class="space-y-1 text-xs font-malayalam">
+                  <p class="text-amber-800"><strong>1st (${scale[0]} Pts):</strong> ${escapeHtml(r.first?.name || '---')} <span class="text-slate-500">(${escapeHtml(r.first?.team || '')})</span></p>
+                  ${r.second?.name ? `<p class="text-slate-700"><strong>2nd (${scale[1]} Pts):</strong> ${escapeHtml(r.second.name)} <span class="text-slate-500">(${escapeHtml(r.second.team || '')})</span></p>` : ''}
+                  ${r.third?.name ? `<p class="text-orange-800"><strong>3rd (${scale[2]} Pt):</strong> ${escapeHtml(r.third.name)} <span class="text-slate-500">(${escapeHtml(r.third.team || '')})</span></p>` : ''}
+                </div>
+              </div>
+              <button type="button" onclick="openPublishedItemMarksModal('${escapeHtml(r.id)}')" class="w-full py-2 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-users-line text-amber-300"></i> മുഴുവൻ കുട്ടികളുടെയും മാർക്ക് കാണുക
+              </button>
+            </div>
           `;
         }).join('');
+      }
+    }
+
+    function onPublishedItemDropdownSelect(val) {
+      if (val) {
+        openPublishedItemMarksModal(val);
+        const sel = document.getElementById('published-item-quick-select');
+        if (sel) sel.value = '';
+      }
+    }
+
+    function openPublishedItemMarksModal(resultId) {
+      const modal = document.getElementById('item-participants-marks-modal');
+      const resObj = appState.results.find((r) => r.id === resultId);
+      if (!modal || !resObj) return;
+
+      const itemObj = resObj.itemId
+        ? appState.items.find((it) => it.id === resObj.itemId)
+        : appState.items.find((it) => String(resObj.itemName || '').includes(it.name) && (!resObj.category || it.category === resObj.category));
+
+      const scale = getNormalizedResultScale(resObj);
+      const titleEl = document.getElementById('ipm-modal-title');
+      const summaryEl = document.getElementById('ipm-modal-summary-bar');
+      const winnersEl = document.getElementById('ipm-modal-winners-grid');
+      const tbodyEl = document.getElementById('ipm-modal-table-body');
+
+      if (titleEl) titleEl.textContent = resObj.itemName || itemObj?.name || 'മത്സര ഫലം';
+
+      const participants = itemObj ? getRegisteredStudentsForItem(itemObj) : [];
+      const rows = participants.map((st) => {
+        const jm = itemObj ? (st.judgeMarks?.[itemObj.id] || {}) : {};
+        const total = Number(jm.total ?? ((Number(jm.j1) || 0) + (Number(jm.j2) || 0) + (Number(jm.j3) || 0)));
+        return { st, total: Number(total.toFixed(2)) };
+      }).sort((a, b) => b.total - a.total);
+
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <span><strong>വിഭാഗം:</strong> ${escapeHtml(CATEGORY_META[resObj.category]?.ml || resObj.category || '')}</span>
+          <span><strong>ആകെ മത്സരാർത്ഥികൾ:</strong> ${rows.length}</span>
+          <span class="font-poppins font-bold text-royal-900">${scale[0] === 10 ? 'Group Item (10, 6, 2 Pts)' : 'Single Item (5, 3, 1 Pts)'}</span>
+        `;
+      }
+
+      if (winnersEl) {
+        winnersEl.innerHTML = [
+          { label: '1ST PLACE', w: resObj.first, pts: scale[0], bg: 'bg-amber-50 border-amber-300' },
+          { label: '2ND PLACE', w: resObj.second, pts: scale[1], bg: 'bg-slate-50 border-slate-300' },
+          { label: '3RD PLACE', w: resObj.third, pts: scale[2], bg: 'bg-orange-50 border-orange-300' }
+        ].map((slot) => `
+          <div class="p-2.5 rounded-xl border ${slot.bg} font-malayalam text-xs">
+            <span class="font-poppins font-extrabold text-[10px] text-royal-900 block">${slot.label} (${slot.pts} Pts)</span>
+            <strong class="block text-sm text-royal-950 truncate">${escapeHtml(slot.w?.name || '---')}</strong>
+            <span class="text-[11px] text-emerald-700 font-bold">${escapeHtml(slot.w?.team || '')}</span>
+          </div>
+        `).join('');
+      }
+
+      if (tbodyEl) {
+        tbodyEl.innerHTML = rows.length
+          ? rows.map((r, idx) => {
+              const pts = r.total > 0 && idx < 3 ? scale[idx] : 0;
+              return `
+                <tr>
+                  <td class="px-2.5 py-2 text-center font-poppins font-bold">${r.total > 0 ? idx + 1 : '-'}</td>
+                  <td class="px-2.5 py-2 text-center font-poppins font-bold text-slate-700">${escapeHtml((itemObj && r.st.itemCodes?.[itemObj.id]) || r.st.id)}</td>
+                  <td class="px-3 py-2">
+                    <strong class="text-royal-950 block">${escapeHtml(r.st.name)}</strong>
+                    <span class="text-[11px] text-emerald-700 font-bold">${escapeHtml(r.st.team)}</span>
+                    ${r.st.institution ? `<span class="block text-[10px] font-poppins text-slate-500">${escapeHtml(r.st.institution)}</span>` : ''}
+                  </td>
+                  <td class="px-2.5 py-2 text-center font-poppins font-black text-royal-900">${r.total}</td>
+                  <td class="px-2.5 py-2 text-center font-poppins font-extrabold text-emerald-700">${pts ? `+${pts}` : '-'}</td>
+                </tr>
+              `;
+            }).join('')
+          : '<tr><td colspan="5" class="p-4 text-center text-slate-500">രജിസ്റ്റർ ചെയ്ത കുട്ടികളുടെ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>';
       }
 
       modal.classList.remove('hidden');
@@ -4896,175 +5414,33 @@
 
     function closePublishedItemMarksModal() {
       const modal = document.getElementById('item-participants-marks-modal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function renderStandings() {
-      renderResultPublicationStatus();
-      const teamListEl = document.getElementById('overall-leaderboard-list');
-      const studentListEl = document.getElementById('student-leaderboard-list');
-      const resultsListEl = document.getElementById('item-results-list');
-      const pubCatFilter = document.getElementById('published-res-cat-filter')?.value || 'All';
-      const pubQuickSelect = document.getElementById('published-item-quick-select');
-
-      const sortedTeams = getComputedTeamStandings();
-
-      if (teamListEl) {
-        const maxPts = Math.max(1, ...sortedTeams.map((t) => t[1]));
-        teamListEl.innerHTML = sortedTeams.map(([teamName, pts], idx) => {
-          const pct = Math.round((pts / maxPts) * 100);
-          const rankBadge = idx === 0
-            ? 'bg-amber-400 text-royal-950'
-            : idx === 1
-              ? 'bg-slate-300 text-slate-900'
-              : 'bg-orange-300 text-orange-950';
-          return `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-7 h-7 rounded-full ${rankBadge} font-poppins font-black text-xs flex items-center justify-center">${idx + 1}</span>
-                  <strong class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(teamName)}</strong>
-                </div>
-                <span class="font-poppins font-black text-base text-crimson-600">${pts} <span class="text-xs font-bold text-slate-500">Pts</span></span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full rounded-full bg-gradient-to-r from-royal-900 to-crimson-600 transition-all duration-500" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      if (studentListEl) {
-        const catFilter = document.getElementById('ind-champ-cat-filter')?.value || 'All';
-        // Compute Individual Championship Points (5, 3, 1 for Single items ONLY; Group items excluded)
-        const indPointsByReg = {};
-        appState.items.forEach((it) => {
-          if (isGroupItem(it)) return;
-          const entries = [];
-          appState.registrations.forEach((reg) => {
-            const jm = reg.judgeMarks?.[it.id];
-            if (jm && (jm.j1 !== undefined || jm.j2 !== undefined || jm.j3 !== undefined)) {
-              const totalMarks = Number((Number(jm.j1 || 0) + Number(jm.j2 || 0) + Number(jm.j3 || 0)).toFixed(2));
-              if (totalMarks > 0) entries.push({ docId: reg.docId, totalMarks });
-            } else {
-              const fallbackPts = Number(reg.itemPoints?.[it.id] || 0);
-              if (fallbackPts > 0 && fallbackPts <= 5) {
-                entries.push({ docId: reg.docId, totalMarks: fallbackPts, isDirectPts: true });
-              }
-            }
-          });
-          entries.sort((a, b) => b.totalMarks - a.totalMarks);
-          const singleScale = [5, 3, 1];
-          entries.slice(0, 3).forEach((entry, rankIdx) => {
-            const pts = entry.isDirectPts ? entry.totalMarks : singleScale[rankIdx];
-            indPointsByReg[entry.docId] = (indPointsByReg[entry.docId] || 0) + pts;
-          });
-        });
-
-        const studentScores = appState.registrations
-          .filter((reg) => catFilter === 'All' || reg.category === catFilter)
-          .map((reg) => ({
-            ...reg,
-            indPts: indPointsByReg[reg.docId] || 0
-          }))
-          .filter((st) => st.indPts > 0)
-          .sort((a, b) => b.indPts - a.indPts)
-          .slice(0, 15);
-
-        if (!studentScores.length) {
-          studentListEl.innerHTML = '<p class="font-malayalam text-xs text-slate-500 py-2">വ്യക്തിഗത പോയിന്റുകൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.</p>';
-        } else {
-          studentListEl.innerHTML = studentScores.map((st, idx) => `
-            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-6 h-6 rounded-full ${idx === 0 ? 'bg-amber-400 text-royal-950' : 'bg-royal-900 text-amber-300'} font-poppins font-black text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
-                <div class="min-w-0">
-                  <strong class="text-royal-950 block truncate">${escapeHtml(st.name)} <span class="font-poppins font-normal text-[10px] text-slate-500">(${escapeHtml(st.id)})</span></strong>
-                  <span class="text-[11px] text-emerald-700 font-bold">${escapeHtml(CATEGORY_META[st.category]?.ml || st.category)} • ${escapeHtml(st.team)}</span>
-                </div>
-              </div>
-              <span class="font-poppins font-black text-sm text-crimson-600 shrink-0">${st.indPts} Pts</span>
-            </div>
-          `).join('');
-        }
-      }
-
-      if (pubQuickSelect) {
-        pubQuickSelect.innerHTML = '<option value="">-- ഇനം തിരഞ്ഞെടുത്ത് മാർക്ക് കാണുക --</option>' +
-          appState.results.map((r) => {
-            const targetId = r.itemId || r.id;
-            return `<option value="${escapeHtml(targetId)}">${escapeHtml(r.itemName)}</option>`;
-          }).join('');
-      }
-
-      if (resultsListEl) {
-        const filteredResults = appState.results.filter((r) =>
-          pubCatFilter === 'All' || !r.category || r.category === pubCatFilter
-        );
-
-        if (!filteredResults.length) {
-          resultsListEl.innerHTML = '<p class="col-span-full font-malayalam text-xs text-slate-500 py-3">പ്രസിദ്ധീകരിച്ച മത്സര ഫലങ്ങൾ ലഭ്യമല്ല.</p>';
-        } else {
-          resultsListEl.innerHTML = filteredResults.map((r) => {
-            const targetId = r.itemId || r.id;
-            return `
-              <div onclick="openPublishedItemMarksModal('${escapeHtml(targetId)}')" class="p-3.5 rounded-xl border border-slate-200 hover:border-purple-300 bg-slate-50 hover:bg-purple-50/40 space-y-2 text-xs font-malayalam cursor-pointer transition flex flex-col justify-between">
-                <div class="space-y-1.5">
-                  <h5 class="font-extrabold text-sm text-royal-950 border-b border-slate-200 pb-1">${escapeHtml(r.itemName)}</h5>
-                  ${r.first?.name ? `<p><span class="font-poppins font-bold text-amber-700">1st:</span> <strong>${escapeHtml(r.first.name)}</strong> (${escapeHtml(r.first.team)})</p>` : ''}
-                  ${r.second?.name ? `<p><span class="font-poppins font-bold text-slate-600">2nd:</span> <strong>${escapeHtml(r.second.name)}</strong> (${escapeHtml(r.second.team)})</p>` : ''}
-                  ${r.third?.name ? `<p><span class="font-poppins font-bold text-orange-700">3rd:</span> <strong>${escapeHtml(r.third.name)}</strong> (${escapeHtml(r.third.team)})</p>` : ''}
-                </div>
-                <button type="button" onclick="event.stopPropagation(); openPublishedItemMarksModal('${escapeHtml(targetId)}')" class="w-full mt-1 py-2 px-3 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer">
-                  <i class="fa-solid fa-users-viewfinder text-amber-300"></i> മുഴുവൻ കുട്ടികളുടെയും മാർക്ക് കാണുക
-                </button>
-              </div>
-            `;
-          }).join('');
-        }
-      }
-
-      if (projectorState.isOpen) {
-        renderProjectorSlide(false);
-      }
+    // Live Stage Projector Display
+    function getLatestThreeResults() {
+      return [...appState.results]
+        .sort((a, b) => Number(b.publishedAtMs || 0) - Number(a.publishedAtMs || 0))
+        .slice(0, 3);
     }
 
     function openLiveProjector() {
       const modal = document.getElementById('projector-live-modal');
       if (!modal) return;
-
-      const logoEl = document.getElementById('proj-mehfil-logo');
-      if (logoEl) {
-        logoEl.src = appState.settings.mehfilLogo || document.getElementById('home-mehfil-logo')?.src || 'Mehfil Logo-01.webp';
-      }
-
       projectorState.isOpen = true;
       projectorState.isPaused = false;
       projectorState.slideIndex = 0;
 
-      const pauseBtn = document.getElementById('proj-pause-btn');
-      if (pauseBtn) {
-        pauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i> <span>Pause</span>';
-      }
+      const logoEl = document.getElementById('proj-mehfil-logo');
+      if (logoEl && appState.settings.mehfilLogo) logoEl.src = appState.settings.mehfilLogo;
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-
-      try {
-        if (document.fullscreenEnabled && !document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      } catch (_) {}
-
-      updateProjectorClock();
-      clearInterval(projectorState.clockTimer);
-      projectorState.clockTimer = setInterval(updateProjectorClock, 1000);
-
-      renderProjectorSlide(true);
-      restartProjectorTimer();
+      renderProjectorSlide();
+      startProjectorTimers();
     }
 
     function closeLiveProjector() {
@@ -5072,13 +5448,9 @@
       projectorState.isOpen = false;
       clearInterval(projectorState.slideTimer);
       clearInterval(projectorState.clockTimer);
-
-      try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        }
-      } catch (_) {}
-
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
       if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
@@ -5086,271 +5458,128 @@
     }
 
     function toggleProjectorFullscreen() {
-      try {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(() => {});
-        } else {
-          document.exitFullscreen?.().catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    function updateProjectorClock() {
-      const clockEl = document.getElementById('proj-live-clock');
-      if (!clockEl) return;
-      const now = new Date();
-      clockEl.textContent = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    }
-
-    function restartProjectorTimer() {
-      clearInterval(projectorState.slideTimer);
-      const prog = document.getElementById('proj-timer-progress');
-      if (prog) {
-        prog.classList.remove('projector-progress-anim');
-        void prog.offsetWidth;
-        if (!projectorState.isPaused) {
-          prog.style.setProperty('--proj-duration', `${projectorState.intervalMs / 1000}s`);
-          prog.classList.add('projector-progress-anim');
-        }
-      }
-
-      if (!projectorState.isPaused) {
-        projectorState.slideTimer = setInterval(() => {
-          stepProjectorSlide(1);
-        }, projectorState.intervalMs);
+      const modal = document.getElementById('projector-live-modal');
+      if (!modal) return;
+      if (!document.fullscreenElement) {
+        modal.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
       }
     }
 
     function toggleProjectorPause() {
       projectorState.isPaused = !projectorState.isPaused;
-      const pauseBtn = document.getElementById('proj-pause-btn');
-      if (pauseBtn) {
-        pauseBtn.innerHTML = projectorState.isPaused
+      const btn = document.getElementById('proj-pause-btn');
+      if (btn) {
+        btn.innerHTML = projectorState.isPaused
           ? '<i class="fa-solid fa-play"></i> <span>Resume</span>'
           : '<i class="fa-solid fa-pause"></i> <span>Pause</span>';
       }
-      restartProjectorTimer();
     }
 
-    function getProjectorTotalSlides() {
-      const latest3 = getLatestThreeResults();
-      return 1 + Math.max(1, latest3.length);
-    }
-
-    function stepProjectorSlide(delta) {
-      const total = getProjectorTotalSlides();
-      projectorState.slideIndex = (projectorState.slideIndex + delta + total) % total;
-      renderProjectorSlide(true);
-      restartProjectorTimer();
+    function stepProjectorSlide(dir) {
+      const totalSlides = 1 + getLatestThreeResults().length;
+      projectorState.slideIndex = (projectorState.slideIndex + dir + totalSlides) % totalSlides;
+      renderProjectorSlide();
     }
 
     function goToProjectorSlide(idx) {
       projectorState.slideIndex = idx;
-      renderProjectorSlide(true);
-      restartProjectorTimer();
+      renderProjectorSlide();
     }
 
-    function renderProjectorSlide(animate = true) {
+    function startProjectorTimers() {
+      clearInterval(projectorState.slideTimer);
+      clearInterval(projectorState.clockTimer);
+
+      const updateClock = () => {
+        const el = document.getElementById('proj-live-clock');
+        if (el) el.textContent = new Date().toLocaleTimeString('en-US', { hour12: true });
+      };
+      updateClock();
+      projectorState.clockTimer = setInterval(updateClock, 1000);
+
+      projectorState.slideTimer = setInterval(() => {
+        if (!projectorState.isPaused && projectorState.isOpen) {
+          stepProjectorSlide(1);
+        }
+      }, projectorState.intervalMs);
+    }
+
+    function renderProjectorSlide() {
       const stage = document.getElementById('projector-slide-stage');
       const indicators = document.getElementById('proj-slide-indicators');
+      const progBar = document.getElementById('proj-timer-progress');
       if (!stage) return;
 
       const latest3 = getLatestThreeResults();
-      const totalSlides = 1 + Math.max(1, latest3.length);
-      if (projectorState.slideIndex >= totalSlides) {
-        projectorState.slideIndex = 0;
+      const totalSlides = 1 + latest3.length;
+      if (projectorState.slideIndex >= totalSlides) projectorState.slideIndex = 0;
+
+      if (progBar) {
+        progBar.classList.remove('projector-progress-anim');
+        void progBar.offsetWidth;
+        progBar.style.setProperty('--proj-duration', `${projectorState.intervalMs / 1000}s`);
+        progBar.classList.add('projector-progress-anim');
       }
 
       if (indicators) {
-        const labels = ['ടീം ഓവറോൾ നില'];
-        if (latest3.length) {
-          latest3.forEach((_, idx) => labels.push(`പുതിയ ഫലം #${idx + 1}`));
-        } else {
-          labels.push('മത്സര ഫലങ്ങൾ');
-        }
-
-        indicators.innerHTML = labels.map((lbl, idx) => {
+        indicators.innerHTML = Array.from({ length: totalSlides }, (_, idx) => {
           const active = idx === projectorState.slideIndex;
-          return `
-            <button type="button" onclick="goToProjectorSlide(${idx})" class="px-3 py-1.5 rounded-full font-malayalam font-extrabold text-xs transition cursor-pointer ${
-              active
-                ? 'bg-amber-400 text-royal-950 shadow-md scale-105'
-                : 'bg-white/10 hover:bg-white/20 text-white/80'
-            }">
-              ${escapeHtml(lbl)}
-            </button>
-          `;
+          const label = idx === 0 ? 'Overall Points' : `Result #${idx}`;
+          return `<button type="button" onclick="goToProjectorSlide(${idx})" class="px-3 py-1 rounded-full font-poppins font-bold text-[11px] cursor-pointer transition ${
+            active ? 'bg-amber-400 text-royal-950 shadow' : 'bg-white/10 text-white/80 hover:bg-white/20'
+          }">${label}</button>`;
         }).join('');
       }
 
-      const animClass = animate ? 'projector-slide-anim' : '';
-
       if (projectorState.slideIndex === 0) {
-        const sortedTeams = getComputedTeamStandings();
-        const maxPts = Math.max(1, ...sortedTeams.map((t) => t[1]));
-
+        const standings = getComputedTeamStandings();
         stage.innerHTML = `
-          <div class="${animClass} w-full max-w-5xl mx-auto space-y-5 sm:space-y-7">
-            <div class="text-center space-y-1.5">
-              <span class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 font-poppins font-extrabold text-xs sm:text-sm uppercase tracking-widest">
-                <i class="fa-solid fa-ranking-star"></i> Overall Championship Standings
-              </span>
-              <h1 class="font-malayalam font-black text-3xl sm:text-5xl text-white drop-shadow-lg">
-                ടീം ഓവറോൾ പോയിന്റ് നില
-              </h1>
+          <div class="projector-slide-anim w-full max-w-4xl space-y-5">
+            <div class="text-center">
+              <span class="px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 font-poppins font-extrabold text-xs uppercase tracking-widest text-amber-300">Overall Championship Standings</span>
+              <h3 class="font-malayalam font-black text-2xl sm:text-4xl text-white mt-2">ടീം ഓവറോൾ പോയിന്റ് നില</h3>
             </div>
-
-            <div class="space-y-4 sm:space-y-5">
-              ${sortedTeams.map(([teamName, pts], idx) => {
-                const pct = Math.max(6, Math.round((pts / maxPts) * 100));
-                const cardStyle = idx === 0
-                  ? 'bg-gradient-to-r from-amber-500/25 via-white/15 to-amber-500/20 border-2 border-amber-300 shadow-[0_0_35px_rgba(250,204,21,0.3)]'
-                  : idx === 1
-                    ? 'bg-white/10 border border-slate-300/45'
-                    : 'bg-white/10 border border-orange-300/40';
-                const badgeStyle = idx === 0
-                  ? 'bg-amber-400 text-royal-950'
-                  : idx === 1
-                    ? 'bg-slate-200 text-slate-900'
-                    : 'bg-orange-300 text-orange-950';
-                const barStyle = idx === 0
-                  ? 'from-amber-300 via-amber-400 to-yellow-500'
-                  : idx === 1
-                    ? 'from-emerald-400 to-teal-400'
-                    : 'from-rose-400 to-crimson-600';
-
-                return `
-                  <div class="rounded-3xl p-4 sm:p-6 backdrop-blur-md ${cardStyle} space-y-3">
-                    <div class="flex items-center justify-between gap-4">
-                      <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
-                        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl ${badgeStyle} font-poppins font-black text-xl sm:text-3xl flex items-center justify-center shrink-0 shadow-lg">
-                          ${idx === 0 ? '<i class="fa-solid fa-crown"></i>' : idx + 1}
-                        </div>
-                        <div class="min-w-0">
-                          <span class="block font-poppins font-extrabold text-xs sm:text-sm uppercase tracking-wider text-amber-300">
-                            ${idx === 0 ? '1st Place • Leading Team' : idx === 1 ? '2nd Place' : `${idx + 1}rd Place`}
-                          </span>
-                          <h3 class="font-malayalam font-black text-2xl sm:text-4xl text-white truncate">
-                            ${escapeHtml(teamName)}
-                          </h3>
-                        </div>
-                      </div>
-                      <div class="text-right shrink-0">
-                        <span class="font-poppins font-black text-3xl sm:text-6xl text-amber-300 leading-none drop-shadow">${pts}</span>
-                        <span class="block font-poppins font-bold text-xs sm:text-sm text-purple-200 uppercase tracking-widest mt-1">Points</span>
-                      </div>
-                    </div>
-
-                    <div class="w-full h-4 sm:h-5 rounded-full bg-black/40 p-0.5 overflow-hidden border border-white/15">
-                      <div class="h-full rounded-full bg-gradient-to-r ${barStyle} transition-all duration-700" style="width: ${pct}%"></div>
-                    </div>
+            <div class="space-y-3.5">
+              ${standings.map(([team, pts], idx) => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-xs border-2 ${idx === 0 ? 'border-amber-300 bg-amber-400/15' : 'border-white/20'} flex items-center justify-between gap-4 shadow-xl">
+                  <div class="flex items-center gap-4 min-w-0">
+                    <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${idx === 0 ? 'bg-amber-400 text-royal-950' : 'bg-white/15 text-white'} font-poppins font-black text-xl sm:text-2xl flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <strong class="font-malayalam font-black text-lg sm:text-3xl text-white truncate">${escapeHtml(team)}</strong>
                   </div>
-                `;
-              }).join('')}
+                  <span class="px-5 py-2.5 rounded-2xl bg-emerald-500 text-white font-poppins font-black text-xl sm:text-3xl shadow-lg shrink-0">${pts} PTS</span>
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
       } else {
-        const resIdx = projectorState.slideIndex - 1;
-        const result = latest3[resIdx];
-
-        if (!result) {
-          stage.innerHTML = `
-            <div class="${animClass} max-w-2xl mx-auto text-center p-8 sm:p-12 rounded-3xl bg-white/10 border border-amber-300/35 backdrop-blur-md space-y-4">
-              <div class="w-20 h-20 rounded-3xl bg-amber-400/20 border border-amber-300 text-amber-300 flex items-center justify-center mx-auto text-4xl">
-                <i class="fa-solid fa-trophy"></i>
-              </div>
-              <h2 class="font-malayalam font-black text-2xl sm:text-4xl text-white">മത്സര ഫലങ്ങൾ ഉടൻ പ്രസിദ്ധീകരിക്കുന്നതാണ്</h2>
-              <p class="font-malayalam text-sm sm:text-lg text-purple-200">ഏറ്റവും പുതിയ മത്സര ഫലങ്ങൾ ഇവിടെ തത്സമയം പ്രദർശിപ്പിക്കുന്നതാണ്.</p>
-            </div>
-          `;
-          return;
-        }
-
-        const catMl = CATEGORY_META[result.category]?.ml || result.category || '';
-        const isGrp = typeof result.isGroup === 'boolean'
-          ? result.isGroup
-          : isGroupItem({ name: result.itemName, rule: result.itemName });
-        const pointScale = isGrp ? [10, 6, 2] : [5, 3, 1];
-        const winners = [
-          {
-            rank: '1ST PLACE',
-            mlRank: 'ഒന്നാം സ്ഥാനം',
-            data: result.first,
-            awardedPts: pointScale[0],
-            photo: resolveWinnerAvatar(result.first),
-            ring: 'border-amber-300',
-            badge: 'bg-amber-400 text-royal-950',
-            card: 'bg-gradient-to-b from-amber-400/25 to-white/10 border-2 border-amber-300 shadow-[0_0_40px_rgba(250,204,21,0.28)] sm:-translate-y-3'
-          },
-          {
-            rank: '2ND PLACE',
-            mlRank: 'രണ്ടാം സ്ഥാനം',
-            data: result.second,
-            awardedPts: pointScale[1],
-            photo: resolveWinnerAvatar(result.second),
-            ring: 'border-slate-200',
-            badge: 'bg-slate-200 text-slate-900',
-            card: 'bg-white/10 border border-slate-300/40'
-          },
-          {
-            rank: '3RD PLACE',
-            mlRank: 'മൂന്നാം സ്ഥാനം',
-            data: result.third,
-            awardedPts: pointScale[2],
-            photo: resolveWinnerAvatar(result.third),
-            ring: 'border-orange-300',
-            badge: 'bg-orange-300 text-orange-950',
-            card: 'bg-white/10 border border-orange-300/40'
-          }
-        ];
+        const res = latest3[projectorState.slideIndex - 1];
+        const scale = getNormalizedResultScale(res);
+        const places = [
+          { rank: '1ST PLACE', person: res.first, pts: scale[0], border: 'border-amber-300', badge: 'bg-amber-400 text-royal-950' },
+          { rank: '2ND PLACE', person: res.second, pts: scale[1], border: 'border-slate-300', badge: 'bg-slate-200 text-slate-900' },
+          { rank: '3RD PLACE', person: res.third, pts: scale[2], border: 'border-orange-300', badge: 'bg-orange-300 text-orange-950' }
+        ].filter((p) => p.person?.name);
 
         stage.innerHTML = `
-          <div class="${animClass} w-full max-w-6xl mx-auto space-y-5 sm:space-y-8">
-            <div class="text-center space-y-2">
-              <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-crimson-600 border border-amber-300/60 text-white font-poppins font-extrabold text-xs sm:text-sm uppercase tracking-widest shadow">
-                <i class="fa-solid fa-trophy text-amber-300"></i>
-                <span>Latest Result (${resIdx + 1} of ${latest3.length})</span>
-              </div>
-              <h1 class="font-malayalam font-black text-2xl sm:text-5xl text-amber-300 drop-shadow-lg leading-tight">
-                ${escapeHtml(result.itemName)}
-              </h1>
-              ${catMl ? `<p class="font-malayalam font-bold text-sm sm:text-xl text-purple-100">${escapeHtml(catMl)} (${escapeHtml(result.category)})</p>` : ''}
+          <div class="projector-slide-anim w-full max-w-4xl space-y-5">
+            <div class="text-center">
+              <span class="px-4 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/40 font-poppins font-extrabold text-xs uppercase tracking-widest text-emerald-300">Latest Published Result (${scale[0] === 10 ? 'Group Item' : 'Single Item'})</span>
+              <h3 class="font-malayalam font-black text-2xl sm:text-4xl text-white mt-2">${escapeHtml(res.itemName || '')}</h3>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-stretch pt-1">
-              ${winners.map((w) => {
-                const hasWinner = Boolean(w.data && w.data.name);
-                return `
-                  <div class="rounded-3xl p-5 sm:p-6 backdrop-blur-md ${w.card} flex flex-col items-center text-center justify-between space-y-3">
-                    <span class="px-4 py-1 rounded-full ${w.badge} font-poppins font-black text-xs sm:text-sm tracking-wider shadow">
-                      ${w.rank} • ${w.mlRank}
-                    </span>
-
-                    <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 ${w.ring} overflow-hidden bg-royal-950 flex items-center justify-center shadow-xl">
-                      ${hasWinner && w.photo
-                        ? `<img src="${escapeHtml(w.photo)}" alt="" class="w-full h-full object-cover" />`
-                        : `<span class="font-malayalam font-black text-3xl sm:text-5xl text-amber-300">${hasWinner ? escapeHtml(w.data.name[0]) : '-'}</span>`
-                      }
-                    </div>
-
-                    <div class="space-y-1 min-w-0 w-full">
-                      <h3 class="font-malayalam font-black text-xl sm:text-2xl text-white break-words">
-                        ${hasWinner ? escapeHtml(w.data.name) : '---'}
-                      </h3>
-                      <p class="font-malayalam font-bold text-sm sm:text-base text-emerald-300">
-                        ${hasWinner ? escapeHtml(w.data.team || '') : ''}
-                      </p>
-                    </div>
-
-                    ${hasWinner ? `
-                      <span class="px-3.5 py-1 rounded-xl bg-black/35 border border-white/15 font-poppins font-extrabold text-xs sm:text-sm text-amber-300">
-                        ${w.awardedPts} ${w.awardedPts === 1 ? 'Point' : 'Points'}
-                      </span>
-                    ` : ''}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${places.map((p) => `
+                <div class="p-5 rounded-3xl bg-white/10 backdrop-blur-xs border-2 ${p.border} text-center space-y-2.5 shadow-xl">
+                  <span class="inline-block px-3.5 py-1 rounded-full ${p.badge} font-poppins font-black text-xs">${p.rank}</span>
+                  <h4 class="font-malayalam font-black text-xl sm:text-2xl text-white">${escapeHtml(p.person.name)}</h4>
+                  <p class="font-malayalam font-bold text-sm text-emerald-300">${escapeHtml(p.person.team || '')}</p>
+                  <div class="pt-1">
+                    <span class="px-4 py-1 rounded-xl bg-white/15 text-amber-300 font-poppins font-extrabold text-sm">${p.pts} ${p.pts === 1 ? 'Point' : 'Points'}</span>
                   </div>
-                `;
-              }).join('')}
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
@@ -5358,10 +5587,9 @@
     }
 
     // =========================================================================
-    // SELFIE BOOTH, REELS, GALLERY, NOTICES & DAY PROGRAMS
+    // SELFIE BOOTH, GALLERY, NOTICES & DAY PROGRAMS, CAMPAIGN POSTER (4:5)
     // =========================================================================
     let selfieUserImg = null;
-
     function handleSelfieUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -5381,99 +5609,49 @@
       const canvas = document.getElementById('selfie-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const S = 800;
+      const W = 800;
+      const H = 800;
 
-      const grad = ctx.createLinearGradient(0, 0, S, S);
-      grad.addColorStop(0, '#270530');
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#2D0636');
       grad.addColorStop(1, '#7C144E');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, S, S);
+      ctx.fillRect(0, 0, W, H);
 
       if (selfieUserImg) {
-        const scale = Math.max(S / selfieUserImg.width, S / selfieUserImg.height);
-        const w = selfieUserImg.width * scale;
-        const h = selfieUserImg.height * scale;
-        ctx.drawImage(selfieUserImg, (S - w) / 2, (S - h) / 2, w, h);
+        const scale = Math.max(W / selfieUserImg.width, H / selfieUserImg.height);
+        const dw = selfieUserImg.width * scale;
+        const dh = selfieUserImg.height * scale;
+        ctx.drawImage(selfieUserImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
       } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.12)';
-        ctx.fillRect(80, 140, S - 160, S - 300);
-        ctx.fillStyle = '#FACC15';
-        ctx.font = 'bold 26px "Noto Sans Malayalam", sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('നിങ്ങളുടെ സെൽഫി ഫോട്ടോ തിരഞ്ഞെടുക്കുക', S / 2, S / 2);
+        ctx.fillText('നിങ്ങളുടെ സെൽഫി ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക', W / 2, H / 2);
       }
 
       if (appState.settings.selfieFrame) {
         const frameImg = await loadImgAsync(appState.settings.selfieFrame);
-        if (frameImg) {
-          ctx.drawImage(frameImg, 0, 0, S, S);
-        }
+        if (frameImg) ctx.drawImage(frameImg, 0, 0, W, H);
       } else {
         ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 14;
-        ctx.strokeRect(16, 16, S - 32, S - 32);
-
+        ctx.lineWidth = 18;
+        ctx.strokeRect(18, 18, W - 36, H - 36);
         ctx.fillStyle = 'rgba(39, 5, 48, 0.85)';
-        ctx.fillRect(16, S - 135, S - 32, 119);
+        ctx.fillRect(28, H - 140, W - 56, 112);
         ctx.fillStyle = '#FACC15';
-        ctx.font = '800 20px Poppins, sans-serif';
+        ctx.font = '800 22px Poppins, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('MADRASA NOORUL IRFAN ARABIC COLLEGE • ALUVA', S / 2, S - 92);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 24px "Noto Sans Malayalam", sans-serif';
-        ctx.fillText('ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ 2027', S / 2, S - 56);
+        ctx.fillText('MADRASA NOORUL IRFAN ARABIC COLLEGE • DIAMOND JUBILEE 2027', W / 2, H - 95);
       }
 
       const caption = document.getElementById('selfie-caption-input')?.value.trim();
       if (caption && appState.settings.selfieShowTextOnFrame !== false) {
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 24px "Noto Sans Malayalam", sans-serif';
+        ctx.font = '900 32px "Noto Sans Malayalam", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(caption, S / 2, S - 24);
+        ctx.fillText(caption, W / 2, H - 48);
       }
-    }
-
-    function downloadCanvas(canvasId, filename) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const link = document.createElement('a');
-      link.download = filename;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }
-
-    function renderPublicReels() {
-      const grid = document.getElementById('public-reels-grid');
-      if (!grid) return;
-      if (!appState.reels.length) {
-        grid.innerHTML = '<p class="col-span-full text-center font-malayalam text-xs text-slate-500 py-6">റീൽസ് വീഡിയോകൾ ഉടൻ അപ്‌ലോഡ് ചെയ്യുന്നതാണ്.</p>';
-        return;
-      }
-
-      grid.innerHTML = appState.reels.map((r) => {
-        const isDataVideo = String(r.url || '').startsWith('data:video');
-        return `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden shadow-xs flex flex-col justify-between">
-            ${isDataVideo
-              ? `<video src="${escapeHtml(r.url)}" controls class="w-full aspect-video bg-black"></video>`
-              : `<div class="aspect-video bg-gradient-to-br from-royal-950 via-royal-800 to-crimson-700 text-white p-4 flex flex-col items-center justify-center text-center relative">
-                  <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mb-2">
-                    <i class="fa-solid fa-play text-xl text-amber-300"></i>
-                  </div>
-                  <span class="font-poppins font-bold text-[11px] bg-black/40 px-2.5 py-0.5 rounded-full">${escapeHtml(r.duration || 'Promo')}</span>
-                </div>`
-            }
-            <div class="p-3.5 space-y-2">
-              <h4 class="font-malayalam font-extrabold text-xs sm:text-sm text-royal-950">${escapeHtml(r.title)}</h4>
-              ${!isDataVideo && r.url ? `
-                <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-malayalam font-bold text-xs">
-                  <i class="fa-solid fa-arrow-up-right-from-square"></i> വീഡിയോ കാണുക
-                </a>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     function renderPublicGallery() {
@@ -5481,20 +5659,18 @@
       if (!grid) return;
       const cat = document.getElementById('gallery-cat-filter')?.value || 'All';
       const filtered = appState.photos.filter((p) => cat === 'All' || p.category === cat);
-
       if (!filtered.length) {
-        grid.innerHTML = '<p class="col-span-full text-center font-malayalam text-xs text-slate-500 py-6">ഈ വിഭാഗത്തിൽ ഫോട്ടോകൾ ലഭ്യമല്ല.</p>';
+        grid.innerHTML = '<p class="col-span-full text-center font-malayalam text-xs text-slate-500 py-6">ഫോട്ടോകൾ ലഭ്യമല്ല.</p>';
         return;
       }
-
       grid.innerHTML = filtered.map((p) => `
-        <div onclick="openLightbox('${escapeHtml(p.url)}', '${escapeHtml(p.caption)}')" class="group rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs cursor-pointer">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+        <div onclick="openLightbox('${escapeHtml(p.url)}', '${escapeHtml(p.caption)}')" class="group rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs cursor-pointer">
+          <div class="aspect-[4/3] overflow-hidden">
             <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
           </div>
-          <div class="p-2.5">
-            <span class="text-[10px] font-poppins font-bold text-emerald-700 uppercase">${escapeHtml(p.category)}</span>
-            <p class="font-malayalam font-bold text-xs text-slate-800 line-clamp-2 mt-0.5">${escapeHtml(p.caption)}</p>
+          <div class="p-2.5 bg-white">
+            <span class="font-poppins font-bold text-[10px] text-emerald-700 uppercase">${escapeHtml(p.category || 'Campus')}</span>
+            <p class="font-malayalam font-bold text-xs text-royal-950 line-clamp-2">${escapeHtml(p.caption)}</p>
           </div>
         </div>
       `).join('');
@@ -5504,24 +5680,25 @@
       const modal = document.getElementById('lightbox-modal');
       const img = document.getElementById('lightbox-img');
       const cap = document.getElementById('lightbox-caption');
-      if (!modal || !img || !cap) return;
+      if (!modal || !img) return;
       img.src = url;
-      cap.textContent = caption;
+      if (cap) cap.textContent = caption || '';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
     function closeLightbox() {
       const modal = document.getElementById('lightbox-modal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function filterDayProgram(dayStr) {
-      currentDayProgramFilter = dayStr;
+    function filterDayProgram(dayPrefix) {
+      currentDayProgramFilter = dayPrefix;
       document.querySelectorAll('.day-prog-btn').forEach((btn) => {
-        const active = btn.textContent.trim() === (dayStr === 'All' ? 'എല്ലാം' : dayStr);
+        const active = btn.textContent.trim() === (dayPrefix === 'All' ? 'എല്ലാം' : dayPrefix);
         btn.className = active
           ? 'day-prog-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer'
           : 'day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer';
@@ -5530,116 +5707,116 @@
     }
 
     function renderPublicNoticesAndPrograms() {
-      const noticesEl = document.getElementById('public-notices-list');
-      const progEl = document.getElementById('public-day-programs-list');
-
-      if (noticesEl) {
-        if (!appState.notices.length) {
-          noticesEl.innerHTML = '<p class="font-malayalam text-xs text-slate-500">നിലവിൽ നോട്ടീസുകൾ ഒന്നുമില്ല.</p>';
-        } else {
-          noticesEl.innerHTML = appState.notices.map((n) => `
-            <div class="p-4 rounded-2xl border ${n.important ? 'border-crimson-600/40 bg-rose-50/70' : 'border-slate-200 bg-slate-50'} space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full ${n.important ? 'bg-crimson-600 text-white' : 'bg-royal-900 text-amber-300'} font-malayalam font-bold text-[10px]">
-                  ${escapeHtml(n.date || 'അറിയിപ്പ്')}
-                </span>
-                ${n.important ? '<span class="text-[10px] font-poppins font-extrabold text-crimson-700 uppercase">Important Notice</span>' : ''}
-              </div>
-              <h4 class="font-malayalam font-extrabold text-sm sm:text-base text-royal-950">${escapeHtml(n.title)}</h4>
-              <p class="font-malayalam text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(n.body)}</p>
+      const nList = document.getElementById('public-notices-list');
+      if (nList) {
+        nList.innerHTML = appState.notices.map((n) => `
+          <div class="p-4 rounded-2xl border ${n.important ? 'border-rose-300 bg-rose-50/70' : 'border-slate-200 bg-slate-50'} space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-malayalam font-extrabold text-[11px] ${n.important ? 'text-crimson-700' : 'text-royal-800'}">${escapeHtml(n.date || '')}</span>
+              ${n.important ? '<span class="px-2 py-0.5 rounded-full bg-crimson-600 text-white font-poppins font-bold text-[10px]">IMPORTANT</span>' : ''}
             </div>
-          `).join('');
-        }
+            <h4 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(n.title)}</h4>
+            <p class="font-malayalam text-xs text-slate-700 leading-relaxed">${escapeHtml(n.body)}</p>
+          </div>
+        `).join('');
       }
 
-      if (progEl) {
-        const filtered = appState.dayPrograms.filter((dp) =>
-          currentDayProgramFilter === 'All' || String(dp.day || '').startsWith(currentDayProgramFilter)
-        );
-        if (!filtered.length) {
-          progEl.innerHTML = '<p class="font-malayalam text-xs text-slate-500">ഈ ദിവസത്തെ പ്രോഗ്രാമുകൾ ലഭ്യമല്ല.</p>';
-        } else {
-          progEl.innerHTML = filtered.map((dp) => `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="space-y-0.5">
-                <span class="text-[11px] font-malayalam font-extrabold text-emerald-700">${escapeHtml(dp.day)} • ${escapeHtml(dp.time)}</span>
-                <h5 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(dp.title)}</h5>
-                <p class="font-malayalam text-xs text-slate-600"><i class="fa-solid fa-location-dot text-crimson-600 mr-1"></i>${escapeHtml(dp.venue)}</p>
-              </div>
+      const dpList = document.getElementById('public-day-programs-list');
+      if (dpList) {
+        const filtered = appState.dayPrograms.filter((d) => currentDayProgramFilter === 'All' || String(d.day || '').startsWith(currentDayProgramFilter));
+        dpList.innerHTML = filtered.map((d) => `
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="font-malayalam font-extrabold text-xs text-emerald-700">${escapeHtml(d.day)} • ${escapeHtml(d.time)}</span>
+              <h4 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(d.title)}</h4>
+              <p class="font-malayalam text-xs text-slate-600">${escapeHtml(d.venue)}</p>
             </div>
-          `).join('');
-        }
+          </div>
+        `).join('');
       }
     }
 
-    // =========================================================================
-    // CAMPAIGN POSTER (4:5 RECTANGULAR DRAG & ZOOM + SINGLE/GROUP MODES)
-    // =========================================================================
-    function setCampaignMode(mode) {
-      campaignState.mode = mode === 'group' ? 'group' : 'single';
-      const isGroup = campaignState.mode === 'group';
+    // Campaign Poster 4:5 Drag & Zoom
+    function initCampaignStageDrag() {
+      const stage = document.getElementById('campaign-poster-stage');
+      if (!stage) return;
 
+      const onDown = (clientX, clientY) => {
+        if (!campaignState.photoDataUrl) return;
+        campaignState.isDragging = true;
+        campaignState.startX = clientX;
+        campaignState.startY = clientY;
+        campaignState.startPosX = campaignState.x;
+        campaignState.startPosY = campaignState.y;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!campaignState.isDragging) return;
+        campaignState.x = campaignState.startPosX + (clientX - campaignState.startX);
+        campaignState.y = campaignState.startPosY + (clientY - campaignState.startY);
+        applyCampaignPhotoTransform();
+      };
+
+      const onUp = () => { campaignState.isDragging = false; };
+
+      stage.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      stage.addEventListener('touchmove', (e) => {
+        if (campaignState.isDragging && e.touches[0]) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      stage.addEventListener('touchend', onUp);
+    }
+
+    function applyCampaignPhotoTransform() {
+      const layer = document.getElementById('campaign-user-photo-layer');
+      if (!layer) return;
+      layer.style.transform = `translate(${campaignState.x}px, ${campaignState.y}px) scale(${campaignState.scale})`;
+    }
+
+    function setCampaignMode(mode) {
+      campaignState.mode = mode;
       const singleBtn = document.getElementById('camp-mode-single-btn');
       const groupBtn = document.getElementById('camp-mode-group-btn');
       if (singleBtn && groupBtn) {
-        singleBtn.className = !isGroup
+        singleBtn.className = mode === 'single'
           ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
           : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
-        groupBtn.className = isGroup
-          ? 'py-2.5 px-3 rounded-xl bg-crimson-600 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
+        groupBtn.className = mode === 'group'
+          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
           : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
       }
-
-      const photoLabel = document.getElementById('campaign-photo-label');
-      if (photoLabel) {
-        photoLabel.textContent = isGroup
-          ? '1. നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക'
-          : '1. നിങ്ങളുടെ സിംഗിൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക';
-      }
-
-      const placeholder = document.getElementById('campaign-user-photo-placeholder');
-      const textOverlay = document.getElementById('campaign-text-overlay');
-      if (placeholder) {
-        placeholder.className = isGroup
-          ? 'absolute left-[19.8%] top-[56.5%] w-[53.8%] h-[20.5%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none'
-          : 'absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none';
-      }
-      if (textOverlay) {
-        textOverlay.className = isGroup
-          ? 'absolute z-20 pointer-events-none left-[12%] top-[78.5%] w-[76%] text-center flex flex-col items-center justify-center'
-          : 'absolute z-20 pointer-events-none left-[41.5%] top-[67.5%] w-[53%] text-left flex flex-col justify-center';
-      }
-
-      resetCampaignTransform();
       renderCampaignPoster();
     }
 
     function renderCampaignPoster() {
-      const frameImg = document.getElementById('campaign-frame-overlay-img');
-      const fallbackLayer = document.getElementById('campaign-default-frame-layer');
-      const srcLabel = document.getElementById('camp-active-src-label');
-      if (!frameImg) return;
-
-      const isGroup = campaignState.mode === 'group';
-      const customFrame = isGroup ? appState.settings.campaignGroupFrame : appState.settings.campaignFrame;
-      const defaultFile = isGroup ? 'campaign-group.png' : 'campaign-single.webp';
-
-      frameImg.dataset.mode = campaignState.mode;
-      frameImg.dataset.fbIdx = '0';
-      frameImg.classList.remove('hidden');
-      fallbackLayer?.classList.add('hidden');
-      frameImg.src = customFrame || defaultFile;
-
-      if (srcLabel) {
-        srcLabel.textContent = customFrame ? `Custom (${campaignState.mode})` : defaultFile;
+      const overlayImg = document.getElementById('campaign-frame-overlay-img');
+      const lbl = document.getElementById('camp-active-src-label');
+      if (overlayImg) {
+        overlayImg.dataset.mode = campaignState.mode;
+        delete overlayImg.dataset.fbIdx;
+        overlayImg.classList.remove('hidden');
+        document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');
+        if (campaignState.mode === 'group') {
+          overlayImg.src = appState.settings.campaignGroupFrame || 'campaign-group.png';
+          if (lbl) lbl.textContent = appState.settings.campaignGroupFrame ? 'Custom Group Frame' : 'campaign-group.png';
+        } else {
+          overlayImg.src = appState.settings.campaignFrame || 'campaign-single.webp';
+          if (lbl) lbl.textContent = appState.settings.campaignFrame ? 'Custom Single Frame' : 'campaign-single.webp';
+        }
       }
-
       renderCampaignTextOverlay();
-      applyCampaignPhotoTransform();
     }
 
-    function handleCampaignFrameLoaded(imgEl) {
-      imgEl?.classList.remove('hidden');
+    function handleCampaignFrameLoaded(img) {
+      img?.classList.remove('hidden');
       document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');
     }
 
@@ -5648,15 +5825,18 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
+        campaignState.photoDataUrl = reader.result;
         const img = new Image();
         img.onload = () => {
           campaignState.photoImg = img;
-          campaignState.photoDataUrl = reader.result;
-          const photoEl = document.getElementById('campaign-user-photo-layer');
+          const layer = document.getElementById('campaign-user-photo-layer');
           const placeholder = document.getElementById('campaign-user-photo-placeholder');
-          if (photoEl) {
-            photoEl.src = reader.result;
-            photoEl.classList.remove('hidden');
+          if (layer) {
+            layer.src = reader.result;
+            layer.style.width = '180px';
+            layer.style.left = '12%';
+            layer.style.top = '60%';
+            layer.classList.remove('hidden');
           }
           placeholder?.classList.add('hidden');
           resetCampaignTransform();
@@ -5667,196 +5847,114 @@
     }
 
     function resetCampaignTransform() {
-      const isGroup = campaignState.mode === 'group';
-      campaignState.x = isGroup ? -10 : -85;
-      campaignState.y = isGroup ? 85 : 135;
-      campaignState.scale = isGroup ? 0.55 : 0.42;
-
+      campaignState.x = 0;
+      campaignState.y = 0;
+      campaignState.scale = 1;
       const slider = document.getElementById('campaign-zoom-slider');
-      const label = document.getElementById('campaign-zoom-label');
-      if (slider) slider.value = String(campaignState.scale);
-      if (label) label.textContent = `${Math.round(campaignState.scale * 100)}%`;
-
+      const lbl = document.getElementById('campaign-zoom-label');
+      if (slider) slider.value = '1';
+      if (lbl) lbl.textContent = '100%';
       applyCampaignPhotoTransform();
     }
 
     function setCampaignZoom(val) {
-      campaignState.scale = Math.min(3, Math.max(0.2, Number(val) || 1));
-      const label = document.getElementById('campaign-zoom-label');
-      if (label) label.textContent = `${Math.round(campaignState.scale * 100)}%`;
+      campaignState.scale = Math.max(0.25, Math.min(3, parseFloat(val) || 1));
+      const lbl = document.getElementById('campaign-zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(campaignState.scale * 100)}%`;
       applyCampaignPhotoTransform();
     }
 
     function stepCampaignZoom(delta) {
-      const next = Math.min(3, Math.max(0.2, Number((campaignState.scale + delta).toFixed(2))));
+      const next = Math.max(0.25, Math.min(3, Number((campaignState.scale + delta).toFixed(2))));
       const slider = document.getElementById('campaign-zoom-slider');
       if (slider) slider.value = String(next);
       setCampaignZoom(next);
     }
 
-    function applyCampaignPhotoTransform() {
-      const photoEl = document.getElementById('campaign-user-photo-layer');
-      const stage = document.getElementById('campaign-poster-stage');
-      if (!photoEl || !stage || !campaignState.photoImg) return;
-
-      const stageW = stage.clientWidth || 360;
-      const baseW = stageW;
-      const baseH = (campaignState.photoImg.height / campaignState.photoImg.width) * baseW;
-
-      photoEl.style.width = `${baseW}px`;
-      photoEl.style.height = `${baseH}px`;
-      photoEl.style.left = `${(stageW - baseW) / 2 + campaignState.x}px`;
-      photoEl.style.top = `${(stage.clientHeight - baseH) / 2 + campaignState.y}px`;
-      photoEl.style.transform = `scale(${campaignState.scale})`;
-    }
-
-    function initCampaignStageDrag() {
-      const stage = document.getElementById('campaign-poster-stage');
-      if (!stage) return;
-
-      const onPointerDown = (e) => {
-        if (!campaignState.photoImg) return;
-        campaignState.isDragging = true;
-        campaignState.startX = e.clientX;
-        campaignState.startY = e.clientY;
-        campaignState.startPosX = campaignState.x;
-        campaignState.startPosY = campaignState.y;
-        stage.setPointerCapture?.(e.pointerId);
-      };
-
-      const onPointerMove = (e) => {
-        if (!campaignState.isDragging) return;
-        campaignState.x = campaignState.startPosX + (e.clientX - campaignState.startX);
-        campaignState.y = campaignState.startPosY + (e.clientY - campaignState.startY);
-        applyCampaignPhotoTransform();
-      };
-
-      const onPointerUp = (e) => {
-        campaignState.isDragging = false;
-        stage.releasePointerCapture?.(e.pointerId);
-      };
-
-      stage.addEventListener('pointerdown', onPointerDown);
-      stage.addEventListener('pointermove', onPointerMove);
-      stage.addEventListener('pointerup', onPointerUp);
-      stage.addEventListener('pointercancel', onPointerUp);
-    }
-
     function renderCampaignTextOverlay() {
-      const nameVal = document.getElementById('campaign-name-input')?.value.trim() || '';
-      const placeVal = document.getElementById('campaign-place-input')?.value.trim() || '';
+      const box = document.getElementById('campaign-text-overlay');
       const nameEl = document.getElementById('campaign-overlay-name');
       const placeEl = document.getElementById('campaign-overlay-place');
-      const wrapper = document.getElementById('campaign-text-overlay');
-
-      const showText = appState.settings.campaignShowTextOnFrame !== false;
-      if (wrapper) {
-        wrapper.classList.toggle('hidden', !showText);
+      if (!box) return;
+      if (appState.settings.campaignShowTextOnFrame === false) {
+        box.classList.add('hidden');
+        return;
       }
-      if (nameEl) nameEl.textContent = nameVal;
-      if (placeEl) placeEl.textContent = placeVal;
+      box.classList.remove('hidden');
+      if (nameEl) nameEl.textContent = document.getElementById('campaign-name-input')?.value || '';
+      if (placeEl) placeEl.textContent = document.getElementById('campaign-place-input')?.value || '';
     }
 
     async function downloadCampaignPoster() {
       const stage = document.getElementById('campaign-poster-stage');
-      const frameImgEl = document.getElementById('campaign-frame-overlay-img');
       if (!stage) return;
-
       const W = 1080;
       const H = 1350;
-      const stageW = stage.clientWidth || 360;
-      const stageH = stage.clientHeight || 450;
-      const ratioX = W / stageW;
-      const ratioY = H / stageH;
-
       const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#0f172a';
       ctx.fillRect(0, 0, W, H);
 
+      const stageRect = stage.getBoundingClientRect();
+      const ratio = stageRect.width > 0 ? W / stageRect.width : 1;
+
       if (campaignState.photoImg) {
-        const img = campaignState.photoImg;
-        const baseW = stageW;
-        const baseH = (img.height / img.width) * baseW;
-        const leftStage = (stageW - baseW) / 2 + campaignState.x;
-        const topStage = (stageH - baseH) / 2 + campaignState.y;
-
-        const cx = (leftStage + baseW / 2) * ratioX;
-        const cy = (topStage + baseH / 2) * ratioY;
-        const drawW = baseW * ratioX * campaignState.scale;
-        const drawH = baseH * ratioY * campaignState.scale;
-
-        ctx.drawImage(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+        const layer = document.getElementById('campaign-user-photo-layer');
+        const layerRect = layer.getBoundingClientRect();
+        const dx = (layerRect.left - stageRect.left) * ratio;
+        const dy = (layerRect.top - stageRect.top) * ratio;
+        const dw = layerRect.width * ratio;
+        const dh = layerRect.height * ratio;
+        ctx.drawImage(campaignState.photoImg, dx, dy, dw, dh);
       }
 
-      const frameSrc = frameImgEl && !frameImgEl.classList.contains('hidden') ? frameImgEl.src : '';
-      const loadedFrame = await loadImgAsync(frameSrc);
-      if (loadedFrame) {
-        ctx.drawImage(loadedFrame, 0, 0, W, H);
+      const overlayImgEl = document.getElementById('campaign-frame-overlay-img');
+      if (overlayImgEl && !overlayImgEl.classList.contains('hidden')) {
+        const frameLoaded = await loadImgAsync(overlayImgEl.src);
+        if (frameLoaded) ctx.drawImage(frameLoaded, 0, 0, W, H);
       }
 
       if (appState.settings.campaignShowTextOnFrame !== false) {
         const nameVal = document.getElementById('campaign-name-input')?.value.trim() || '';
         const placeVal = document.getElementById('campaign-place-input')?.value.trim() || '';
-        const isGroup = campaignState.mode === 'group';
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 3;
-
-        if (isGroup) {
-          ctx.textAlign = 'center';
-          if (nameVal) {
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '900 40px "Noto Sans Malayalam", sans-serif';
-            ctx.fillText(nameVal, W / 2, H * 0.818);
-          }
-          if (placeVal) {
-            ctx.fillStyle = '#FDE047';
-            ctx.font = '700 30px "Noto Sans Malayalam", sans-serif';
-            ctx.fillText(placeVal, W / 2, H * 0.854);
-          }
-        } else {
-          ctx.textAlign = 'left';
-          const textX = W * 0.415;
-          if (nameVal) {
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '900 38px "Noto Sans Malayalam", sans-serif';
-            ctx.fillText(nameVal, textX, H * 0.725);
-          }
-          if (placeVal) {
-            ctx.fillStyle = '#FDE047';
-            ctx.font = '700 28px "Noto Sans Malayalam", sans-serif';
-            ctx.fillText(placeVal, textX, H * 0.764);
-          }
-        }
-        ctx.restore();
+        ctx.textAlign = 'left';
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 40px "Noto Sans Malayalam", sans-serif';
+        ctx.fillText(nameVal, W * 0.415, H * 0.72);
+        ctx.fillStyle = '#FDE047';
+        ctx.font = '700 32px "Noto Sans Malayalam", sans-serif';
+        ctx.fillText(placeVal, W * 0.415, H * 0.765);
       }
 
       const link = document.createElement('a');
-      link.download = `Irfan-2027-Campaign-${campaignState.mode}.png`;
+      link.download = `Mehfil-e-Irfan-Campaign-${campaignState.mode}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     }
 
     // =========================================================================
-    // ADMIN PANEL AUTHENTICATION & MANAGEMENT FUNCTIONS
+    // ADMIN DASHBOARD (FULL CRUD FOR ALL TABS)
     // =========================================================================
     function verifyAdminPin(e) {
       e.preventDefault();
       const inp = document.getElementById('admin-pin-input');
-      if (!inp) return;
-      if (inp.value.trim() === String(appState.settings.adminPin || '2027')) {
+      if (inp && inp.value.trim() === String(appState.settings.adminPin || '2027')) {
         isAdminAuthenticated = true;
         inp.value = '';
         document.getElementById('admin-login-box')?.classList.add('hidden');
         document.getElementById('admin-dashboard-content')?.classList.remove('hidden');
         populateAdminForms();
+        renderAdminPhotos();
+        renderAdminReels();
+        renderAdminNoticesAndPrograms();
+        renderAdminRegistrations();
+        renderAdminItemsAndSchedule();
+        renderAdminResultsAndTeams();
         showToast('അഡ്മിൻ പാനൽ തുറന്നു!');
       } else {
         showToast('തെറ്റായ അഡ്മിൻ PIN!', true);
@@ -5867,32 +5965,26 @@
       isAdminAuthenticated = false;
       document.getElementById('admin-login-box')?.classList.remove('hidden');
       document.getElementById('admin-dashboard-content')?.classList.add('hidden');
-      showToast('അഡ്മിൻ പാനലിൽ നിന്നും ലോഗൗട്ട് ചെയ്തു.');
+      showToast('അഡ്മിൻ ലോഗൗട്ട് ചെയ്തു.');
     }
 
-    function switchAdminTab(tabName) {
-      const panels = ['general', 'photos', 'reels', 'notices-prog', 'registrations', 'items-sched', 'results'];
-      panels.forEach((p) => {
+    function switchAdminTab(tab) {
+      ['general', 'photos', 'reels', 'notices-prog', 'registrations', 'items-sched', 'results'].forEach((p) => {
         document.getElementById(`adm-panel-${p}`)?.classList.add('hidden');
       });
-      document.getElementById(`adm-panel-${tabName}`)?.classList.remove('hidden');
+      document.getElementById(`adm-panel-${tab}`)?.classList.remove('hidden');
 
       document.querySelectorAll('.adm-tab-btn').forEach((btn) => {
-        const active = btn.getAttribute('data-adm-tab') === tabName;
+        const active = btn.getAttribute('data-adm-tab') === tab;
         btn.className = active
           ? 'adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-royal-900 bg-royal-900 text-white cursor-pointer'
           : 'adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-malayalam font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer';
       });
-
-      populateAdminForms();
     }
 
     function populateAdminForms() {
       const s = appState.settings;
-      const setVal = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.value = val || '';
-      };
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
       setVal('set-slogan', s.slogan);
       setVal('set-event-title', s.eventTitle);
       setVal('set-college-name', s.collegeName);
@@ -5903,74 +5995,51 @@
       setVal('set-admin-pin', s.adminPin);
       setVal('set-marquee', Array.isArray(s.marqueeItems) ? s.marqueeItems.join(', ') : '');
 
-      const campTextChk = document.getElementById('set-campaign-show-text');
-      if (campTextChk) campTextChk.checked = s.campaignShowTextOnFrame !== false;
-      const selfieTextChk = document.getElementById('set-selfie-show-text');
-      if (selfieTextChk) selfieTextChk.checked = s.selfieShowTextOnFrame !== false;
-      const winnerTextChk = document.getElementById('set-winner-show-text');
-      if (winnerTextChk) winnerTextChk.checked = s.winnerShowTextOnFrame !== false;
-
-      const campusPrev = document.getElementById('preview-campusPhoto');
-      if (campusPrev && s.campusPhoto) campusPrev.src = s.campusPhoto;
+      const campPrev = document.getElementById('preview-campusPhoto');
+      if (campPrev && s.campusPhoto) campPrev.src = s.campusPhoto;
 
       ['campaignFrame', 'campaignGroupFrame', 'selfieFrame', 'winnerFrame'].forEach((key) => {
         const prev = document.getElementById(`preview-${key}`);
         const ph = document.getElementById(`placeholder-${key}`);
-        if (s[key]) {
-          if (prev) {
-            prev.src = s[key];
-            prev.classList.remove('hidden');
-          }
+        if (prev && s[key]) {
+          prev.src = s[key];
+          prev.classList.remove('hidden');
           ph?.classList.add('hidden');
-        } else {
-          prev?.classList.add('hidden');
+        } else if (prev) {
+          prev.classList.add('hidden');
           ph?.classList.remove('hidden');
         }
       });
 
-      updateRegistrationAccessUI();
-      renderAdminPhotos();
-      renderAdminReels();
-      renderAdminNoticesAndPrograms();
-      renderAdminRegistrations();
-      renderAdminItemsAndSchedule();
-      renderAdminResultsAndTeams();
+      const cChk = document.getElementById('set-campaign-show-text');
+      const sChk = document.getElementById('set-selfie-show-text');
+      const wChk = document.getElementById('set-winner-show-text');
+      if (cChk) cChk.checked = s.campaignShowTextOnFrame !== false;
+      if (sChk) sChk.checked = s.selfieShowTextOnFrame !== false;
+      if (wChk) wChk.checked = s.winnerShowTextOnFrame !== false;
     }
 
     async function saveGeneralSettings(e) {
       e.preventDefault();
       const marqueeRaw = document.getElementById('set-marquee')?.value || '';
-      const marqueeItems = marqueeRaw.split(',').map((x) => x.trim()).filter(Boolean);
-      const newPin = document.getElementById('set-admin-pin')?.value.trim() || appState.settings.adminPin || '2027';
-
       const payload = {
-        slogan: document.getElementById('set-slogan')?.value.trim() || appState.settings.slogan,
-        eventTitle: document.getElementById('set-event-title')?.value.trim() || appState.settings.eventTitle,
-        collegeName: document.getElementById('set-college-name')?.value.trim() || appState.settings.collegeName,
-        collegePlace: document.getElementById('set-college-place')?.value.trim() || appState.settings.collegePlace,
-        dateMonth: document.getElementById('set-date-month')?.value.trim() || appState.settings.dateMonth,
-        countdownTarget: document.getElementById('set-countdown')?.value || appState.settings.countdownTarget,
-        venueLine: document.getElementById('set-venue-line')?.value.trim() || appState.settings.venueLine,
-        adminPin: newPin,
-        marqueeItems,
-        campaignShowTextOnFrame: Boolean(document.getElementById('set-campaign-show-text')?.checked),
-        selfieShowTextOnFrame: Boolean(document.getElementById('set-selfie-show-text')?.checked),
-        winnerShowTextOnFrame: Boolean(document.getElementById('set-winner-show-text')?.checked),
-        leftLogo: deleteField(),
-        rightLogo: deleteField(),
-        campusPhoto: deleteField(),
-        mehfilLogo: deleteField(),
-        footerLogo: deleteField(),
-        campaignFrame: deleteField(),
-        campaignGroupFrame: deleteField(),
-        selfieFrame: deleteField(),
-        winnerFrame: deleteField(),
+        slogan: document.getElementById('set-slogan')?.value.trim() || defaultState.settings.slogan,
+        eventTitle: document.getElementById('set-event-title')?.value.trim() || defaultState.settings.eventTitle,
+        collegeName: document.getElementById('set-college-name')?.value.trim() || defaultState.settings.collegeName,
+        collegePlace: document.getElementById('set-college-place')?.value.trim() || defaultState.settings.collegePlace,
+        dateMonth: document.getElementById('set-date-month')?.value.trim() || defaultState.settings.dateMonth,
+        countdownTarget: document.getElementById('set-countdown')?.value || defaultState.settings.countdownTarget,
+        venueLine: document.getElementById('set-venue-line')?.value.trim() || defaultState.settings.venueLine,
+        adminPin: document.getElementById('set-admin-pin')?.value.trim() || '2027',
+        marqueeItems: marqueeRaw.split(',').map((x) => x.trim()).filter(Boolean),
+        campaignShowTextOnFrame: document.getElementById('set-campaign-show-text')?.checked !== false,
+        selfieShowTextOnFrame: document.getElementById('set-selfie-show-text')?.checked !== false,
+        winnerShowTextOnFrame: document.getElementById('set-winner-show-text')?.checked !== false,
         updatedAt: serverTimestamp()
       };
-
       try {
         await setDoc(doc(db, 'sammeelanam_settings', 'general'), payload, { merge: true });
-        showToast('പൊതുവിവരങ്ങൾ Firestore-ലേക്ക് സേവ് ചെയ്തു!');
+        showToast('പൊതുവിവരങ്ങൾ സേവ് ചെയ്തു!');
       } catch (err) {
         console.error(err);
         showToast('സേവ് ചെയ്യുന്നതിൽ പിശക്!', true);
@@ -5981,36 +6050,21 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const preservePng = ['leftLogo', 'rightLogo', 'mehfilLogo', 'footerLogo'].includes(assetKey);
-        const dataUrl = await compressImageFile(file, 960, 0.85, preservePng);
-        await setDoc(doc(db, 'sammeelanam_assets', assetKey), {
-          dataUrl,
-          updatedAt: serverTimestamp()
-        });
-        assetCache[assetKey] = dataUrl;
-        appState.settings[assetKey] = dataUrl;
-        syncAllUI();
-        if (isAdminAuthenticated) populateAdminForms();
-        showToast('ചിത്രം വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!');
+        const dataUrl = await compressImageFile(file, 1100, 0.85, file.type === 'image/png' || file.type === 'image/webp');
+        await setDoc(doc(db, 'sammeelanam_assets', assetKey), { dataUrl, updatedAt: serverTimestamp() });
+        showToast('ചിത്രം അപ്‌ലോഡ് ചെയ്തു!');
       } catch (err) {
         console.error(err);
         showToast('ചിത്രം അപ്‌ലോഡ് ചെയ്യുന്നതിൽ പിശക്!', true);
       }
     }
 
-    async function uploadPosterTemplate(e, assetKey) {
+    async function uploadPosterTemplate(e, frameKey) {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const dataUrl = await compressImageFile(file, 1080, 0.88, true);
-        await setDoc(doc(db, 'sammeelanam_assets', assetKey), {
-          dataUrl,
-          updatedAt: serverTimestamp()
-        });
-        assetCache[assetKey] = dataUrl;
-        appState.settings[assetKey] = dataUrl;
-        renderCampaignPoster();
-        if (isAdminAuthenticated) populateAdminForms();
+        const dataUrl = await compressImageFile(file, 1200, 0.9, true);
+        await setDoc(doc(db, 'sammeelanam_assets', frameKey), { dataUrl, updatedAt: serverTimestamp() });
         showToast('പോസ്റ്റർ ഫ്രെയിം അപ്‌ലോഡ് ചെയ്തു!');
       } catch (err) {
         console.error(err);
@@ -6018,48 +6072,30 @@
       }
     }
 
-    async function resetCampusPhoto() {
+    async function resetAssetFrame(key) {
       try {
-        await deleteDoc(doc(db, 'sammeelanam_assets', 'campusPhoto'));
-        delete assetCache.campusPhoto;
-        appState.settings.campusPhoto = '';
-        const cImg = document.getElementById('hero-campus-photo');
-        const prev = document.getElementById('preview-campusPhoto');
-        if (cImg) cImg.src = 'images (3)_4.png';
-        if (prev) prev.src = 'images (3)_4.png';
-        showToast('കോളേജ് ഫോട്ടോ Reset ചെയ്തു!');
+        await deleteDoc(doc(db, 'sammeelanam_assets', key));
+        showToast('Default ഫ്രെയിമിലേക്ക് മാറ്റി!');
       } catch (err) {
         console.error(err);
-        showToast('Reset ചെയ്യുന്നതിൽ പിശക്!', true);
       }
     }
 
-    async function resetFooterLogo() {
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_assets', 'footerLogo'));
-        delete assetCache.footerLogo;
-        appState.settings.footerLogo = '';
-        const fImg = document.getElementById('footer-irfan-logo');
-        if (fImg) fImg.src = 'irfan2027_4.png';
-        showToast('ഫൂട്ടർ ഇമേജ് Reset ചെയ്തു!');
-      } catch (err) {
-        console.error(err);
-        showToast('Reset ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
-    }
+    function resetCampusPhoto() { resetAssetFrame('campusPhoto'); }
+    function resetFooterLogo() { resetAssetFrame('footerLogo'); }
 
-    async function resetAssetFrame(assetKey) {
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_assets', assetKey));
-        delete assetCache[assetKey];
-        appState.settings[assetKey] = '';
-        renderCampaignPoster();
-        if (isAdminAuthenticated) populateAdminForms();
-        showToast('ഫ്രെയിം Default ആക്കി മാറ്റി!');
-      } catch (err) {
-        console.error(err);
-        showToast('Reset ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
+    function renderAdminPhotos() {
+      const list = document.getElementById('admin-photos-list');
+      if (!list) return;
+      list.innerHTML = appState.photos.map((p) => `
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 text-xs">
+          <img src="${escapeHtml(p.url)}" class="w-full h-24 object-cover" />
+          <div class="p-2 flex items-center justify-between gap-1">
+            <span class="font-malayalam font-bold truncate">${escapeHtml(p.caption)}</span>
+            <button type="button" onclick="deleteGalleryPhoto('${escapeHtml(p.id)}')" class="text-rose-600 hover:text-rose-800 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
     }
 
     async function addGalleryPhoto(e) {
@@ -6067,118 +6103,73 @@
       const caption = document.getElementById('adm-photo-caption')?.value.trim();
       const category = document.getElementById('adm-photo-cat')?.value || 'Campus';
       const file = document.getElementById('adm-photo-file')?.files?.[0];
-      if (!file) return;
-
+      if (!caption || !file) return;
       try {
-        const url = await compressImageFile(file, 900, 0.8, false);
-        await addDoc(collection(db, 'sammeelanam_gallery'), {
-          caption,
-          category,
-          url,
-          createdAt: serverTimestamp()
-        });
+        const url = await compressImageFile(file, 1000, 0.82);
+        await addDoc(collection(db, 'sammeelanam_gallery'), { caption, category, url, createdAt: serverTimestamp() });
         e.target.reset();
         showToast('ഫോട്ടോ ഗ്യാലറിയിലേക്ക് ചേർത്തു!');
       } catch (err) {
         console.error(err);
-        showToast('ഫോട്ടോ ചേർക്കുന്നതിൽ പിശക്!', true);
+        showToast('ഫോട്ടോ അപ്‌ലോഡ് പിശക്!', true);
       }
-    }
-
-    function renderAdminPhotos() {
-      const list = document.getElementById('admin-photos-list');
-      if (!list) return;
-      list.innerHTML = appState.photos.map((p) => `
-        <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col justify-between">
-          <img src="${escapeHtml(p.url)}" alt="" class="w-full h-24 object-cover" />
-          <div class="p-2 space-y-1">
-            <p class="font-malayalam font-bold text-[11px] truncate">${escapeHtml(p.caption)}</p>
-            <button type="button" onclick="deleteGalleryPhoto('${escapeHtml(p.id)}')" class="w-full py-1 rounded bg-rose-600 text-white text-[10px] font-malayalam font-bold cursor-pointer">നീക്കം ചെയ്യുക</button>
-          </div>
-        </div>
-      `).join('');
     }
 
     async function deleteGalleryPhoto(id) {
-      if (!(await customConfirm('ഈ ഫോട്ടോ ഗ്യാലറിയിൽ നിന്നും നീക്കം ചെയ്യണോ?'))) return;
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_gallery', id));
-        appState.photos = appState.photos.filter((p) => p.id !== id);
-        renderPublicGallery();
-        renderAdminPhotos();
-        showToast('ഫോട്ടോ നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
-    }
-
-    async function addReelItem(e) {
-      e.preventDefault();
-      const title = document.getElementById('adm-reel-title')?.value.trim();
-      const duration = document.getElementById('adm-reel-duration')?.value.trim() || '0:45';
-      const linkUrl = document.getElementById('adm-reel-url')?.value.trim();
-      const file = document.getElementById('adm-reel-file')?.files?.[0];
-
-      let finalUrl = linkUrl || '';
-      if (file) {
-        if (file.size > 760 * 1024) {
-          showToast('വീഡിയോ ഫയൽ 750KB-യിൽ താഴെയായിരിക്കണം (അല്ലെങ്കിൽ YouTube/Instagram ലിങ്ക് നൽകുക).', true);
-          return;
-        }
-        finalUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-
-      if (!finalUrl) {
-        showToast('വീഡിയോ ലിങ്ക് നൽകുക അല്ലെങ്കിൽ വീഡിയോ ഫയൽ തിരഞ്ഞെടുക്കുക!', true);
-        return;
-      }
-
-      try {
-        await addDoc(collection(db, 'sammeelanam_reels'), {
-          title,
-          duration,
-          url: finalUrl,
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        showToast('റീൽസ് വീഡിയോ ചേർത്തു!');
-      } catch (err) {
-        console.error(err);
-        showToast('റീൽസ് ചേർക്കുന്നതിൽ പിശക്!', true);
-      }
+      if (!(await customConfirm('ഈ ഫോട്ടോ നീക്കം ചെയ്യണമോ?'))) return;
+      await deleteDoc(doc(db, 'sammeelanam_gallery', id));
+      showToast('ഫോട്ടോ നീക്കം ചെയ്തു.');
     }
 
     function renderAdminReels() {
       const list = document.getElementById('admin-reels-list');
       if (!list) return;
       list.innerHTML = appState.reels.map((r) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
           <div class="min-w-0">
-            <h5 class="font-malayalam font-bold text-xs text-royal-950 truncate">${escapeHtml(r.title)}</h5>
-            <p class="font-poppins text-[10px] text-slate-500 truncate">${escapeHtml(r.duration || '')} • ${String(r.url || '').startsWith('data:') ? 'Uploaded Video' : escapeHtml(r.url)}</p>
+            <strong class="block truncate">${escapeHtml(r.title)}</strong>
+            <span class="text-[11px] text-slate-500 font-poppins">${escapeHtml(r.duration || '')}</span>
           </div>
-          <button type="button" onclick="deleteReelItem('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-malayalam font-bold shrink-0 cursor-pointer">ഡിലീറ്റ്</button>
+          <button type="button" onclick="deleteReelItem('${escapeHtml(r.id)}')" class="text-rose-600 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
         </div>
       `).join('');
     }
 
+    async function addReelItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('adm-reel-title')?.value.trim();
+      const duration = document.getElementById('adm-reel-duration')?.value.trim();
+      const url = document.getElementById('adm-reel-url')?.value.trim();
+      if (!title) return;
+      await addDoc(collection(db, 'sammeelanam_reels'), { title, duration, url, createdAt: serverTimestamp() });
+      e.target.reset();
+      showToast('റീൽസ് വീഡിയോ ചേർത്തു!');
+    }
+
     async function deleteReelItem(id) {
-      if (!(await customConfirm('ഈ റീൽസ് വീഡിയോ നീക്കം ചെയ്യണോ?'))) return;
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_reels', id));
-        appState.reels = appState.reels.filter((r) => r.id !== id);
-        renderPublicReels();
-        renderAdminReels();
-        showToast('വീഡിയോ നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
+      if (!(await customConfirm('ഈ റീൽസ് നീക്കം ചെയ്യണമോ?'))) return;
+      await deleteDoc(doc(db, 'sammeelanam_reels', id));
+      showToast('റീൽസ് നീക്കം ചെയ്തു.');
+    }
+
+    function renderAdminNoticesAndPrograms() {
+      const nEl = document.getElementById('admin-notices-list');
+      if (nEl) {
+        nEl.innerHTML = appState.notices.map((n) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
+            <strong class="truncate">${escapeHtml(n.title)}</strong>
+            <button type="button" onclick="deleteNoticeItem('${escapeHtml(n.id)}')" class="text-rose-600 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+      }
+      const dpEl = document.getElementById('admin-day-programs-list');
+      if (dpEl) {
+        dpEl.innerHTML = appState.dayPrograms.map((d) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
+            <span class="truncate"><strong>${escapeHtml(d.day)}:</strong> ${escapeHtml(d.title)}</span>
+            <button type="button" onclick="deleteDayProgramItem('${escapeHtml(d.id)}')" class="text-rose-600 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
       }
     }
 
@@ -6187,36 +6178,15 @@
       const title = document.getElementById('adm-notice-title')?.value.trim();
       const date = document.getElementById('adm-notice-date')?.value.trim();
       const body = document.getElementById('adm-notice-body')?.value.trim();
-      const important = Boolean(document.getElementById('adm-notice-important')?.checked);
-
-      try {
-        await addDoc(collection(db, 'sammeelanam_notices'), {
-          title,
-          date,
-          body,
-          important,
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        showToast('പുതിയ നോട്ടീസ് പ്രസിദ്ധീകരിച്ചു!');
-      } catch (err) {
-        console.error(err);
-        showToast('നോട്ടീസ് ചേർക്കുന്നതിൽ പിശക്!', true);
-      }
+      const important = document.getElementById('adm-notice-important')?.checked || false;
+      await addDoc(collection(db, 'sammeelanam_notices'), { title, date, body, important, createdAt: serverTimestamp() });
+      e.target.reset();
+      showToast('നോട്ടീസ് പ്രസിദ്ധീകരിച്ചു!');
     }
 
     async function deleteNoticeItem(id) {
-      if (!(await customConfirm('ഈ നോട്ടീസ് നീക്കം ചെയ്യണോ?'))) return;
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_notices', id));
-        appState.notices = appState.notices.filter((n) => n.id !== id);
-        renderPublicNoticesAndPrograms();
-        renderAdminNoticesAndPrograms();
-        showToast('നോട്ടീസ് നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
+      await deleteDoc(doc(db, 'sammeelanam_notices', id));
+      showToast('നോട്ടീസ് നീക്കം ചെയ്തു.');
     }
 
     async function addDayProgramItem(e) {
@@ -6225,64 +6195,14 @@
       const time = document.getElementById('adm-dp-time')?.value.trim();
       const title = document.getElementById('adm-dp-title')?.value.trim();
       const venue = document.getElementById('adm-dp-venue')?.value.trim();
-
-      try {
-        await addDoc(collection(db, 'sammeelanam_day_programs'), {
-          day,
-          time,
-          title,
-          venue,
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        showToast('ഡേ പ്രോഗ്രാം ചേർത്തു!');
-      } catch (err) {
-        console.error(err);
-        showToast('പ്രോഗ്രാം ചേർക്കുന്നതിൽ പിശക്!', true);
-      }
+      await addDoc(collection(db, 'sammeelanam_day_programs'), { day, time, title, venue, createdAt: serverTimestamp() });
+      e.target.reset();
+      showToast('ഡേ പ്രോഗ്രാം ചേർത്തു!');
     }
 
     async function deleteDayProgramItem(id) {
-      if (!(await customConfirm('ഈ ഡേ പ്രോഗ്രാം നീക്കം ചെയ്യണോ?'))) return;
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_day_programs', id));
-        appState.dayPrograms = appState.dayPrograms.filter((dp) => dp.id !== id);
-        renderPublicNoticesAndPrograms();
-        renderAdminNoticesAndPrograms();
-        showToast('ഡേ പ്രോഗ്രാം നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
-    }
-
-    function renderAdminNoticesAndPrograms() {
-      const nList = document.getElementById('admin-notices-list');
-      const dpList = document.getElementById('admin-day-programs-list');
-
-      if (nList) {
-        nList.innerHTML = appState.notices.map((n) => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
-            <div class="min-w-0">
-              <strong class="block truncate text-royal-950">${escapeHtml(n.title)}</strong>
-              <span class="text-[11px] text-slate-500">${escapeHtml(n.date)}</span>
-            </div>
-            <button type="button" onclick="deleteNoticeItem('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">നീക്കം ചെയ്യുക</button>
-          </div>
-        `).join('');
-      }
-
-      if (dpList) {
-        dpList.innerHTML = appState.dayPrograms.map((dp) => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
-            <div class="min-w-0">
-              <strong class="block truncate text-royal-950">${escapeHtml(dp.day)} • ${escapeHtml(dp.time)} — ${escapeHtml(dp.title)}</strong>
-              <span class="text-[11px] text-slate-500">${escapeHtml(dp.venue)}</span>
-            </div>
-            <button type="button" onclick="deleteDayProgramItem('${escapeHtml(dp.id)}')" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">നീക്കം ചെയ്യുക</button>
-          </div>
-        `).join('');
-      }
+      await deleteDoc(doc(db, 'sammeelanam_day_programs', id));
+      showToast('ഡേ പ്രോഗ്രാം നീക്കം ചെയ്തു.');
     }
 
     function renderAdminRegistrations() {
@@ -6290,90 +6210,65 @@
       const listEl = document.getElementById('admin-registrations-list');
       if (countEl) countEl.textContent = String(appState.registrations.length);
       if (!listEl) return;
-
-      if (!appState.registrations.length) {
-        listEl.innerHTML = '<p class="text-center font-malayalam text-xs text-slate-500 py-4">രജിസ്ട്രേഷനുകൾ ഒന്നും തന്നെയില്ല.</p>';
-        return;
-      }
-
       listEl.innerHTML = appState.registrations.map((r) => `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
           <div class="min-w-0">
-            <strong class="text-royal-950">${escapeHtml(r.name)}</strong> <span class="font-poppins text-[10px] text-slate-500">(${escapeHtml(r.id)})</span>
-            ${r.institution ? `<p class="font-poppins font-bold text-[10px] text-royal-800 truncate">${escapeHtml(r.institution)}</p>` : ''}
-            <p class="text-[11px] text-slate-600 truncate">${escapeHtml(r.place)} • ${escapeHtml(r.category)} • <strong class="text-emerald-700">${escapeHtml(r.team)}</strong></p>
+            <strong>${escapeHtml(r.name)}</strong> <span class="font-poppins font-bold text-emerald-700">(${escapeHtml(r.id)})</span>
+            <p class="text-[11px] text-slate-600 truncate">${escapeHtml(r.institution || '')} • ${escapeHtml(r.team)} • ${(r.items || []).length} ഇനങ്ങൾ</p>
           </div>
-          <button type="button" onclick="deleteRegistration('${escapeHtml(r.docId)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">ഡിലീറ്റ്</button>
+          <button type="button" onclick="deleteRegistration('${escapeHtml(r.docId)}')" class="text-rose-600 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
         </div>
       `).join('');
     }
 
     async function deleteRegistration(docId) {
-      if (!(await customConfirm('ഈ രജിസ്ട്രേഷൻ നീക്കം ചെയ്യണോ?'))) return;
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_registrations', docId));
-        appState.registrations = appState.registrations.filter((r) => r.docId !== docId);
-        renderAdminRegistrations();
-        renderStandings();
-        showToast('രജിസ്ട്രേഷൻ നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
+      if (!(await customConfirm('ഈ രജിസ്ട്രേഷൻ നീക്കം ചെയ്യണമോ?'))) return;
+      await deleteDoc(doc(db, 'sammeelanam_registrations', docId));
+      showToast('രജിസ്ട്രേഷൻ നീക്കം ചെയ്തു.');
     }
 
     async function deleteAllTestData() {
-      const confirmed = await customConfirm('മുന്നറിയിപ്പ്: ഇതുവരെയുള്ള മുഴുവൻ ടെസ്റ്റ് രജിസ്ട്രേഷനുകളും പോയിന്റുകളും മത്സര ഫലങ്ങളും പൂർണ്ണമായി നീക്കം ചെയ്യണോ? (ഗ്യാലറി ഫോട്ടോകളും ഫ്രെയിമുകളും സുരക്ഷിതമായി നിലനിൽക്കും)');
-      if (!confirmed) return;
-
-      try {
-        const regSnap = await getDocs(collection(db, 'sammeelanam_registrations'));
-        for (const d of regSnap.docs) {
-          await deleteDoc(doc(db, 'sammeelanam_registrations', d.id));
-        }
-        const resSnap = await getDocs(collection(db, 'sammeelanam_results'));
-        for (const d of resSnap.docs) {
-          await deleteDoc(doc(db, 'sammeelanam_results', d.id));
-        }
-
-        await setDoc(
-          doc(db, 'sammeelanam_settings', 'general'),
-          { dataCleared: true, updatedAt: serverTimestamp() },
-          { merge: true }
-        );
-
-        appState.settings.dataCleared = true;
-        appState.registrations = [];
-        appState.results = [];
-        renderAdminRegistrations();
-        renderAdminResultsAndTeams();
-        renderStandings();
-        showToast('എല്ലാ ടെസ്റ്റ് ഡാറ്റയും വിജയകരമായി നീക്കം ചെയ്തു!');
-      } catch (err) {
-        console.error(err);
-        showToast('ടെസ്റ്റ് ഡാറ്റ നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
+      if (!(await customConfirm('മുഴുവൻ ടെസ്റ്റ് രജിസ്ട്രേഷനുകളും മത്സര ഫലങ്ങളും നീക്കം ചെയ്യണമോ?'))) return;
+      const regSnap = await getDocs(collection(db, 'sammeelanam_registrations'));
+      for (const d of regSnap.docs) await deleteDoc(d.ref);
+      const resSnap = await getDocs(collection(db, 'sammeelanam_results'));
+      for (const d of resSnap.docs) await deleteDoc(d.ref);
+      await setDoc(doc(db, 'sammeelanam_settings', 'general'), { dataCleared: true }, { merge: true });
+      showToast('എല്ലാ ടെസ്റ്റ് ഡാറ്റയും നീക്കം ചെയ്തു!');
     }
 
     function exportRegistrationsCsv() {
-      const headers = ['ID', 'Institution', 'Name', 'Place', 'Category', 'Team', 'Items'];
-      const rows = appState.registrations.map((r) => [
-        r.id,
-        r.institution || '',
-        r.name,
-        r.place,
-        r.category,
-        r.team,
-        (r.items || []).join(' | ')
-      ]);
-      const csv = [headers, ...rows]
-        .map((row) => row.map((cell) => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'Mehfil-e-Irfan-Registrations.csv';
-      link.click();
+      const headers = ['RegID', 'Institution', 'Name', 'Place', 'Category', 'Team', 'Items'];
+      const lines = [headers.join(',')];
+      appState.registrations.forEach((r) => {
+        lines.push([r.id, r.institution || '', r.name, r.place, r.category, r.team, (r.items || []).join(' | ')].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Mehfil-e-Irfan-Registrations.csv';
+      a.click();
+    }
+
+    function renderAdminItemsAndSchedule() {
+      const iEl = document.getElementById('admin-items-list');
+      if (iEl) {
+        iEl.innerHTML = appState.items.map((it) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
+            <span class="truncate"><strong>${escapeHtml(it.code)}</strong>: ${escapeHtml(it.name)} (${escapeHtml(it.category)})</span>
+            <button type="button" onclick="deleteCompetitionItem('${escapeHtml(it.id)}')" class="text-rose-600 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+      }
+      const sEl = document.getElementById('admin-schedule-list');
+      if (sEl) {
+        sEl.innerHTML = appState.schedule.map((s) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
+            <span class="truncate"><strong>${escapeHtml(s.date)} ${escapeHtml(s.time)}:</strong> ${escapeHtml(s.item)}</span>
+            <button type="button" onclick="deleteScheduleSlot('${escapeHtml(s.id)}')" class="text-rose-600 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+      }
     }
 
     async function addCompetitionItem(e) {
@@ -6382,41 +6277,16 @@
       const name = document.getElementById('adm-item-name')?.value.trim();
       const category = document.getElementById('adm-item-cat')?.value;
       const stageType = document.getElementById('adm-item-stage-type')?.value;
-      const groupType = document.getElementById('adm-item-group-type')?.value || 'Single';
-      const rawRule = document.getElementById('adm-item-rule')?.value.trim();
-      const rule = groupType === 'Group' && !rawRule.toLowerCase().includes('group')
-        ? `${rawRule} (Group)`
-        : rawRule;
-
-      try {
-        await addDoc(collection(db, 'sammeelanam_items'), {
-          code,
-          name,
-          category,
-          stageType,
-          rule,
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        showToast('പുതിയ മത്സര ഇനം ചേർത്തു!');
-      } catch (err) {
-        console.error(err);
-        showToast('മത്സര ഇനം ചേർക്കുന്നതിൽ പിശക്!', true);
-      }
+      const isGroup = document.getElementById('adm-item-group-type')?.value === 'Group';
+      const rule = document.getElementById('adm-item-rule')?.value.trim();
+      await addDoc(collection(db, 'sammeelanam_items'), { code, name, category, stageType, isGroup, rule });
+      e.target.reset();
+      showToast('പുതിയ മത്സര ഇനം ചേർത്തു!');
     }
 
     async function deleteCompetitionItem(id) {
-      if (!(await customConfirm('ഈ മത്സര ഇനം നീക്കം ചെയ്യണോ?'))) return;
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_items', id));
-        appState.items = appState.items.filter((it) => it.id !== id);
-        renderPublicItems();
-        renderAdminItemsAndSchedule();
-        showToast('മത്സര ഇനം നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
+      await deleteDoc(doc(db, 'sammeelanam_items', id));
+      showToast('മത്സര ഇനം നീക്കം ചെയ്തു.');
     }
 
     async function addScheduleSlot(e) {
@@ -6426,56 +6296,32 @@
       const item = document.getElementById('adm-sched-item')?.value.trim();
       const stage = document.getElementById('adm-sched-stage')?.value.trim();
       const status = document.getElementById('adm-sched-status')?.value;
-
-      try {
-        await addDoc(collection(db, 'sammeelanam_schedules'), {
-          date,
-          time,
-          item,
-          stage,
-          status,
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        showToast('മത്സര സമയം ചേർത്തു!');
-      } catch (err) {
-        console.error(err);
-        showToast('ഷെഡ്യൂൾ ചേർക്കുന്നതിൽ പിശക്!', true);
-      }
+      await addDoc(collection(db, 'sammeelanam_schedules'), { date, time, item, stage, status });
+      e.target.reset();
+      showToast('ഷെഡ്യൂൾ ചേർത്തു!');
     }
 
     async function deleteScheduleSlot(id) {
-      if (!(await customConfirm('ഈ ഷെഡ്യൂൾ നീക്കം ചെയ്യണോ?'))) return;
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_schedules', id));
-        appState.schedule = appState.schedule.filter((s) => s.id !== id);
-        renderPublicSchedule();
-        renderAdminItemsAndSchedule();
-        showToast('ഷെഡ്യൂൾ നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
+      await deleteDoc(doc(db, 'sammeelanam_schedules', id));
+      showToast('ഷെഡ്യൂൾ നീക്കം ചെയ്തു.');
     }
 
-    function renderAdminItemsAndSchedule() {
-      const iList = document.getElementById('admin-items-list');
-      const sList = document.getElementById('admin-schedule-list');
-
-      if (iList) {
-        iList.innerHTML = appState.items.map((it) => `
-          <div class="p-2 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
-            <span class="truncate"><strong>${escapeHtml(it.code)}</strong> • ${escapeHtml(it.name)} (${escapeHtml(it.category)})</span>
-            <button type="button" onclick="deleteCompetitionItem('${escapeHtml(it.id)}')" class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">നീക്കം</button>
-          </div>
+    function renderAdminResultsAndTeams() {
+      const chips = document.getElementById('admin-teams-chips');
+      if (chips) {
+        chips.innerHTML = appState.teams.map((t) => `
+          <span class="px-3 py-1 rounded-full bg-white border border-amber-300 text-xs font-malayalam font-bold inline-flex items-center gap-1.5">
+            ${escapeHtml(t)}
+            <button type="button" onclick="removeTeamWing('${escapeHtml(t)}')" class="text-rose-600 cursor-pointer">&times;</button>
+          </span>
         `).join('');
       }
-
-      if (sList) {
-        sList.innerHTML = appState.schedule.map((s) => `
+      const rEl = document.getElementById('admin-results-list');
+      if (rEl) {
+        rEl.innerHTML = appState.results.map((r) => `
           <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
-            <span class="truncate"><strong>${escapeHtml(s.date)} ${escapeHtml(s.time)}</strong> — ${escapeHtml(s.item)}</span>
-            <button type="button" onclick="deleteScheduleSlot('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">നീക്കം</button>
+            <span class="truncate"><strong>${escapeHtml(r.itemName)}</strong> — 1st: ${escapeHtml(r.first?.name || '')}</span>
+            <button type="button" onclick="deleteItemResult('${escapeHtml(r.id)}')" class="text-rose-600 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
           </div>
         `).join('');
       }
@@ -6483,59 +6329,26 @@
 
     async function addTeamWing() {
       const inp = document.getElementById('new-team-name');
-      const name = inp?.value.trim();
-      if (!name) return;
-      if (appState.teams.includes(name)) {
-        showToast('ഈ ടീം ഇതിനകം നിലവിലുണ്ട്!', true);
-        return;
-      }
-      const nextTeams = [...appState.teams, name];
-      try {
-        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { teams: nextTeams }, { merge: true });
-        appState.teams = nextTeams;
-        inp.value = '';
-        syncAllUI();
-        renderAdminResultsAndTeams();
-        showToast('പുതിയ ടീം ചേർത്തു!');
-      } catch (err) {
-        console.error(err);
-        showToast('ടീം ചേർക്കുന്നതിൽ പിശക്!', true);
-      }
+      const val = inp?.value.trim();
+      if (!val || appState.teams.includes(val)) return;
+      const nextTeams = [...appState.teams, val];
+      await setDoc(doc(db, 'sammeelanam_settings', 'general'), { teams: nextTeams }, { merge: true });
+      inp.value = '';
+      showToast('പുതിയ ടീം ചേർത്തു!');
     }
 
     async function removeTeamWing(teamName) {
-      if (appState.teams.length <= 1) {
-        showToast('കുറഞ്ഞത് ഒരു ടീമെങ്കിലും നിലനിർത്തണം!', true);
-        return;
-      }
+      if (!(await customConfirm(`"${teamName}" നീക്കം ചെയ്യണമോ?`))) return;
       const nextTeams = appState.teams.filter((t) => t !== teamName);
-      try {
-        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { teams: nextTeams }, { merge: true });
-        appState.teams = nextTeams;
-        syncAllUI();
-        renderAdminResultsAndTeams();
-        showToast('ടീം നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
+      await setDoc(doc(db, 'sammeelanam_settings', 'general'), { teams: nextTeams }, { merge: true });
+      showToast('ടീം നീക്കം ചെയ്തു.');
     }
 
     function syncManualResultPointType() {
-      const itemName = (document.getElementById('res-item-name')?.value || '').trim();
-      const category = document.getElementById('res-item-cat')?.value || '';
-      const typeSel = document.getElementById('res-item-type');
-      if (!typeSel) return;
-
-      const matchedItem = appState.items.find((it) =>
-        itemName.includes(it.name) && (!category || it.category === category)
-      ) || appState.items.find((it) => itemName.includes(it.name));
-
-      const isGrp = matchedItem
-        ? isGroupItem(matchedItem)
-        : isGroupItem({ name: itemName, rule: itemName });
-
-      typeSel.value = isGrp ? 'Group' : 'Single';
+      const name = document.getElementById('res-item-name')?.value || '';
+      const isGrp = isGroupItem({ name, rule: name });
+      const sel = document.getElementById('res-item-type');
+      if (sel) sel.value = isGrp ? 'Group' : 'Single';
       updateManualResultPointLabels();
     }
 
@@ -6553,83 +6366,50 @@
       e.preventDefault();
       const itemName = document.getElementById('res-item-name')?.value.trim();
       const category = document.getElementById('res-item-cat')?.value;
-      const isGrp = document.getElementById('res-item-type')?.value === 'Group';
-      const scale = isGrp ? [10, 6, 2] : [5, 3, 1];
-      const fName = document.getElementById('res-1-name')?.value.trim();
-      const fTeam = document.getElementById('res-1-team')?.value;
-      const sName = document.getElementById('res-2-name')?.value.trim();
-      const sTeam = document.getElementById('res-2-team')?.value;
-      const tName = document.getElementById('res-3-name')?.value.trim();
-      const tTeam = document.getElementById('res-3-team')?.value;
+      const isGroup = document.getElementById('res-item-type')?.value === 'Group';
+      const scale = isGroup ? [10, 6, 2] : [5, 3, 1];
 
-      try {
-        await addDoc(collection(db, 'sammeelanam_results'), {
-          itemName,
-          category,
-          isGroup: isGrp,
-          first: fName ? { name: fName, team: fTeam, pts: scale[0] } : null,
-          second: sName ? { name: sName, team: sTeam, pts: scale[1] } : null,
-          third: tName ? { name: tName, team: tTeam, pts: scale[2] } : null,
-          publishedAtMs: Date.now(),
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        updateManualResultPointLabels();
-        showToast(
-          isGrp
-            ? 'ഗ്രൂപ്പ് മത്സര ഫലം (10, 6, 2 പോയിന്റ്) പ്രസിദ്ധീകരിച്ചു!'
-            : 'സിംഗിൾ മത്സര ഫലം (5, 3, 1 പോയിന്റ്) പ്രസിദ്ധീകരിച്ചു!'
-        );
-      } catch (err) {
-        console.error(err);
-        showToast('ഫലം പ്രസിദ്ധീകരിക്കുന്നതിൽ പിശക്!', true);
-      }
+      const n1 = document.getElementById('res-1-name')?.value.trim();
+      const t1 = document.getElementById('res-1-team')?.value;
+      const n2 = document.getElementById('res-2-name')?.value.trim();
+      const t2 = document.getElementById('res-2-team')?.value;
+      const n3 = document.getElementById('res-3-name')?.value.trim();
+      const t3 = document.getElementById('res-3-team')?.value;
+
+      await addDoc(collection(db, 'sammeelanam_results'), {
+        itemName,
+        category,
+        isGroup,
+        first: n1 ? { name: n1, team: t1, pts: scale[0] } : null,
+        second: n2 ? { name: n2, team: t2, pts: scale[1] } : null,
+        third: n3 ? { name: n3, team: t3, pts: scale[2] } : null,
+        publishedAtMs: Date.now(),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      showToast('മത്സര ഫലം പ്രസിദ്ധീകരിച്ചു!');
     }
 
     async function deleteItemResult(id) {
-      if (!(await customConfirm('ഈ മത്സര ഫലം നീക്കം ചെയ്യണോ?'))) return;
-      try {
-        await deleteDoc(doc(db, 'sammeelanam_results', id));
-        appState.results = appState.results.filter((r) => r.id !== id);
-        renderStandings();
-        renderAdminResultsAndTeams();
-        showToast('മത്സര ഫലം നീക്കം ചെയ്തു.');
-      } catch (err) {
-        console.error(err);
-        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
-      }
-    }
-
-    function renderAdminResultsAndTeams() {
-      const chips = document.getElementById('admin-teams-chips');
-      const rList = document.getElementById('admin-results-list');
-
-      if (chips) {
-        chips.innerHTML = appState.teams.map((t) => `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-amber-300 font-malayalam font-bold text-xs text-royal-950">
-            ${escapeHtml(t)}
-            <button type="button" onclick="removeTeamWing('${escapeHtml(t)}')" class="text-rose-600 hover:text-rose-800 font-bold cursor-pointer">&times;</button>
-          </span>
-        `).join('');
-      }
-
-      if (rList) {
-        rList.innerHTML = appState.results.map((r) => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs font-malayalam">
-            <span class="truncate"><strong>${escapeHtml(r.itemName)}</strong> — 1st: ${escapeHtml(r.first?.name || '-')}</span>
-            <button type="button" onclick="deleteItemResult('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[10px] font-bold shrink-0 cursor-pointer">നീക്കം</button>
-          </div>
-        `).join('');
-      }
+      await deleteDoc(doc(db, 'sammeelanam_results', id));
+      showToast('മത്സര ഫലം നീക്കം ചെയ്തു.');
     }
 
     function exportBackupJson() {
-      const dataStr = JSON.stringify(appState, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `Noorul-Irfan-2027-Backup-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Noorul-Irfan-2027-Backup.json';
+      a.click();
+    }
+
+    function downloadCanvas(id, filename) {
+      const c = document.getElementById(id);
+      if (!c) return;
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = c.toDataURL('image/png');
+      a.click();
     }
 
     // =========================================================================
@@ -6684,6 +6464,7 @@
       onPublishedItemDropdownSelect,
       openPublishedItemMarksModal,
       closePublishedItemMarksModal,
+      toggleTeamPointsBreakdown,
       renderStandings,
       openLiveProjector,
       closeLiveProjector,
