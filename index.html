@@ -1237,6 +1237,44 @@
           </div>
           <div id="student-leaderboard-list" class="space-y-2"></div>
         </div>
+
+        <!-- Participant Search by Name or Reg ID -->
+        <div class="border-t pt-4 space-y-3">
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 border border-purple-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="font-malayalam font-extrabold text-base text-royal-950">
+                  <i class="fa-solid fa-magnifying-glass text-royal-800 mr-1.5"></i> മത്സരാർത്ഥിയുടെ ഫലം തിരയുക (Search Participant)
+                </h4>
+                <p class="font-malayalam text-[11px] text-slate-600">
+                  കുട്ടിയുടെ പേരോ രജിസ്ട്രേഷൻ നമ്പറോ (ഉദാ: MNI-2027-1001) നൽകിയാൽ പങ്കെടുത്ത മത്സരങ്ങളും ലഭിച്ച പോയിന്റുകളും കാണാം.
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <div class="relative flex-1 sm:w-64">
+                  <i class="fa-solid fa-user-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                  <input
+                    id="standings-participant-search-input"
+                    type="text"
+                    oninput="renderParticipantResultSearch()"
+                    placeholder="പേര് / Reg ID ടൈപ്പ് ചെയ്യുക..."
+                    class="w-full rounded-xl border-2 border-purple-300 focus:border-royal-900 bg-white pl-8 pr-3 py-2 text-xs font-malayalam font-bold text-royal-950 focus:outline-none"
+                  />
+                </div>
+                <button
+                  id="standings-participant-search-clear"
+                  type="button"
+                  onclick="clearParticipantResultSearch()"
+                  class="hidden px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-malayalam font-bold text-xs cursor-pointer shrink-0"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+            <div id="standings-participant-search-results" class="space-y-2.5"></div>
+          </div>
+        </div>
+
         <div class="border-t pt-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
@@ -2626,6 +2664,7 @@
           if (isCodeLetterAdminAuthenticated) renderCodeLetterWorkspace();
           if (isPointsUnlocked) renderPointsWorkspace();
           if (isAdminAuthenticated) renderAdminRegistrations();
+          renderParticipantResultSearch();
         },
         (err) => console.error('Firestore registrations error:', err)
       );
@@ -5369,30 +5408,200 @@
       if (resListEl) {
         if (!filteredResults.length) {
           resListEl.innerHTML = '<p class="col-span-full font-malayalam text-xs text-slate-500 py-4 text-center">പ്രസിദ്ധീകരിച്ച മത്സര ഫലങ്ങൾ ലഭ്യമല്ല.</p>';
-          return;
-        }
-        resListEl.innerHTML = filteredResults.map((r) => {
-          const scale = getNormalizedResultScale(r);
-          return `
-            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5 flex flex-col justify-between">
-              <div class="space-y-1.5">
-                <div class="flex items-start justify-between gap-2">
-                  <h5 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(r.itemName || '')}</h5>
-                  <span class="px-2 py-0.5 rounded bg-purple-100 text-royal-900 font-poppins font-bold text-[10px] shrink-0">${scale[0] === 10 ? 'Group' : 'Single'}</span>
+        } else {
+          resListEl.innerHTML = filteredResults.map((r) => {
+            const scale = getNormalizedResultScale(r);
+            return `
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5 flex flex-col justify-between">
+                <div class="space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <h5 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(r.itemName || '')}</h5>
+                    <span class="px-2 py-0.5 rounded bg-purple-100 text-royal-900 font-poppins font-bold text-[10px] shrink-0">${scale[0] === 10 ? 'Group' : 'Single'}</span>
+                  </div>
+                  <div class="space-y-1 text-xs font-malayalam">
+                    <p class="text-amber-800"><strong>1st (${scale[0]} Pts):</strong> ${escapeHtml(r.first?.name || '---')} <span class="text-slate-500">(${escapeHtml(r.first?.team || '')})</span></p>
+                    ${r.second?.name ? `<p class="text-slate-700"><strong>2nd (${scale[1]} Pts):</strong> ${escapeHtml(r.second.name)} <span class="text-slate-500">(${escapeHtml(r.second.team || '')})</span></p>` : ''}
+                    ${r.third?.name ? `<p class="text-orange-800"><strong>3rd (${scale[2]} Pt):</strong> ${escapeHtml(r.third.name)} <span class="text-slate-500">(${escapeHtml(r.third.team || '')})</span></p>` : ''}
+                  </div>
                 </div>
-                <div class="space-y-1 text-xs font-malayalam">
-                  <p class="text-amber-800"><strong>1st (${scale[0]} Pts):</strong> ${escapeHtml(r.first?.name || '---')} <span class="text-slate-500">(${escapeHtml(r.first?.team || '')})</span></p>
-                  ${r.second?.name ? `<p class="text-slate-700"><strong>2nd (${scale[1]} Pts):</strong> ${escapeHtml(r.second.name)} <span class="text-slate-500">(${escapeHtml(r.second.team || '')})</span></p>` : ''}
-                  ${r.third?.name ? `<p class="text-orange-800"><strong>3rd (${scale[2]} Pt):</strong> ${escapeHtml(r.third.name)} <span class="text-slate-500">(${escapeHtml(r.third.team || '')})</span></p>` : ''}
+                <button type="button" onclick="openPublishedItemMarksModal('${escapeHtml(r.id)}')" class="w-full py-2 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-users-line text-amber-300"></i> മുഴുവൻ കുട്ടികളുടെയും മാർക്ക് കാണുക
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      renderParticipantResultSearch();
+    }
+
+    function clearParticipantResultSearch() {
+      const inp = document.getElementById('standings-participant-search-input');
+      if (inp) inp.value = '';
+      renderParticipantResultSearch();
+    }
+
+    function findItemObjForRegisteredEntry(rawEntry, studentCat) {
+      const entry = String(rawEntry || '').trim();
+      const bracketMatch = entry.match(/^(.*?)\s*\[(.*?)\s*-\s*(.*?)\]$/);
+      if (bracketMatch) {
+        const entryName = bracketMatch[1].trim().toLowerCase();
+        const entryCat = bracketMatch[2].trim().toLowerCase();
+        const entryStage = bracketMatch[3].trim().toLowerCase();
+        return appState.items.find((it) =>
+          String(it.name || '').trim().toLowerCase() === entryName &&
+          String(it.category || '').trim().toLowerCase() === entryCat &&
+          String(it.stageType || '').trim().toLowerCase() === entryStage
+        ) || appState.items.find((it) => String(it.name || '').trim().toLowerCase() === entryName);
+      }
+      const lowerName = entry.toLowerCase();
+      return appState.items.find((it) =>
+        String(it.name || '').trim().toLowerCase() === lowerName &&
+        (!studentCat || String(it.category || '').trim().toLowerCase() === String(studentCat).trim().toLowerCase())
+      ) || appState.items.find((it) => String(it.name || '').trim().toLowerCase() === lowerName);
+    }
+
+    function renderParticipantResultSearch() {
+      const inp = document.getElementById('standings-participant-search-input');
+      const clearBtn = document.getElementById('standings-participant-search-clear');
+      const outEl = document.getElementById('standings-participant-search-results');
+      if (!inp || !outEl) return;
+
+      const query = inp.value.trim().toLowerCase();
+      if (!query) {
+        clearBtn?.classList.add('hidden');
+        outEl.innerHTML = '';
+        return;
+      }
+
+      clearBtn?.classList.remove('hidden');
+
+      const matches = appState.registrations.filter((r) => {
+        const nameMatch = String(r.name || '').toLowerCase().includes(query);
+        const idMatch = String(r.id || '').toLowerCase().includes(query);
+        return nameMatch || idMatch;
+      });
+
+      if (!matches.length) {
+        outEl.innerHTML = '<p class="font-malayalam text-xs text-rose-700 bg-white border border-rose-200 rounded-xl p-3 text-center">ഈ പേരിലോ രജിസ്ട്രേഷൻ നമ്പറിലോ മത്സരാർത്ഥിയെ കണ്ടെത്താനായില്ല.</p>';
+        return;
+      }
+
+      outEl.innerHTML = matches.slice(0, 12).map((st) => {
+        const regItems = Array.isArray(st.items) ? st.items : [];
+        let totalEarnedPts = 0;
+
+        const itemCardsHtml = regItems.map((rawItem, idx) => {
+          const itemObj = findItemObjForRegisteredEntry(rawItem, st.category);
+          const displayName = itemObj
+            ? `${itemObj.name} (${CATEGORY_META[itemObj.category]?.ml || itemObj.category} • ${itemObj.stageType})`
+            : rawItem.replace(/\s*\[(.*?)\]$/, ' ($1)');
+
+          const isGrp = itemObj ? isGroupItem(itemObj) : isGroupItem({ name: rawItem, rule: rawItem });
+          const scale = isGrp ? [10, 6, 2] : [5, 3, 1];
+
+          let pts = 0;
+          let rankBadge = '';
+          let markText = '';
+          let isPublished = false;
+
+          if (itemObj) {
+            const jm = st.judgeMarks?.[itemObj.id];
+            const totalMark = jm ? Number(jm.total ?? ((Number(jm.j1) || 0) + (Number(jm.j2) || 0) + (Number(jm.j3) || 0))) : 0;
+            if (totalMark > 0) {
+              markText = `Total Mark: ${Number(totalMark.toFixed(2))} / 300`;
+            }
+
+            if (st.itemPoints && Object.prototype.hasOwnProperty.call(st.itemPoints, itemObj.id)) {
+              pts = Number(st.itemPoints[itemObj.id]) || 0;
+            }
+
+            const matchedRes = appState.results.find((r) =>
+              r.itemId === itemObj.id ||
+              (String(r.itemName || '').toLowerCase().includes(String(itemObj.name || '').toLowerCase()) &&
+               (!r.category || r.category === itemObj.category))
+            );
+            if (matchedRes) {
+              isPublished = true;
+              const stNameLower = String(st.name || '').trim().toLowerCase();
+              const stTeamLower = String(st.team || '').trim().toLowerCase();
+              const isSamePerson = (p) => p && String(p.name || '').trim().toLowerCase() === stNameLower && (!p.team || String(p.team || '').trim().toLowerCase() === stTeamLower);
+
+              if (Array.isArray(matchedRes.winnersList) && matchedRes.winnersList.length) {
+                const wEntry = matchedRes.winnersList.find((w) => w.regId === st.id || isSamePerson(w));
+                if (wEntry) {
+                  const rNum = Number(wEntry.rank) || 1;
+                  pts = pts || scale[rNum - 1] || 0;
+                  rankBadge = rNum === 1 ? '1st Place' : rNum === 2 ? '2nd Place' : '3rd Place';
+                }
+              } else if (isSamePerson(matchedRes.first)) {
+                pts = pts || scale[0];
+                rankBadge = '1st Place';
+              } else if (isSamePerson(matchedRes.second)) {
+                pts = pts || scale[1];
+                rankBadge = '2nd Place';
+              } else if (isSamePerson(matchedRes.third)) {
+                pts = pts || scale[2];
+                rankBadge = '3rd Place';
+              }
+            }
+
+            if (!rankBadge && pts > 0) {
+              if (pts === scale[0]) rankBadge = '1st Place';
+              else if (pts === scale[1]) rankBadge = '2nd Place';
+              else if (pts === scale[2]) rankBadge = '3rd Place';
+            }
+          }
+
+          totalEarnedPts += pts;
+
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs font-malayalam">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <strong class="text-royal-950">${idx + 1}. ${escapeHtml(displayName)}</strong>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-poppins font-bold ${isGrp ? 'bg-purple-100 text-royal-900' : 'bg-blue-100 text-blue-800'}">${isGrp ? 'Group' : 'Single'}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-slate-600">
+                  ${markText ? `<span class="font-poppins font-semibold text-royal-800">${escapeHtml(markText)}</span>` : ''}
+                  ${rankBadge ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-poppins font-extrabold text-[10px]">${rankBadge}</span>` : ''}
+                  ${!isPublished && pts === 0 ? '<span class="text-slate-400">ഫലം പ്രസിദ്ധീകരിച്ചിട്ടില്ല</span>' : ''}
                 </div>
               </div>
-              <button type="button" onclick="openPublishedItemMarksModal('${escapeHtml(r.id)}')" class="w-full py-2 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-users-line text-amber-300"></i> മുഴുവൻ കുട്ടികളുടെയും മാർക്ക് കാണുക
-              </button>
+              <div class="shrink-0 text-right">
+                <span class="px-2.5 py-1 rounded-lg font-poppins font-black text-xs ${pts > 0 ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-200 text-slate-700'}">
+                  ${pts} Pts
+                </span>
+              </div>
             </div>
           `;
         }).join('');
-      }
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-white border-2 border-purple-200 shadow-xs space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div class="min-w-0 font-malayalam">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <strong class="text-sm sm:text-base text-royal-950">${escapeHtml(st.name)}</strong>
+                  <span class="px-2.5 py-0.5 rounded-full bg-royal-900 text-amber-300 font-poppins font-bold text-[11px]">${escapeHtml(st.id)}</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-0.5">
+                  <span class="text-emerald-700 font-bold">${escapeHtml(st.team)}</span> • ${escapeHtml(CATEGORY_META[st.category]?.ml || st.category)}
+                  ${st.institution ? ` • <span class="font-poppins">${escapeHtml(st.institution)}</span>` : ''}
+                </p>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-right shrink-0">
+                <span class="block font-malayalam text-[10px] text-emerald-800 font-bold">ആകെ ലഭിച്ച പോയിന്റ്</span>
+                <strong class="font-poppins font-black text-sm text-emerald-700">${totalEarnedPts} PTS</strong>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              ${itemCardsHtml || '<p class="font-malayalam text-xs text-slate-500">മത്സര ഇനങ്ങൾ രജിസ്റ്റർ ചെയ്തിട്ടില്ല.</p>'}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function onPublishedItemDropdownSelect(val) {
@@ -6657,6 +6866,8 @@
       openPublishedItemMarksModal,
       closePublishedItemMarksModal,
       toggleTeamPointsBreakdown,
+      renderParticipantResultSearch,
+      clearParticipantResultSearch,
       renderStandings,
       openLiveProjector,
       closeLiveProjector,
