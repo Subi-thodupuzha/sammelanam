@@ -4922,25 +4922,46 @@
       const rankMap = computeItemRankingsMap(activeItem, students);
       saveBtn?.classList.remove('hidden');
 
-      listEl.innerHTML = students.map((st, idx) => {
+      // Sort participants strictly in alphabetical Code Letter order (A -> Z)
+      const sortedStudents = [...students].sort((a, b) => {
+        const codeA = String(a.itemCodes?.[activeItem.id] || '').trim().toUpperCase();
+        const codeB = String(b.itemCodes?.[activeItem.id] || '').trim().toUpperCase();
+        if (codeA && codeB) {
+          const cmp = codeA.localeCompare(codeB, 'en', { numeric: true });
+          if (cmp !== 0) return cmp;
+        } else if (codeA) {
+          return -1;
+        } else if (codeB) {
+          return 1;
+        }
+        return String(a.id || '').localeCompare(String(b.id || ''), 'en', { numeric: true });
+      });
+
+      listEl.innerHTML = sortedStudents.map((st, idx) => {
         const jm = st.judgeMarks?.[activeItem.id] || {};
         const j1 = jm.j1 ?? '';
         const j2 = jm.j2 ?? '';
         const j3 = jm.j3 ?? '';
         const total = Number(((Number(j1) || 0) + (Number(j2) || 0) + (Number(j3) || 0)).toFixed(2));
-        const codeLetter = st.itemCodes?.[activeItem.id];
+        const codeLetter = String(st.itemCodes?.[activeItem.id] || '').trim().toUpperCase();
         const info = rankMap[st.docId];
         const rankLabel = info ? info.label : '-';
         const ptsLabel = info ? `+${info.pts}` : '0';
 
         return `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="min-w-0 font-malayalam">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <strong class="text-sm text-royal-950">${idx + 1}. ${escapeHtml(st.name)}</strong>
-                <span class="font-poppins font-bold text-[10px] bg-white border border-slate-300 px-2 py-0.5 rounded-full text-slate-700">${escapeHtml(codeLetter || st.id)}</span>
+            <div class="flex items-center gap-3 min-w-0 font-malayalam">
+              <div class="w-14 h-14 rounded-2xl bg-royal-900 border-2 border-amber-300 text-amber-300 flex flex-col items-center justify-center shrink-0 shadow-xs">
+                <span class="font-poppins font-bold text-[9px] uppercase tracking-wider text-purple-200 leading-none mb-0.5">Code</span>
+                <strong class="font-poppins font-black text-xl sm:text-2xl leading-none">${escapeHtml(codeLetter || '-')}</strong>
               </div>
-              <p class="text-[11px] text-emerald-700 font-bold mt-0.5">${escapeHtml(st.team)}</p>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <strong class="text-sm text-royal-950">${idx + 1}. ${escapeHtml(st.name)}</strong>
+                  <span class="font-poppins font-bold text-[10px] bg-white border border-slate-300 px-2 py-0.5 rounded-full text-slate-600">${escapeHtml(st.id)}</span>
+                </div>
+                <p class="text-[11px] text-emerald-700 font-bold mt-0.5">${escapeHtml(st.team)}</p>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
