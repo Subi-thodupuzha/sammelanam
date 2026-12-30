@@ -2409,6 +2409,7 @@
     const winnerPosterState = {
       cat: 'Sub-Junior',
       itemId: 'sj_on_1',
+      isGroup: false,
       winnersList: [],
       places: {
         1: { regId: '', name: '', team: '', photoDataUrl: '' },
@@ -4354,6 +4355,30 @@
 
     function buildOrderedPodiumWinners(activeItem, matchedResult) {
       let rawList = [];
+      const isGrp = activeItem ? isGroupItem(activeItem) : (matchedResult ? getNormalizedResultScale(matchedResult)[0] === 10 : false);
+
+      // Helper to gather up to 6 registered team members for a group item
+      const collectGroupMembersForTeam = (teamName, fallbackPerson) => {
+        if (!teamName) return [];
+        const itemRegStudents = activeItem ? getRegisteredStudentsForItem(activeItem) : [];
+        let teamMembers = itemRegStudents.filter((s) => s.team === teamName);
+        if (!teamMembers.length) {
+          teamMembers = appState.registrations.filter((s) => s.team === teamName && (!activeItem || s.category === activeItem.category));
+        }
+        const members = teamMembers.slice(0, 6).map((s) => ({
+          regId: s.id || '',
+          name: s.name || '',
+          photoDataUrl: s.photoDataUrl || ''
+        }));
+        if (!members.length && fallbackPerson?.name) {
+          members.push({
+            regId: fallbackPerson.regId || '',
+            name: fallbackPerson.name,
+            photoDataUrl: resolveWinnerAvatar(fallbackPerson)
+          });
+        }
+        return members;
+      };
 
       // 1. Check live judge marks in registrations first so tied 1st/2nd/3rd winners appear automatically
       if (activeItem) {
@@ -4369,10 +4394,18 @@
           scored.forEach((entry) => {
             const rIdx = distinctTotals.indexOf(entry.total);
             if (rIdx >= 0 && rIdx < 3) {
+              const rankNum = rIdx + 1;
+              if (isGrp && rawList.some((w) => w.rank === rankNum && w.team === entry.st.team)) {
+                return;
+              }
+              const members = isGrp ? collectGroupMembersForTeam(entry.st.team, entry.st) : [];
               rawList.push({
-                rank: rIdx + 1,
+                rank: rankNum,
+                isGroupEntry: isGrp,
+                groupPhotoUrl: '',
+                members,
                 regId: entry.st.id || '',
-                name: entry.st.name,
+                name: isGrp ? entry.st.team : entry.st.name,
                 team: entry.st.team,
                 institution: entry.st.institution || '',
                 photoDataUrl: entry.st.photoDataUrl || ''
@@ -4385,16 +4418,24 @@
       // 2. Fallback to saved result winnersList or first/second/third fields
       if (!rawList.length && matchedResult) {
         if (Array.isArray(matchedResult.winnersList) && matchedResult.winnersList.length) {
-          rawList = matchedResult.winnersList.map((w) => {
+          matchedResult.winnersList.forEach((w) => {
+            const rankNum = Number(w.rank) || 1;
+            if (isGrp && rawList.some((existing) => existing.rank === rankNum && existing.team === w.team)) {
+              return;
+            }
             const meta = resolveWinnerRegMeta(w);
-            return {
-              rank: Number(w.rank) || 1,
+            const members = isGrp ? collectGroupMembersForTeam(w.team, w) : [];
+            rawList.push({
+              rank: rankNum,
+              isGroupEntry: isGrp,
+              groupPhotoUrl: '',
+              members,
               regId: meta.regId,
-              name: w.name || '',
+              name: isGrp && w.team ? w.team : (w.name || ''),
               team: w.team || '',
               institution: meta.institution,
               photoDataUrl: resolveWinnerAvatar(w)
-            };
+            });
           });
         } else {
           [
@@ -4402,12 +4443,15 @@
             { rank: 2, obj: matchedResult.second },
             { rank: 3, obj: matchedResult.third }
           ].forEach(({ rank, obj }) => {
-            if (obj?.name) {
+            if (obj?.name || obj?.team) {
               const meta = resolveWinnerRegMeta(obj);
+              const members = isGrp ? collectGroupMembersForTeam(obj.team, obj) : [];
               rawList.push({
                 rank,
+                isGroupEntry: isGrp,
+                members,
                 regId: meta.regId,
-                name: obj.name,
+                name: isGrp && obj.team ? obj.team : (obj.name || ''),
                 team: obj.team || '',
                 institution: meta.institution,
                 photoDataUrl: resolveWinnerAvatar(obj)
@@ -4451,6 +4495,9 @@
       const itemSel = document.getElementById('winner-item-select');
       winnerPosterState.itemId = itemSel?.value || '';
       const activeItem = appState.items.find((it) => it.id === winnerPosterState.itemId);
+      const isGrp = activeItem ? isGroupItem(activeItem) : false;
+      winnerPosterState.isGroup = isGrp;
+
       const matchedResult = activeItem
         ? appState.results.find((r) => r.itemId === activeItem.id || (String(r.itemName || '').includes(activeItem.name) && (!r.category || r.category === activeItem.category)))
         : null;
@@ -4468,10 +4515,11 @@
         summaryEl.innerHTML = [1, 2, 3].map((rank) => {
           const rankWinners = podiumList.filter((w) => w.rank === rank);
           const namesText = rankWinners.length ? rankWinners.map((w) => w.name).join(', ') : 'പ്രഖ്യാപിച്ചിട്ടില്ല';
+          const memberCount = isGrp && rankWinners[0]?.members?.length ? `${rankWinners[0].members.length} അംഗങ്ങൾ` : '';
           const teamsText = rankWinners.length ? [...new Set(rankWinners.map((w) => w.team).filter(Boolean))].join(', ') : '';
           return `
             <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-malayalam">
-              <span class="font-poppins font-extrabold text-[10px] text-royal-800 block">${rank === 1 ? '1ST PLACE' : rank === 2 ? '2ND PLACE' : '3RD PLACE'} ${rankWinners.length > 1 ? `(${rankWinners.length})` : ''}</span>
+              <span class="font-poppins font-extrabold text-[10px] text-royal-800 block">${rank === 1 ? '1ST PLACE' : rank === 2 ? '2ND PLACE' : '3RD PLACE'} ${memberCount ? `• ${memberCount}` : (rankWinners.length > 1 ? `(${rankWinners.length})` : '')}</span>
               <strong class="block text-sm text-royal-950 truncate">${escapeHtml(namesText)}</strong>
               <span class="text-[11px] text-emerald-700">${escapeHtml(teamsText)}</span>
             </div>
@@ -4567,167 +4615,235 @@
       ctx.roundRect(cardX, cardY, cardW, cardH, 46);
       ctx.stroke();
 
-      // 5. Render Winners on Podium (supports 1st, multiple 2nd, multiple 3rd dynamically)
-      const winners = winnerPosterState.winnersList && winnerPosterState.winnersList.length
-        ? winnerPosterState.winnersList
-        : [
-            { rank: 2, regId: '', name: '---', team: '', institution: '', photoDataUrl: '' },
-            { rank: 1, regId: '', name: '---', team: '', institution: '', photoDataUrl: '' },
-            { rank: 3, regId: '', name: '---', team: '', institution: '', photoDataUrl: '' }
-          ];
-
-      const count = winners.length;
-      const innerPad = 34;
-      const availW = cardW - innerPad * 2;
-      const gap = count >= 5 ? 16 : count === 4 ? 22 : 28;
-      const baseColW = Math.floor((availW - gap * (count - 1)) / count);
-
-      // Calculate dynamic slot widths so 1st place stands taller and slightly wider
-      const slotSpecs = winners.map((w) => {
-        const isFirst = w.rank === 1;
-        const boxW = Math.min(255, Math.max(145, isFirst ? Math.round(baseColW * 1.1) : Math.round(baseColW * 0.94)));
-        const boxH = Math.round(boxW * 1.24);
-        return { w, isFirst, boxW, boxH };
-      });
-
-      const totalRowW = slotSpecs.reduce((acc, s) => acc + s.boxW, 0) + gap * (count - 1);
-      const scaleFit = totalRowW > availW ? availW / totalRowW : 1;
-      let cursorX = cardX + (cardW - totalRowW * scaleFit) / 2;
-
-      const rankTheme = {
-        1: { label: '1st', badgeBg: '#E5B526', border: '#E5B526' },
-        2: { label: '2nd', badgeBg: '#8B95A5', border: '#FFFFFF' },
-        3: { label: '3rd', badgeBg: '#C87533', border: '#FFFFFF' }
-      };
-
-      for (const spec of slotSpecs) {
-        const boxW = Math.round(spec.boxW * scaleFit);
-        const boxH = Math.round(spec.boxH * scaleFit);
-        const boxX = Math.round(cursorX);
-        // Elevate 1st place card higher like the reference poster
-        const boxY = spec.isFirst ? cardY + 86 : cardY + 128;
-        const theme = rankTheme[spec.w.rank] || rankTheme[3];
-        const cornerR = Math.round(boxW * 0.16);
-
-        // Card drop shadow
-        ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
-        ctx.shadowBlur = 22;
-        ctx.shadowOffsetY = 8;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
-        ctx.fill();
-        ctx.restore();
-
-        // Photo or Initials Card Fill
-        const avatar = spec.w.photoDataUrl ? await loadImgAsync(spec.w.photoDataUrl) : null;
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
-        ctx.clip();
-
-        if (avatar) {
-          const imgScale = Math.max(boxW / avatar.width, boxH / avatar.height);
-          const dw = avatar.width * imgScale;
-          const dh = avatar.height * imgScale;
-          ctx.drawImage(avatar, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
-        } else {
-          // Purple gradient monogram box (like "MN" in reference image when photo is absent)
-          const monoGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
-          monoGrad.addColorStop(0, '#6A2C91');
-          monoGrad.addColorStop(1, '#4C1D70');
-          ctx.fillStyle = monoGrad;
-          ctx.fillRect(boxX, boxY, boxW, boxH);
-
-          const initials = String(spec.w.name || '?')
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((p) => p[0] || '')
-            .join('')
-            .toUpperCase();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.textAlign = 'center';
-          ctx.font = `800 ${Math.round(boxW * 0.3)}px Poppins, "Noto Sans Malayalam", sans-serif`;
-          ctx.fillText(initials || '?', boxX + boxW / 2, boxY + boxH / 2 + Math.round(boxW * 0.1));
-        }
-        ctx.restore();
-
-        // Outer Frame Border (Gold for 1st, White for 2nd & 3rd)
-        ctx.strokeStyle = theme.border;
-        ctx.lineWidth = spec.isFirst ? 8 : 7;
-        ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
-        ctx.stroke();
-
-        // Circular Rank Badge on Top-Right Corner (1st / 2nd / 3rd)
-        const badgeR = Math.round((spec.isFirst ? 44 : 38) * scaleFit);
-        const badgeCx = boxX + boxW - Math.round(badgeR * 0.45);
-        const badgeCy = boxY - Math.round(badgeR * 0.25);
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = theme.badgeBg;
-        ctx.beginPath();
-        ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = '#FFFFFF';
+      // 5. Podium Winners Layout (2nd Left, 1st Center Elevated, 3rd Right; auto-adjusts for multiple winners)
+      const winners = winnerPosterState.winnersList || [];
+      if (!winners.length) {
         ctx.textAlign = 'center';
-        ctx.font = `800 ${Math.round(badgeR * 0.62)}px Poppins, sans-serif`;
-        ctx.fillText(theme.label, badgeCx, badgeCy + Math.round(badgeR * 0.22));
-
-        // Typography Below Photo Card: #RegID, Bold Name, Institution / Team
-        const centerX = boxX + boxW / 2;
-        const maxTextW = boxW + Math.round(gap * 0.65);
-        let textY = boxY + boxH + 42;
-
-        if (spec.w.regId) {
-          ctx.fillStyle = '#6B6880';
-          ctx.font = `800 ${Math.max(18, Math.round(23 * scaleFit))}px Poppins, sans-serif`;
-          ctx.fillText(`#${spec.w.regId.replace(/^MNI-2027-/, '')}`, centerX, textY);
-          textY += 34;
-        }
-
-        const nameFontSize = Math.max(20, Math.round(26 * scaleFit));
-        ctx.fillStyle = '#181526';
-        ctx.font = `900 ${nameFontSize}px "Noto Sans Malayalam", Poppins, sans-serif`;
-        const nameLines = wrapCanvasLines(ctx, spec.w.name || '---', maxTextW, 2);
-        nameLines.forEach((line) => {
-          ctx.fillText(line, centerX, textY);
-          textY += nameFontSize + 7;
+        ctx.fillStyle = '#6B6880';
+        ctx.font = '700 28px "Noto Sans Malayalam", sans-serif';
+        ctx.fillText('വിജയികളുടെ വിവരങ്ങൾ ലഭ്യമല്ല', W / 2, cardY + cardH / 2);
+      } else {
+        const count = winners.length;
+        const baseGap = count >= 4 ? 22 : 34;
+        const rawSpecs = winners.map((w) => {
+          const isFirst = Number(w.rank) === 1;
+          return {
+            w,
+            isFirst,
+            baseW: isFirst ? 275 : 210,
+            baseH: isFirst ? 345 : 265
+          };
         });
 
-        textY += 4;
-        const subLabel = spec.w.institution || spec.w.team || '';
-        if (subLabel) {
-          const subFontSize = Math.max(15, Math.round(18 * scaleFit));
-          ctx.fillStyle = '#5E5B73';
-          ctx.font = `700 ${subFontSize}px Poppins, "Noto Sans Malayalam", sans-serif`;
-          const subLines = wrapCanvasLines(ctx, subLabel.toUpperCase(), maxTextW, 3);
-          subLines.forEach((line) => {
+        const totalBaseW = rawSpecs.reduce((sum, s) => sum + s.baseW, 0) + baseGap * Math.max(0, count - 1);
+        const availW = cardW - 64;
+        const scaleFit = Math.min(1, availW / totalBaseW);
+        const gap = Math.round(baseGap * scaleFit);
+        const totalDrawW = rawSpecs.reduce((sum, s) => sum + Math.round(s.baseW * scaleFit), 0) + gap * Math.max(0, count - 1);
+        let cursorX = Math.round((W - totalDrawW) / 2);
+
+        const rankThemes = {
+          1: { border: '#D4AF37', badgeBg: '#D4AF37', badgeText: '#FFFFFF', label: '1st' },
+          2: { border: '#FFFFFF', badgeBg: '#8B95A5', badgeText: '#FFFFFF', label: '2nd' },
+          3: { border: '#FFFFFF', badgeBg: '#C87533', badgeText: '#FFFFFF', label: '3rd' }
+        };
+
+        for (const spec of rawSpecs) {
+          const rNum = Number(spec.w.rank) || 1;
+          const theme = rankThemes[rNum] || rankThemes[3];
+          const boxW = Math.round(spec.baseW * scaleFit);
+          const boxH = Math.round(spec.baseH * scaleFit);
+          const boxX = cursorX;
+          const boxY = cardY + (spec.isFirst ? 64 : 118);
+          const cornerR = Math.round(28 * scaleFit);
+
+          // Soft elevation shadow behind photo box
+          ctx.save();
+          ctx.shadowColor = 'rgba(24, 21, 38, 0.14)';
+          ctx.shadowBlur = 22;
+          ctx.shadowOffsetY = 10;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
+          ctx.fill();
+          ctx.restore();
+
+          // Photo or Initials Card Fill (Supports Single Winner or 6-Member 3x2 Automatic Collage)
+          const groupMembers = Array.isArray(spec.w.members) ? spec.w.members.slice(0, 6) : [];
+          const hasGroupCollage = spec.w.isGroupEntry && groupMembers.length > 0;
+          const primaryPhotoSrc = spec.w.photoDataUrl;
+          const avatar = !hasGroupCollage && primaryPhotoSrc ? await loadImgAsync(primaryPhotoSrc) : null;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
+          ctx.clip();
+
+          if (hasGroupCollage) {
+            // 6-Member 3x2 Grid Collage inside the Podium Card
+            const cols = 3;
+            const rows = 2;
+            const pad = 6;
+            const cellGap = 5;
+            const cellW = (boxW - pad * 2 - cellGap * (cols - 1)) / cols;
+            const cellH = (boxH - pad * 2 - cellGap * (rows - 1)) / rows;
+
+            ctx.fillStyle = '#F3F1FA';
+            ctx.fillRect(boxX, boxY, boxW, boxH);
+
+            for (let mIdx = 0; mIdx < 6; mIdx++) {
+              const member = groupMembers[mIdx];
+              const c = mIdx % cols;
+              const r = Math.floor(mIdx / cols);
+              const cx = boxX + pad + c * (cellW + cellGap);
+              const cy = boxY + pad + r * (cellH + cellGap);
+              const cellR = Math.max(8, Math.round(cellW * 0.14));
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.roundRect(cx, cy, cellW, cellH, cellR);
+              ctx.clip();
+
+              const mAvatar = member?.photoDataUrl ? await loadImgAsync(member.photoDataUrl) : null;
+              if (mAvatar) {
+                const mScale = Math.max(cellW / mAvatar.width, cellH / mAvatar.height);
+                const mdw = mAvatar.width * mScale;
+                const mdh = mAvatar.height * mScale;
+                ctx.drawImage(mAvatar, cx + (cellW - mdw) / 2, cy + (cellH - mdh) / 2, mdw, mdh);
+              } else {
+                const mGrad = ctx.createLinearGradient(cx, cy, cx + cellW, cy + cellH);
+                mGrad.addColorStop(0, '#6A2C91');
+                mGrad.addColorStop(1, '#3B0A45');
+                ctx.fillStyle = mGrad;
+                ctx.fillRect(cx, cy, cellW, cellH);
+
+                const mInit = String(member?.name || (mIdx + 1))
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((p) => p[0] || '')
+                  .join('')
+                  .toUpperCase();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textAlign = 'center';
+                ctx.font = `800 ${Math.max(14, Math.round(cellW * 0.32))}px Poppins, "Noto Sans Malayalam", sans-serif`;
+                ctx.fillText(mInit, cx + cellW / 2, cy + cellH / 2 + Math.round(cellW * 0.11));
+              }
+              ctx.restore();
+            }
+          } else if (avatar) {
+            const imgScale = Math.max(boxW / avatar.width, boxH / avatar.height);
+            const dw = avatar.width * imgScale;
+            const dh = avatar.height * imgScale;
+            ctx.drawImage(avatar, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+          } else {
+            // Purple gradient monogram box when photo is absent
+            const monoGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
+            monoGrad.addColorStop(0, '#6A2C91');
+            monoGrad.addColorStop(1, '#4C1D70');
+            ctx.fillStyle = monoGrad;
+            ctx.fillRect(boxX, boxY, boxW, boxH);
+
+            const initials = String(spec.w.name || '?')
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((p) => p[0] || '')
+              .join('')
+              .toUpperCase();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textAlign = 'center';
+            ctx.font = `800 ${Math.round(boxW * 0.3)}px Poppins, "Noto Sans Malayalam", sans-serif`;
+            ctx.fillText(initials || '?', boxX + boxW / 2, boxY + boxH / 2 + Math.round(boxW * 0.1));
+          }
+          ctx.restore();
+
+          // Outer Frame Border (Gold for 1st, White for 2nd & 3rd)
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = spec.isFirst ? 8 : 7;
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
+          ctx.stroke();
+
+          // Circular Rank Badge on Top-Right Corner (1st / 2nd / 3rd)
+          const badgeR = Math.round((spec.isFirst ? 44 : 38) * scaleFit);
+          const badgeCx = boxX + boxW - Math.round(badgeR * 0.45);
+          const badgeCy = boxY - Math.round(badgeR * 0.25);
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = theme.badgeBg;
+          ctx.beginPath();
+          ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = theme.badgeText;
+          ctx.textAlign = 'center';
+          ctx.font = `900 ${Math.round((spec.isFirst ? 28 : 24) * scaleFit)}px Poppins, sans-serif`;
+          ctx.fillText(theme.label, badgeCx, badgeCy + Math.round(9 * scaleFit));
+
+          // Typography Below Photo Card: #RegID, Bold Name, 6 Group Member Names (if group), Institution / Team
+          const centerX = boxX + boxW / 2;
+          const maxTextW = boxW + Math.round(gap * 0.65);
+          let textY = boxY + boxH + 40;
+
+          if (!spec.w.isGroupEntry && spec.w.regId) {
+            ctx.fillStyle = '#6B6880';
+            ctx.font = `800 ${Math.max(18, Math.round(23 * scaleFit))}px Poppins, sans-serif`;
+            ctx.fillText(`#${spec.w.regId.replace(/^MNI-2027-/, '')}`, centerX, textY);
+            textY += 32;
+          }
+
+          const nameFontSize = Math.max(20, Math.round(26 * scaleFit));
+          ctx.fillStyle = '#181526';
+          ctx.font = `900 ${nameFontSize}px "Noto Sans Malayalam", Poppins, sans-serif`;
+          const nameLines = wrapCanvasLines(ctx, spec.w.name || '---', maxTextW, 2);
+          nameLines.forEach((line) => {
             ctx.fillText(line, centerX, textY);
-            textY += subFontSize + 6;
+            textY += nameFontSize + 6;
           });
-        }
 
-        if (spec.w.team) {
-          const teamFontSize = Math.max(14, Math.round(17 * scaleFit));
-          ctx.fillStyle = '#0F766E';
-          ctx.font = `800 ${teamFontSize}px "Noto Sans Malayalam", sans-serif`;
-          ctx.fillText(spec.w.team, centerX, textY + 2);
-        }
+          if (spec.w.isGroupEntry && groupMembers.length) {
+            const memberNamesJoined = groupMembers.map((m) => m.name).filter(Boolean).join(', ');
+            if (memberNamesJoined) {
+              const mFontSize = Math.max(13, Math.round(15 * scaleFit));
+              ctx.fillStyle = '#3B0A45';
+              ctx.font = `700 ${mFontSize}px "Noto Sans Malayalam", sans-serif`;
+              const mLines = wrapCanvasLines(ctx, memberNamesJoined, maxTextW + 10, 4);
+              mLines.forEach((line) => {
+                ctx.fillText(line, centerX, textY + 2);
+                textY += mFontSize + 5;
+              });
+            }
+          } else {
+            textY += 4;
+            const subLabel = spec.w.institution || spec.w.team || '';
+            if (subLabel) {
+              const subFontSize = Math.max(15, Math.round(18 * scaleFit));
+              ctx.fillStyle = '#5E5B73';
+              ctx.font = `700 ${subFontSize}px Poppins, "Noto Sans Malayalam", sans-serif`;
+              const subLines = wrapCanvasLines(ctx, subLabel.toUpperCase(), maxTextW, 3);
+              subLines.forEach((line) => {
+                ctx.fillText(line, centerX, textY);
+                textY += subFontSize + 6;
+              });
+            }
 
-        cursorX += boxW + gap * scaleFit;
+            if (spec.w.team) {
+              const teamFontSize = Math.max(14, Math.round(17 * scaleFit));
+              ctx.fillStyle = '#0F766E';
+              ctx.font = `800 ${teamFontSize}px "Noto Sans Malayalam", sans-serif`;
+              ctx.fillText(spec.w.team, centerX, textY + 2);
+            }
+          }
+
+          cursorX += boxW + gap;
+        }
       }
 
       // 6. Optional Custom Admin Frame Overlay
