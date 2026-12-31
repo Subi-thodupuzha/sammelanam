@@ -882,7 +882,10 @@
 
           <!-- Competition Items Selection -->
           <div class="space-y-2.5">
-            <label class="block font-malayalam font-extrabold text-xs sm:text-sm text-royal-950">മത്സര ഇനങ്ങൾ തിരഞ്ഞെടുക്കുക *</label>
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <label class="block font-malayalam font-extrabold text-xs sm:text-sm text-royal-950">മത്സര ഇനങ്ങൾ തിരഞ്ഞെടുക്കുക *</label>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-malayalam font-bold text-[11px]">ഒരു കുട്ടിക്ക് പരമാവധി 4 On-Stage സിംഗിൾ ഇനങ്ങൾ മാത്രം (Off-Stage &amp; ഗ്രൂപ്പ് ഇനങ്ങൾക്ക് പരിധിയില്ല)</span>
+            </div>
             <div id="reg-items-checkboxes" class="space-y-3"></div>
           </div>
 
@@ -2372,8 +2375,8 @@
         { id: 'src_off_3', code: 'SRC-OFF-03', name: 'A.I Video creation', category: 'Senior Common', stageType: 'Off Stage', rule: 'സീനിയർ കോമൺ • Off Stage' },
 
         // 7. ജനറൽ (General) - On Stage (Quiz = Group Item) & Off Stage
-        { id: 'gn_on_1', code: 'GN-ON-01', name: 'ക്വിസ്', category: 'General', stageType: 'On Stage', rule: 'ജനറൽ • On Stage (Group)' },
-        { id: 'gn_off_1', code: 'GN-OFF-01', name: 'Calligraphy (Arabic)', category: 'General', stageType: 'Off Stage', rule: 'ജനറൽ • Off Stage' }
+        { id: 'gn_on_1', code: 'GN-ON-01', name: 'ക്വിസ്', category: 'General', stageType: 'On Stage', isGroup: true, rule: 'ജനറൽ • On Stage (Group)' },
+        { id: 'gn_off_1', code: 'GN-OFF-01', name: 'Calligraphy (Arabic)', category: 'General', stageType: 'Off Stage', isGroup: false, rule: 'ജനറൽ • Off Stage' }
       ],
       schedule: [
         { id: 's1', date: '2027 ഏപ്രിൽ 14', time: '09:30 AM', item: 'Off Stage മത്സരങ്ങൾ (കഥ പൂർത്തിയാക്കൽ, പ്രബന്ധ രചന, Translation, Calligraphy, A.I Video creation)', stage: 'Off Stage Halls - നൂറുൽ ഇർഫാൻ ക്യാമ്പസ്', status: 'Upcoming' },
@@ -3308,11 +3311,16 @@
             ${list.map((it) => {
               const val = `${it.name} [${it.category} - ${it.stageType}]`;
               const checked = selectedSet.has(val) ? 'checked' : '';
+              const isGrp = isGroupItem(it);
+              const isOnStageSingle = !isGrp && it.stageType === 'On Stage';
               return `
                 <label class="flex items-start gap-2 p-2 rounded-xl border border-slate-200 bg-white hover:bg-purple-50/60 cursor-pointer text-xs font-malayalam">
-                  <input type="checkbox" name="reg-item" value="${escapeHtml(val)}" ${checked} onchange="handleRegItemCheckboxChange(this)" class="mt-0.5 rounded text-royal-900" />
-                  <span class="leading-snug">
-                    <strong class="text-royal-950">${escapeHtml(it.name)}</strong>
+                  <input type="checkbox" name="reg-item" value="${escapeHtml(val)}" data-onstage-single="${isOnStageSingle ? '1' : '0'}" ${checked} onchange="handleRegItemCheckboxChange(this)" class="mt-0.5 rounded text-royal-900" />
+                  <span class="leading-snug flex-1">
+                    <span class="flex items-center justify-between gap-1">
+                      <strong class="text-royal-950">${escapeHtml(it.name)}</strong>
+                      <span class="px-1.5 py-0.2 rounded text-[9px] font-poppins font-bold ${isGrp ? 'bg-purple-100 text-royal-900' : 'bg-blue-100 text-blue-800'}">${isGrp ? 'Group' : 'Single'}</span>
+                    </span>
                     <span class="block text-[10px] text-slate-500">${escapeHtml(CATEGORY_META[it.category]?.ml || it.category)} • ${escapeHtml(it.code)}</span>
                   </span>
                 </label>
@@ -3327,7 +3335,30 @@
         renderGroup('ഓഫ് സ്റ്റേജ് ഇനങ്ങൾ (Off Stage)', 'text-emerald-700', offStage);
     }
 
-    function handleRegItemCheckboxChange() {}
+    function countSelectedOnStageSingleItems(values) {
+      const cat = document.getElementById('reg-category')?.value || '';
+      let onStageSingleCount = 0;
+      values.forEach((rawVal) => {
+        const itemObj = findItemObjForRegisteredEntry(rawVal, cat);
+        const isGrp = itemObj ? isGroupItem(itemObj) : isGroupItem({ name: rawVal, rule: rawVal });
+        const stageType = itemObj ? itemObj.stageType : (String(rawVal).includes('On Stage') ? 'On Stage' : 'Off Stage');
+        if (!isGrp && stageType === 'On Stage') onStageSingleCount += 1;
+      });
+      return onStageSingleCount;
+    }
+
+    function handleRegItemCheckboxChange(checkboxEl) {
+      if (!checkboxEl || !checkboxEl.checked) return;
+      const isOnStageSingle = checkboxEl.getAttribute('data-onstage-single') === '1';
+      if (!isOnStageSingle) return;
+      const checkedOnStageSingleBoxes = Array.from(
+        document.querySelectorAll('input[name="reg-item"][data-onstage-single="1"]:checked')
+      );
+      if (checkedOnStageSingleBoxes.length > 4) {
+        checkboxEl.checked = false;
+        showToast('ഒരു കുട്ടിക്ക് പരമാവധി 4 On-Stage സിംഗിൾ ഇനങ്ങൾ മാത്രമേ തിരഞ്ഞെടുക്കാൻ കഴിയൂ! (Off-Stage ഇനങ്ങളിലും ഗ്രൂപ്പ് ഇനങ്ങളിലും പരിധിയില്ല)', true);
+      }
+    }
 
     function previewRegistrationPhoto(e) {
       const file = e.target.files?.[0];
@@ -3500,6 +3531,10 @@
       }
       if (!selectedItems.length) {
         showToast('കുറഞ്ഞത് ഒരു മത്സര ഇനമെങ്കിലും തിരഞ്ഞെടുക്കുക!', true);
+        return;
+      }
+      if (countSelectedOnStageSingleItems(selectedItems) > 4) {
+        showToast('ഒരു കുട്ടിക്ക് പരമാവധി 4 On-Stage സിംഗിൾ ഇനങ്ങൾ മാത്രമേ രജിസ്റ്റർ ചെയ്യാൻ കഴിയൂ!', true);
         return;
       }
 
