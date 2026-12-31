@@ -1,0 +1,22 @@
+{
+  "name": "Madrasa Noorul Irfan Convocation 2027",
+  "short_name": "Noorul Irfan",
+  "description": "Diamond Jubilee & 7th Convocation — Mehfil-e-Irfan 2027",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2D0636",
+  "theme_color": "#3B0A45",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "noorul irfan-_2.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "noorul irfan-_2.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
