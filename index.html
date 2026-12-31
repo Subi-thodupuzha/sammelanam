@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="Noorul Irfan" />
   <title>Madrasa Noorul Irfan Arabic College — Diamond Jubilee &amp; 7th Convocation</title>
 
-  <!-- App Icon & PWA Manifest (Uses Header Left Logo: noorul irfan-_2.png) -->
-  <link id="app-favicon" rel="icon" type="image/png" href="noorul irfan-_2.png" />
-  <link id="app-apple-icon" rel="apple-touch-icon" href="noorul irfan-_2.png" />
+  <!-- App Icon & PWA Manifest (Uses Header Left Logo: logo-01.webp) -->
+  <link id="app-favicon" rel="icon" type="image/webp" href="logo-01.webp" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="logo-01.webp" />
   <link rel="manifest" href="manifest.json" />
 
   <!-- Google Fonts: Noto Sans Malayalam & Poppins -->
@@ -74,7 +74,7 @@
       const img = document.getElementById('hero-campus-photo');
       const fallbackBox = document.getElementById('hero-campus-fallback');
       if (!img) return;
-      const fallbacks = ['noorul irfan-.png', 'WhatsApp Image 2026-09-23 at 2.15.17 AM_2.jpeg', 'images (3)_4.png'];
+      const fallbacks = ['WhatsApp Image 2026-09-23 at 2.15.17 AM_2.jpeg', 'noorul irfan-_2.png', 'images (3)_4.png'];
       const idx = parseInt(img.dataset.fbIdx || '0', 10);
       if (idx < fallbacks.length) {
         img.dataset.fbIdx = String(idx + 1);
@@ -402,14 +402,14 @@
     <!-- Top Curved White Header Card with Dual Logos & Slogan -->
     <div class="relative z-10 max-w-xl mx-auto px-3 sm:px-4">
       <div class="bg-white text-slate-900 rounded-b-3xl shadow-xl px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b-2 border-amber-300 overflow-hidden">
-        <!-- Left Logo: Madrasa Noorul Irfan Arabic College Crest -->
+        <!-- Left Logo: Diamond Jubilee & 7th Convocation 60 Logo (logo-01.webp) -->
         <div class="w-12 h-12 sm:w-16 sm:h-16 min-w-[48px] max-w-[48px] sm:min-w-[64px] sm:max-w-[64px] rounded-full bg-white border border-emerald-200 flex items-center justify-center shrink-0 overflow-hidden shadow-xs p-0.5">
           <img
             id="header-left-logo"
-            src="noorul irfan-_2.png"
-            data-alt-src="noorul irfan-.png"
+            src="logo-01.webp"
+            data-alt-src="WhatsApp Image 2026-09-23 at 2.15.17 AM_2.jpeg"
             onerror="handleLogoFallback('left')"
-            alt="Madrasa Noorul Irfan Arabic College Logo"
+            alt="Diamond Jubilee & 7th Convocation Logo"
             class="w-full h-full max-w-full max-h-full object-contain block"
           />
           <svg id="header-left-svg" viewBox="0 0 140 140" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg">
@@ -490,7 +490,7 @@
       <div class="rounded-2xl overflow-hidden border-2 border-amber-300/80 shadow-2xl bg-white/95 p-3 sm:p-4 flex flex-col items-center justify-center text-center">
         <img
           id="hero-campus-photo"
-          src="noorul irfan-_2.png"
+          src="logo-01.webp"
           onerror="handleCampusImgFallback()"
           alt="സൂഫികൾ ദീനിന്റെ കാവലാൾ — സമ്മേളന ലോഗോ"
           class="h-28 sm:h-36 w-auto max-w-full object-contain block mx-auto"
@@ -1584,7 +1584,7 @@
 
               <div class="bg-white p-3.5 rounded-xl border border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
                 <div class="w-full h-36 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center p-2">
-                  <img id="preview-campusPhoto" src="noorul irfan-_2.png" alt="Theme Logo Preview" class="h-full w-auto object-contain" />
+                  <img id="preview-campusPhoto" src="logo-01.webp" alt="Theme Logo Preview" class="h-full w-auto object-contain" />
                 </div>
                 <div class="space-y-2">
                   <label class="block font-malayalam font-extrabold text-xs text-royal-950">
