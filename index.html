@@ -5892,27 +5892,67 @@
       } else {
         const res = latest3[projectorState.slideIndex - 1];
         const scale = getNormalizedResultScale(res);
+        const isGrpRes = scale[0] === 10;
+        const matchedItemObj = res.itemId
+          ? appState.items.find((it) => it.id === res.itemId)
+          : appState.items.find((it) => String(res.itemName || '').includes(it.name) && (!res.category || it.category === res.category));
 
-        // Build winner cards including student photos (supports single & tied winners)
+        const getGroupMembersForProj = (teamName, fallbackPerson) => {
+          if (!teamName) return [];
+          const itemRegStudents = matchedItemObj ? getRegisteredStudentsForItem(matchedItemObj) : [];
+          let teamMembers = itemRegStudents.filter((s) => s.team === teamName);
+          if (!teamMembers.length) {
+            teamMembers = appState.registrations.filter((s) => s.team === teamName && (!res.category || s.category === res.category));
+          }
+          const members = teamMembers.slice(0, 6).map((s) => ({
+            name: s.name || '',
+            photoDataUrl: s.photoDataUrl || ''
+          }));
+          if (!members.length && fallbackPerson?.name) {
+            members.push({
+              name: fallbackPerson.name,
+              photoDataUrl: resolveWinnerAvatar(fallbackPerson)
+            });
+          }
+          return members;
+        };
+
+        // Build winner cards including student photos or 6-member 3x2 group collages
         let winnerCards = [];
         if (Array.isArray(res.winnersList) && res.winnersList.length) {
-          winnerCards = res.winnersList.map((w) => {
+          res.winnersList.forEach((w) => {
             const rNum = Number(w.rank) || 1;
-            return {
+            if (isGrpRes && winnerCards.some((existing) => existing.rankNum === rNum && existing.person?.team === w.team)) {
+              return;
+            }
+            const groupMembers = isGrpRes ? getGroupMembersForProj(w.team, w) : [];
+            winnerCards.push({
+              rankNum: rNum,
               rank: rNum === 1 ? '1ST PLACE' : rNum === 2 ? '2ND PLACE' : '3RD PLACE',
-              person: w,
+              person: isGrpRes && w.team ? { ...w, name: w.team } : w,
               pts: scale[rNum - 1] || w.pts || 0,
               border: rNum === 1 ? 'border-amber-300' : rNum === 2 ? 'border-slate-300' : 'border-orange-300',
               badge: rNum === 1 ? 'bg-amber-400 text-royal-950' : rNum === 2 ? 'bg-slate-200 text-slate-900' : 'bg-orange-300 text-orange-950',
-              photoUrl: resolveWinnerAvatar(w)
-            };
+              photoUrl: resolveWinnerAvatar(w),
+              isGroupCollage: isGrpRes && groupMembers.length > 0,
+              groupMembers
+            });
           });
         } else {
-          winnerCards = [
-            { rank: '1ST PLACE', person: res.first, pts: scale[0], border: 'border-amber-300', badge: 'bg-amber-400 text-royal-950', photoUrl: resolveWinnerAvatar(res.first) },
-            { rank: '2ND PLACE', person: res.second, pts: scale[1], border: 'border-slate-300', badge: 'bg-slate-200 text-slate-900', photoUrl: resolveWinnerAvatar(res.second) },
-            { rank: '3RD PLACE', person: res.third, pts: scale[2], border: 'border-orange-300', badge: 'bg-orange-300 text-orange-950', photoUrl: resolveWinnerAvatar(res.third) }
-          ].filter((p) => p.person?.name);
+          [
+            { rankNum: 1, rank: '1ST PLACE', person: res.first, pts: scale[0], border: 'border-amber-300', badge: 'bg-amber-400 text-royal-950' },
+            { rankNum: 2, rank: '2ND PLACE', person: res.second, pts: scale[1], border: 'border-slate-300', badge: 'bg-slate-200 text-slate-900' },
+            { rankNum: 3, rank: '3RD PLACE', person: res.third, pts: scale[2], border: 'border-orange-300', badge: 'bg-orange-300 text-orange-950' }
+          ].filter((p) => p.person?.name || p.person?.team).forEach((p) => {
+            const groupMembers = isGrpRes ? getGroupMembersForProj(p.person.team, p.person) : [];
+            winnerCards.push({
+              ...p,
+              person: isGrpRes && p.person.team ? { ...p.person, name: p.person.team } : p.person,
+              photoUrl: resolveWinnerAvatar(p.person),
+              isGroupCollage: isGrpRes && groupMembers.length > 0,
+              groupMembers
+            });
+          });
         }
 
         const gridColsClass = winnerCards.length >= 4
@@ -5936,17 +5976,54 @@
                   .map((part) => part[0] || '')
                   .join('')
                   .toUpperCase();
-                return `
-                  <div class="p-4 sm:p-5 rounded-3xl bg-white/10 backdrop-blur-xs border-2 ${p.border} text-center flex flex-col items-center space-y-2.5 shadow-xl">
-                    <span class="inline-block px-3.5 py-1 rounded-full ${p.badge} font-poppins font-black text-xs">${p.rank}</span>
+
+                let mediaHtml = '';
+                if (p.isGroupCollage) {
+                  const slots = Array.from({ length: 6 }, (_, mIdx) => {
+                    const m = p.groupMembers[mIdx];
+                    if (!m) {
+                      return `<div class="w-full h-full rounded-lg bg-white/10 border border-white/10"></div>`;
+                    }
+                    const mInit = String(m.name || (mIdx + 1))
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part[0] || '')
+                      .join('')
+                      .toUpperCase();
+                    return m.photoDataUrl
+                      ? `<img src="${escapeHtml(m.photoDataUrl)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover rounded-lg border border-white/25" />`
+                      : `<div class="w-full h-full rounded-lg bg-gradient-to-br from-purple-700 to-royal-950 border border-white/25 flex items-center justify-center font-poppins font-extrabold text-xs text-amber-300">${escapeHtml(mInit)}</div>`;
+                  }).join('');
+                  mediaHtml = `
+                    <div class="w-40 h-28 sm:w-48 sm:h-32 rounded-2xl p-1.5 border-2 ${p.border} bg-white/15 grid grid-cols-3 grid-rows-2 gap-1 shadow-lg shrink-0">
+                      ${slots}
+                    </div>
+                  `;
+                } else {
+                  mediaHtml = `
                     <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 ${p.border} bg-gradient-to-br from-purple-700 to-royal-950 flex items-center justify-center shadow-lg shrink-0">
                       ${p.photoUrl
                         ? `<img src="${escapeHtml(p.photoUrl)}" alt="${escapeHtml(p.person.name)}" class="w-full h-full object-cover" />`
                         : `<span class="font-poppins font-black text-2xl sm:text-3xl text-amber-300">${escapeHtml(initials || '?')}</span>`
                       }
                     </div>
+                  `;
+                }
+
+                const membersNamesLine = p.isGroupCollage
+                  ? p.groupMembers.map((m) => m.name).filter(Boolean).join(', ')
+                  : '';
+
+                return `
+                  <div class="p-4 sm:p-5 rounded-3xl bg-white/10 backdrop-blur-xs border-2 ${p.border} text-center flex flex-col items-center space-y-2.5 shadow-xl">
+                    <span class="inline-block px-3.5 py-1 rounded-full ${p.badge} font-poppins font-black text-xs">${p.rank}</span>
+                    ${mediaHtml}
                     <h4 class="font-malayalam font-black text-lg sm:text-2xl text-white leading-snug">${escapeHtml(p.person.name)}</h4>
-                    <p class="font-malayalam font-bold text-xs sm:text-sm text-emerald-300">${escapeHtml(p.person.team || '')}</p>
+                    ${membersNamesLine
+                      ? `<p class="font-malayalam font-semibold text-[11px] sm:text-xs text-amber-100/90 leading-relaxed line-clamp-2">${escapeHtml(membersNamesLine)}</p>`
+                      : `<p class="font-malayalam font-bold text-xs sm:text-sm text-emerald-300">${escapeHtml(p.person.team || '')}</p>`
+                    }
                     <div class="pt-0.5">
                       <span class="px-4 py-1 rounded-xl bg-white/15 text-amber-300 font-poppins font-extrabold text-xs sm:text-sm">${p.pts} ${p.pts === 1 ? 'Point' : 'Points'}</span>
                     </div>
