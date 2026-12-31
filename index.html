@@ -1764,25 +1764,36 @@
               </button>
             </div>
           </div>
-
-          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-malayalam font-bold text-royal-950">ടീം മാനേജർ രജിസ്ട്രേഷൻ PIN മാറ്റാൻ:</span>
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-malayalam font-bold text-xs text-royal-950">ടീം മാനേജർ രജിസ്ട്രേഷൻ PIN മാറ്റുക:</span>
             <div class="flex items-center gap-2">
-              <input id="new-reg-manager-pin" type="text" placeholder="പുതിയ PIN" class="w-28 rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-poppins" />
-              <button type="button" onclick="updateRegManagerPin()" class="px-3.5 py-1.5 rounded-lg bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-bold text-xs cursor-pointer">സേവ്</button>
+              <input id="new-reg-manager-pin" type="text" placeholder="പുതിയ PIN" class="w-28 rounded-xl border border-purple-300 bg-white px-3 py-1.5 text-xs font-poppins font-bold" />
+              <button type="button" onclick="updateRegManagerPin()" class="px-3.5 py-1.5 rounded-xl bg-royal-900 text-white font-malayalam font-bold text-xs cursor-pointer">PIN അപ്ഡേറ്റ്</button>
             </div>
-          </div>
-
-          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 font-malayalam text-[11px] text-rose-900">
-            <i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i>
-            ഒറിജിനൽ രജിസ്ട്രേഷൻ ആരംഭിക്കുന്നതിന് മുമ്പ് പരീക്ഷണാർത്ഥം നൽകിയ മുഴുവൻ രജിസ്ട്രേഷനുകളും പോയിന്റുകളും ഫലങ്ങളും മുകളിലുള്ള ബട്ടൺ അമർത്തി നീക്കം ചെയ്യാവുന്നതാണ്.
           </div>
           <div id="admin-registrations-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
         </div>
 
-        <!-- ADMIN TAB 4: ITEMS & SCHEDULE -->
+        <!-- ADMIN TAB 4: ITEMS, SCHEDULE & INSTITUTIONS -->
         <div id="adm-panel-items-sched" class="hidden bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-6">
-          <div class="space-y-3">
+          <!-- Institutions Management (Add / Edit / Delete) -->
+          <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-malayalam font-extrabold text-base text-royal-950">
+                <i class="fa-solid fa-school text-amber-600 mr-1.5"></i> സ്ഥാപനങ്ങളുടെ പേരുകൾ നിയന്ത്രിക്കുക (Add / Edit Institutions)
+              </h3>
+              <span class="text-[11px] font-malayalam text-slate-600">രജിസ്ട്രേഷൻ മെനുവിൽ വരുന്ന സ്ഥാപനങ്ങൾ</span>
+            </div>
+            <form onsubmit="addInstitutionItem(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="new-institution-name" type="text" required placeholder="പുതിയ സ്ഥാപനത്തിന്റെ പേര് നൽകുക..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-poppins font-semibold" />
+              <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-malayalam font-extrabold text-xs shadow cursor-pointer shrink-0">
+                <i class="fa-solid fa-plus mr-1"></i> സ്ഥാപനം ചേർക്കുക
+              </button>
+            </form>
+            <div id="admin-institutions-list" class="space-y-2 pt-1"></div>
+          </div>
+
+          <div class="border-t pt-4 space-y-3">
             <h3 class="font-malayalam font-extrabold text-base text-royal-950">പുതിയ മത്സര ഇനം ചേർക്കുക</h3>
             <form onsubmit="addCompetitionItem(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
               <input id="adm-item-code" type="text" required placeholder="Code (SJ-ON-06)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins" />
@@ -2222,6 +2233,12 @@
         selfieShowTextOnFrame: true,
         winnerShowTextOnFrame: true
       },
+      institutions: [
+        'Madrasa Noorul Irfan Arabic College',
+        'Noorul Irfan Junior Academy',
+        'Noorul Irfan Thahfeezul Quran College',
+        'Noorul Irfan Banath Campus'
+      ],
       teams: [
         'തസ്‌കിയ (Thazkiya)',
         'തസ്‌ഫിയ (Thasfiya)',
@@ -2473,11 +2490,19 @@
             } else {
               appState.teams = [...defaultState.teams];
             }
+            if (Array.isArray(data.institutions) && data.institutions.length) {
+              appState.institutions = [...data.institutions];
+            } else {
+              appState.institutions = [...defaultState.institutions];
+            }
           }
           syncAllUI();
           updateRegistrationAccessUI();
           renderStandings();
-          if (isAdminAuthenticated) populateAdminForms();
+          if (isAdminAuthenticated) {
+            populateAdminForms();
+            renderAdminItemsAndSchedule();
+          }
         },
         (err) => {
           console.error('Firestore settings error:', err);
@@ -2906,6 +2931,16 @@
         regTeamSel.innerHTML = '<option value="">-- ടീം തിരഞ്ഞെടുക്കുക --</option>' +
           appState.teams.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
         if (currentVal && appState.teams.includes(currentVal)) regTeamSel.value = currentVal;
+      }
+
+      const regInstSel = document.getElementById('reg-institution-select');
+      if (regInstSel) {
+        const currentInst = selectedRegInstitution || regInstSel.value;
+        regInstSel.innerHTML = '<option value="">-- സ്ഥാപനം തിരഞ്ഞെടുക്കുക (Select Institution) --</option>' +
+          appState.institutions.map((inst) => `<option value="${escapeHtml(inst)}">${escapeHtml(inst)}</option>`).join('');
+        if (currentInst && appState.institutions.includes(currentInst)) {
+          regInstSel.value = currentInst;
+        }
       }
 
       document.querySelectorAll('.team-dropdown').forEach((sel) => {
@@ -6613,6 +6648,26 @@
     }
 
     function renderAdminItemsAndSchedule() {
+      const instEl = document.getElementById('admin-institutions-list');
+      if (instEl) {
+        instEl.innerHTML = appState.institutions.map((inst, idx) => `
+          <div class="p-2.5 rounded-xl border border-amber-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-royal-900 text-amber-300 font-poppins font-bold text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
+              <input id="edit-inst-input-${idx}" type="text" value="${escapeHtml(inst)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-poppins font-semibold text-xs text-royal-950 focus:outline-none focus:border-royal-800" />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+              <button type="button" onclick="saveEditedInstitution(${idx})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-bold text-[11px] cursor-pointer flex items-center gap-1">
+                <i class="fa-solid fa-check"></i> സേവ്
+              </button>
+              <button type="button" onclick="removeInstitutionItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] cursor-pointer" title="നീക്കം ചെയ്യുക">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
       const iEl = document.getElementById('admin-items-list');
       if (iEl) {
         iEl.innerHTML = appState.items.map((it) => `
@@ -6666,6 +6721,73 @@
     async function deleteScheduleSlot(id) {
       await deleteDoc(doc(db, 'sammeelanam_schedules', id));
       showToast('ഷെഡ്യൂൾ നീക്കം ചെയ്തു.');
+    }
+
+    async function addInstitutionItem(e) {
+      e.preventDefault();
+      const inp = document.getElementById('new-institution-name');
+      const val = inp?.value.trim();
+      if (!val) return;
+      if (appState.institutions.includes(val)) {
+        showToast('ഈ സ്ഥാപനം ഇതിനകം ലിസ്റ്റിലുണ്ട്!', true);
+        return;
+      }
+      try {
+        const nextInst = [...appState.institutions, val];
+        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { institutions: nextInst, updatedAt: serverTimestamp() }, { merge: true });
+        inp.value = '';
+        showToast('പുതിയ സ്ഥാപനം ചേർത്തു!');
+      } catch (err) {
+        console.error(err);
+        showToast('സ്ഥാപനം ചേർക്കുന്നതിൽ പിശക്!', true);
+      }
+    }
+
+    async function saveEditedInstitution(idx) {
+      const inp = document.getElementById(`edit-inst-input-${idx}`);
+      const newVal = inp?.value.trim();
+      const oldVal = appState.institutions[idx];
+      if (!newVal) {
+        showToast('സ്ഥാപനത്തിന്റെ പേര് ശൂന്യമാകാൻ പാടില്ല!', true);
+        return;
+      }
+      if (newVal === oldVal) {
+        showToast('മാറ്റങ്ങളൊന്നും വരുത്തിയിട്ടില്ല.');
+        return;
+      }
+      try {
+        const nextInst = [...appState.institutions];
+        nextInst[idx] = newVal;
+        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { institutions: nextInst, updatedAt: serverTimestamp() }, { merge: true });
+        if (selectedRegInstitution === oldVal) {
+          selectedRegInstitution = newVal;
+        }
+        showToast('സ്ഥാപനത്തിന്റെ പേര് എഡിറ്റ് ചെയ്തു!');
+      } catch (err) {
+        console.error(err);
+        showToast('എഡിറ്റ് ചെയ്യുന്നതിൽ പിശക്!', true);
+      }
+    }
+
+    async function removeInstitutionItem(idx) {
+      const target = appState.institutions[idx];
+      if (!target) return;
+      if (appState.institutions.length <= 1) {
+        showToast('കുറഞ്ഞത് ഒരു സ്ഥാപനമെങ്കിലും നിലനിർത്തേണ്ടതുണ്ട്!', true);
+        return;
+      }
+      if (!(await customConfirm(`"${target}" എന്ന സ്ഥാപനം നീക്കം ചെയ്യണമോ?`))) return;
+      try {
+        const nextInst = appState.institutions.filter((_, i) => i !== idx);
+        await setDoc(doc(db, 'sammeelanam_settings', 'general'), { institutions: nextInst, updatedAt: serverTimestamp() }, { merge: true });
+        if (selectedRegInstitution === target) {
+          selectedRegInstitution = '';
+        }
+        showToast('സ്ഥാപനം നീക്കം ചെയ്തു.');
+      } catch (err) {
+        console.error(err);
+        showToast('നീക്കം ചെയ്യുന്നതിൽ പിശക്!', true);
+      }
     }
 
     function renderAdminResultsAndTeams() {
@@ -6790,6 +6912,9 @@
           }
           if (Array.isArray(parsed.teams) && parsed.teams.length) {
             cleanSettings.teams = parsed.teams;
+          }
+          if (Array.isArray(parsed.institutions) && parsed.institutions.length) {
+            cleanSettings.institutions = parsed.institutions;
           }
           cleanSettings.updatedAt = serverTimestamp();
           await setDoc(doc(db, 'sammeelanam_settings', 'general'), cleanSettings, { merge: true });
@@ -6995,6 +7120,9 @@
       deleteCompetitionItem,
       addScheduleSlot,
       deleteScheduleSlot,
+      addInstitutionItem,
+      saveEditedInstitution,
+      removeInstitutionItem,
       addTeamWing,
       removeTeamWing,
       syncManualResultPointType,
