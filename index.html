@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#3B0A45" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Noorul Irfan" />
   <title>Madrasa Noorul Irfan Arabic College — Diamond Jubilee &amp; 7th Convocation</title>
+
+  <!-- App Icon & PWA Manifest (Uses Header Left Logo: noorul irfan-_2.png) -->
+  <link id="app-favicon" rel="icon" type="image/png" href="noorul irfan-_2.png" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="noorul irfan-_2.png" />
+  <link rel="manifest" href="manifest.json" />
 
   <!-- Google Fonts: Noto Sans Malayalam & Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2171,6 +2180,28 @@
     <span id="toast-msg"></span>
   </div>
 
+  <!-- PWA App Install Guide Modal (Fallback for iOS / Manual Browser Install) -->
+  <div id="pwa-install-guide-modal" onclick="closeInstallGuideModal()" class="fixed inset-0 z-[80] hidden bg-slate-950/80 backdrop-blur-xs items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-emerald-200 space-y-4 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-2xl">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="font-malayalam font-black text-base text-royal-950">ഫോണിലേക്ക് ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</h3>
+        <p class="font-malayalam text-xs text-slate-600 leading-relaxed">
+          നിങ്ങളുടെ ഫോണിൽ ഈ വെബ്സൈറ്റ് ഒരു മൊബൈൽ ആപ്പായി സേവ് ചെയ്യാൻ താഴെ പറയുന്ന രീതി പിന്തുടരുക:
+        </p>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs font-malayalam text-slate-800">
+        <p><strong class="text-emerald-700">Android (Chrome):</strong> മുകളിലുള്ള <strong>⋮ (3 Dots)</strong> മെനുവിൽ ക്ലിക്ക് ചെയ്ത് <strong>"Install app"</strong> അല്ലെങ്കിൽ <strong>"Add to Home screen"</strong> അമർത്തുക.</p>
+        <p class="border-t border-slate-200 pt-2"><strong class="text-royal-800">iPhone (Safari):</strong> താഴെയുള്ള <strong>Share (<i class="fa-solid fa-arrow-up-from-bracket"></i>)</strong> ബട്ടൺ അമർത്തി <strong>"Add to Home Screen"</strong> തിരഞ്ഞെടുക്കുക.</p>
+      </div>
+      <button type="button" onclick="closeInstallGuideModal()" class="w-full py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-extrabold text-xs cursor-pointer">
+        മനസ്സിലായി (OK)
+      </button>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- FIREBASE v10 MODULAR SDK & REAL-TIME FIRESTORE APPLICATION LOGIC      -->
   <!-- ===================================================================== -->
@@ -2864,13 +2895,43 @@
       deferredInstallPrompt = e;
     });
 
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      closeInstallGuideModal();
+      showToast('ആപ്പ് ഫോണിലേക്ക് വിജയകരമായി ഇൻസ്റ്റാൾ ചെയ്തു!');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((err) => {
+          console.warn('ServiceWorker registration skipped:', err);
+        });
+      });
+    }
+
+    function closeInstallGuideModal() {
+      const modal = document.getElementById('pwa-install-guide-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
     async function triggerInstallPrompt() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
       } else {
-        showToast('ബ്രൗസർ മെനുവിൽ നിന്നും "Add to Home Screen" തിരഞ്ഞെടുത്ത് ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യാവുന്നതാണ്.');
+        const modal = document.getElementById('pwa-install-guide-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        } else {
+          showToast('ബ്രൗസർ മെനുവിൽ നിന്നും "Add to Home Screen" തിരഞ്ഞെടുത്ത് ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യാവുന്നതാണ്.');
+        }
       }
     }
 
@@ -2899,6 +2960,10 @@
           lImg.src = s.leftLogo;
           document.getElementById('header-left-svg')?.classList.add('hidden');
         }
+        const favEl = document.getElementById('app-favicon');
+        const appleIconEl = document.getElementById('app-apple-icon');
+        if (favEl) favEl.href = s.leftLogo;
+        if (appleIconEl) appleIconEl.href = s.leftLogo;
       }
       if (s.rightLogo) {
         const rImg = document.getElementById('header-right-logo');
@@ -7134,6 +7199,7 @@
       openMehfilTab,
       switchMehfilTab,
       triggerInstallPrompt,
+      closeInstallGuideModal,
       focusRegAdminGate,
       verifyRegManagerPin,
       lockRegManagerMode,
@@ -7245,6 +7311,12 @@
     initCampaignStageDrag();
     syncAllUI();
     initFirestoreListeners();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW registration skipped:', err));
+      });
+    }
   </script>
 </body>
 </html>
