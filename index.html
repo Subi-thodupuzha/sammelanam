@@ -975,11 +975,10 @@
       <div id="mehfil-panel-schedule" class="hidden bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
           <h3 class="font-malayalam font-black text-base sm:text-lg text-royal-950">മത്സര സമയക്രമം (Schedule)</h3>
-          <div class="flex flex-wrap gap-1.5 text-xs font-malayalam font-bold">
+          <div id="schedule-date-filter-bar" class="flex flex-wrap gap-1.5 text-xs font-malayalam font-bold">
             <button onclick="filterScheduleDate('All')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer">എല്ലാം</button>
-            <button onclick="filterScheduleDate('2027 ഏപ്രിൽ 14')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">ഏപ്രിൽ 14</button>
-            <button onclick="filterScheduleDate('2027 ഏപ്രിൽ 15')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">ഏപ്രിൽ 15</button>
-            <button onclick="filterScheduleDate('2027 ഏപ്രിൽ 16')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">ഏപ്രിൽ 16</button>
+            <button onclick="filterScheduleDate('2027 ഏപ്രിൽ 9')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">ഏപ്രിൽ 9</button>
+            <button onclick="filterScheduleDate('2027 ഏപ്രിൽ 10')" class="sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer">ഏപ്രിൽ 10</button>
           </div>
         </div>
         <div id="public-schedule-list" class="space-y-2.5"></div>
@@ -1382,8 +1381,19 @@
         <div id="campaign-selfie-subpanel" class="hidden grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
           <div class="space-y-3">
             <div>
-              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. നിങ്ങളുടെ സെൽഫി ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label>
-              <input type="file" accept="image/*" onchange="handleCampaignSelfieUpload(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-amber-600 file:text-white file:font-bold cursor-pointer" />
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. സെൽഫി എടുക്കുക അല്ലെങ്കിൽ ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openCampaignSelfieCamera()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-camera"></i>
+                  <span>ക്യാമറ തുറക്കുക</span>
+                </button>
+                <label class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-malayalam font-extrabold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer text-center">
+                  <i class="fa-regular fa-image"></i>
+                  <span>ഗ്യാലറി ഫോട്ടോ</span>
+                  <input id="campaign-selfie-gallery-input" type="file" accept="image/*" onchange="handleCampaignSelfieUpload(event)" class="hidden" />
+                </label>
+              </div>
+              <input id="campaign-selfie-camera-input" type="file" accept="image/*" capture="user" onchange="handleCampaignSelfieUpload(event)" class="hidden" />
             </div>
             <div>
               <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. പേര് / സന്ദേശം</label>
@@ -1393,8 +1403,13 @@
               <i class="fa-solid fa-download mr-1.5"></i> സെൽഫി പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
             </button>
           </div>
-          <div class="bg-slate-100 rounded-2xl p-3 flex justify-center">
-            <canvas id="campaign-selfie-canvas" width="800" height="800" class="w-full max-w-xs rounded-xl shadow-md"></canvas>
+          <div class="bg-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <div onclick="openCampaignSelfieCamera()" title="ക്യാമറ തുറക്കാൻ ഫ്രെയിമിൽ തൊടുക" class="relative w-full max-w-xs cursor-pointer group">
+              <canvas id="campaign-selfie-canvas" width="800" height="800" class="w-full rounded-xl shadow-md transition group-hover:opacity-95"></canvas>
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/70 text-amber-300 font-malayalam font-bold text-[10px] flex items-center gap-1 shadow">
+                <i class="fa-solid fa-camera"></i> ക്യാമറയ്ക്ക് തൊടുക
+              </span>
+            </div>
           </div>
         </div>
 
@@ -1447,14 +1462,14 @@
 
           <div class="bg-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center">
             <div id="campaign-poster-stage" class="relative w-full max-w-sm aspect-[4/5] rounded-xl shadow-lg overflow-hidden bg-slate-900 select-none touch-none cursor-grab active:cursor-grabbing">
-              <div id="campaign-user-photo-slot" class="absolute inset-0 w-full h-full overflow-hidden z-0">
+              <div id="campaign-user-photo-slot" class="absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] overflow-hidden z-0">
                 <img
                   id="campaign-user-photo-layer"
                   alt="Uploaded Participant Photo"
                   draggable="false"
                   class="hidden absolute max-w-none origin-center pointer-events-none select-none"
                 />
-                <div id="campaign-user-photo-placeholder" class="absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none">
+                <div id="campaign-user-photo-placeholder" class="w-full h-full border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none">
                   <i class="fa-regular fa-image text-amber-300 text-base mb-0.5"></i>
                   <span class="font-malayalam font-bold text-[9px] text-amber-200 leading-tight">ഫോട്ടോ ചേർക്കുക</span>
                 </div>
@@ -1876,24 +1891,33 @@
           </div>
 
           <div class="border-t pt-4 space-y-3">
-            <h3 class="font-malayalam font-extrabold text-base text-royal-950">പുതിയ മത്സര സമയം ചേർക്കുക</h3>
+            <h3 class="font-malayalam font-extrabold text-base text-royal-950">പുതിയ മത്സര സമയം ചേർക്കുക (കലണ്ടർ &amp; സമയം)</h3>
             <form onsubmit="addScheduleSlot(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
-              <select id="adm-sched-date" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam font-bold">
-                <option value="2027 ഏപ്രിൽ 14">2027 ഏപ്രിൽ 14</option>
-                <option value="2027 ഏപ്രിൽ 15">2027 ഏപ്രിൽ 15</option>
-                <option value="2027 ഏപ്രിൽ 16">2027 ഏപ്രിൽ 16</option>
-                <option value="2027 ഏപ്രിൽ 17">2027 ഏപ്രിൽ 17</option>
-                <option value="2027 ഏപ്രിൽ 18">2027 ഏപ്രിൽ 18</option>
-              </select>
-              <input id="adm-sched-time" type="text" required placeholder="09:30 AM" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins" />
-              <input id="adm-sched-item" type="text" required placeholder="മത്സര ഇനം" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
-              <input id="adm-sched-stage" type="text" required placeholder="Stage 1" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
-              <select id="adm-sched-status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins font-bold">
-                <option value="Upcoming">Upcoming</option>
-                <option value="On Stage">On Stage</option>
-                <option value="Completed">Completed</option>
-              </select>
-              <button type="submit" class="sm:col-span-5 py-2 rounded-xl bg-crimson-600 text-white font-malayalam font-bold text-xs cursor-pointer">ഷെഡ്യൂൾ ചേർക്കുക</button>
+              <div>
+                <label class="block font-malayalam font-bold text-[10px] text-slate-600 mb-0.5">തീയതി തിരഞ്ഞെടുക്കുക (Calendar)</label>
+                <input id="adm-sched-date" type="date" value="2027-04-09" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block font-malayalam font-bold text-[10px] text-slate-600 mb-0.5">സമയം (Time)</label>
+                <input id="adm-sched-time" type="time" value="09:30" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block font-malayalam font-bold text-[10px] text-slate-600 mb-0.5">മത്സര ഇനം</label>
+                <input id="adm-sched-item" type="text" required placeholder="മത്സര ഇനം" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
+              </div>
+              <div>
+                <label class="block font-malayalam font-bold text-[10px] text-slate-600 mb-0.5">വേദി (Stage)</label>
+                <input id="adm-sched-stage" type="text" required placeholder="Stage 1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
+              </div>
+              <div>
+                <label class="block font-malayalam font-bold text-[10px] text-slate-600 mb-0.5">Status</label>
+                <select id="adm-sched-status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-poppins font-bold bg-white">
+                  <option value="Upcoming">Upcoming</option>
+                  <option value="On Stage">On Stage</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <button type="submit" class="sm:col-span-5 py-2.5 rounded-xl bg-crimson-600 text-white font-malayalam font-bold text-xs cursor-pointer">ഷെഡ്യൂൾ ചേർക്കുക</button>
             </form>
             <div id="admin-schedule-list" class="space-y-2"></div>
           </div>
@@ -2287,7 +2311,7 @@
         marqueeItems: [
           'Aluva, Kunnatheri',
           'സൂഫികൾ ദീനിന്റെ കാവലാൾ',
-          'Mehfile Irfan 2026-27 • 2027 April 14, 15',
+          'Mehfile Irfan 2026-27 • 2027 April 9, 10',
           'മദ്രസ നൂറുൽ ഇർഫാൻ അറബിക് കോളേജ് ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ',
           '2027 ഏപ്രിൽ 16, 17, 18'
         ],
@@ -2396,10 +2420,10 @@
         { id: 'gn_off_2', code: 'GN-OFF-02', name: 'പതിപ്പ് നിർമ്മാണം', category: 'General', stageType: 'Off Stage', isGroup: true, rule: 'ജനറൽ • Off Stage (Group)' }
       ],
       schedule: [
-        { id: 'sc1', date: '2027 ഏപ്രിൽ 14', time: '09:30 AM', item: 'ഖിറാഅത്ത് & ഹിഫ്ള് (എല്ലാ വിഭാഗങ്ങളും)', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' },
-        { id: 'sc2', date: '2027 ഏപ്രിൽ 14', time: '02:00 PM', item: 'മലയാളം, അറബി, ഇംഗ്ലീഷ് പ്രസംഗ മത്സരങ്ങൾ', stage: 'Stage 1 & 2', status: 'Upcoming' },
-        { id: 'sc3', date: '2027 ഏപ്രിൽ 15', time: '09:30 AM', item: 'മദ്ഹ് ഗാനം, സംഘഗാനം & ബുർദ ആലാപനം', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' },
-        { id: 'sc4', date: '2027 ഏപ്രിൽ 15', time: '02:30 PM', item: 'ക്വിസ് മത്സരം & ഖവ്വാലി', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' }
+        { id: 'sc1', date: '2027 ഏപ്രിൽ 9', time: '09:30 AM', item: 'ഖിറാഅത്ത് & ഹിഫ്ള് (എല്ലാ വിഭാഗങ്ങളും)', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' },
+        { id: 'sc2', date: '2027 ഏപ്രിൽ 9', time: '02:00 PM', item: 'മലയാളം, അറബി, ഇംഗ്ലീഷ് പ്രസംഗ മത്സരങ്ങൾ', stage: 'Stage 1 & 2', status: 'Upcoming' },
+        { id: 'sc3', date: '2027 ഏപ്രിൽ 10', time: '09:30 AM', item: 'മദ്ഹ് ഗാനം, സംഘഗാനം & ബുർദ ആലാപനം', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' },
+        { id: 'sc4', date: '2027 ഏപ്രിൽ 10', time: '02:30 PM', item: 'ക്വിസ് മത്സരം & ഖവ്വാലി', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' }
       ],
       results: [
         {
@@ -2449,8 +2473,8 @@
         {
           id: 'n2',
           title: 'മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27 കലാ-സാഹിത്യ മത്സരങ്ങൾ',
-          date: '2027 ഏപ്രിൽ 14, 15',
-          body: 'സബ്ജൂനിയർ, ജൂനിയർ, സീനിയർ, സൂപ്പർ സീനിയർ, ജനറൽ വിഭാഗങ്ങളിലായി 56 മത്സര ഇനങ്ങൾ ഏപ്രിൽ 14, 15 തീയതികളിൽ നടക്കും.',
+          date: '2027 ഏപ്രിൽ 9, 10',
+          body: 'സബ്ജൂനിയർ, ജൂനിയർ, സീനിയർ, സൂപ്പർ സീനിയർ, ജനറൽ വിഭാഗങ്ങളിലായി 56 മത്സര ഇനങ്ങൾ ഏപ്രിൽ 9, 10 തീയതികളിൽ നടക്കും.',
           important: false
         }
       ],
@@ -4493,6 +4517,19 @@
     }
 
     function renderPublicSchedule() {
+      const filterBar = document.getElementById('schedule-date-filter-bar');
+      if (filterBar) {
+        const uniqueDates = [...new Set(appState.schedule.map((s) => s.date).filter(Boolean))];
+        const datesToShow = uniqueDates.length ? uniqueDates : ['2027 ഏപ്രിൽ 9', '2027 ഏപ്രിൽ 10'];
+        filterBar.innerHTML =
+          `<button onclick="filterScheduleDate('All')" class="sched-date-btn px-3 py-1.5 rounded-lg ${currentScheduleFilter === 'All' ? 'bg-royal-900 text-white' : 'bg-slate-100 text-slate-700'} cursor-pointer">എല്ലാം</button>` +
+          datesToShow.map((d) => {
+            const shortLbl = d.replace(/^2027\s*/, '');
+            const active = currentScheduleFilter === d;
+            return `<button onclick="filterScheduleDate('${escapeHtml(d)}')" class="sched-date-btn px-3 py-1.5 rounded-lg ${active ? 'bg-royal-900 text-white' : 'bg-slate-100 text-slate-700'} cursor-pointer">${escapeHtml(shortLbl)}</button>`;
+          }).join('');
+      }
+
       const list = document.getElementById('public-schedule-list');
       if (!list) return;
       const filtered = appState.schedule.filter((s) => currentScheduleFilter === 'All' || s.date === currentScheduleFilter);
@@ -4514,15 +4551,6 @@
 
     function filterScheduleDate(dateStr) {
       currentScheduleFilter = dateStr || 'All';
-      document.querySelectorAll('.sched-date-btn').forEach((btn) => {
-        const label = btn.textContent.trim();
-        const active =
-          (currentScheduleFilter === 'All' && label === 'എല്ലാം') ||
-          (currentScheduleFilter !== 'All' && currentScheduleFilter.endsWith(label.replace('ഏപ്രിൽ ', '')));
-        btn.className = active
-          ? 'sched-date-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer'
-          : 'sched-date-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer';
-      });
       renderPublicSchedule();
     }
 
@@ -6239,6 +6267,14 @@
       handleSelfieUpload(e);
     }
 
+    function openCampaignSelfieCamera() {
+      const camInput = document.getElementById('campaign-selfie-camera-input');
+      if (camInput) {
+        camInput.value = '';
+        camInput.click();
+      }
+    }
+
     async function drawSelfieToCanvas(canvasId, captionInputId) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
@@ -6258,10 +6294,13 @@
         const dh = selfieUserImg.height * scale;
         ctx.drawImage(selfieUserImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
       } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
         ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('നിങ്ങളുടെ സെൽഫി ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക', W / 2, H / 2);
+        ctx.fillText('ഫ്രെയിമിൽ തൊട്ട് ക്യാമറ തുറക്കുക', W / 2, H / 2 - 14);
+        ctx.fillStyle = '#FDE047';
+        ctx.font = '700 22px "Noto Sans Malayalam", sans-serif';
+        ctx.fillText('അല്ലെങ്കിൽ ഗ്യാലറിയിൽ നിന്ന് ഫോട്ടോ തിരഞ്ഞെടുക്കുക', W / 2, H / 2 + 26);
       }
 
       if (appState.settings.selfieFrame) {
@@ -6423,6 +6462,27 @@
       layer.style.transform = `translate(${campaignState.x}px, ${campaignState.y}px) scale(${campaignState.scale})`;
     }
 
+    function fitCampaignPhotoToSlot() {
+      const slot = document.getElementById('campaign-user-photo-slot');
+      const layer = document.getElementById('campaign-user-photo-layer');
+      if (!slot || !layer || !campaignState.photoImg) return;
+
+      const slotW = slot.clientWidth || (campaignState.mode === 'group' ? 206 : 86);
+      const slotH = slot.clientHeight || (campaignState.mode === 'group' ? 98 : 108);
+      const imgW = campaignState.photoImg.naturalWidth || campaignState.photoImg.width || 1;
+      const imgH = campaignState.photoImg.naturalHeight || campaignState.photoImg.height || 1;
+
+      const coverRatio = Math.max(slotW / imgW, slotH / imgH);
+      const drawW = Math.round(imgW * coverRatio);
+      const drawH = Math.round(imgH * coverRatio);
+
+      layer.style.width = `${drawW}px`;
+      layer.style.height = `${drawH}px`;
+      layer.style.left = `${Math.round((slotW - drawW) / 2)}px`;
+      layer.style.top = `${Math.round((slotH - drawH) / 2)}px`;
+      resetCampaignTransform();
+    }
+
     function setCampaignMode(mode) {
       campaignState.mode = mode;
       const singleBtn = document.getElementById('camp-mode-single-btn');
@@ -6457,34 +6517,36 @@
           : '1. നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക';
       }
 
+      const photoSlot = document.getElementById('campaign-user-photo-slot');
+      if (photoSlot) {
+        photoSlot.className = mode === 'group'
+          ? 'absolute left-[19.8%] top-[56.8%] w-[53.6%] h-[20.4%] rounded-2xl overflow-hidden z-0'
+          : 'absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] overflow-hidden z-0';
+      }
+
       const placeholder = document.getElementById('campaign-user-photo-placeholder');
       if (placeholder) {
         placeholder.className = mode === 'group'
-          ? 'absolute left-[19.8%] top-[56.8%] w-[53.6%] h-[20.4%] rounded-2xl border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-2 pointer-events-none'
-          : 'absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none';
-      }
-
-      const layer = document.getElementById('campaign-user-photo-layer');
-      if (layer && campaignState.photoDataUrl) {
-        if (mode === 'group') {
-          layer.style.width = '240px';
-          layer.style.left = '18%';
-          layer.style.top = '54%';
-        } else {
-          layer.style.width = '180px';
-          layer.style.left = '12%';
-          layer.style.top = '60%';
-        }
-        resetCampaignTransform();
+          ? 'w-full h-full rounded-2xl border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-2 pointer-events-none'
+          : 'w-full h-full border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none';
       }
 
       renderCampaignPoster();
+      if (campaignState.photoImg) {
+        requestAnimationFrame(() => fitCampaignPhotoToSlot());
+      }
     }
 
     function renderCampaignPoster() {
       if (campaignState.mode === 'selfie') {
         renderCampaignSelfieCanvas();
         return;
+      }
+      const photoSlot = document.getElementById('campaign-user-photo-slot');
+      if (photoSlot) {
+        photoSlot.className = campaignState.mode === 'group'
+          ? 'absolute left-[19.8%] top-[56.8%] w-[53.6%] h-[20.4%] rounded-2xl overflow-hidden z-0'
+          : 'absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] overflow-hidden z-0';
       }
       const overlayImg = document.getElementById('campaign-frame-overlay-img');
       const lbl = document.getElementById('camp-active-src-label');
@@ -6522,19 +6584,10 @@
           const placeholder = document.getElementById('campaign-user-photo-placeholder');
           if (layer) {
             layer.src = reader.result;
-            if (campaignState.mode === 'group') {
-              layer.style.width = '240px';
-              layer.style.left = '18%';
-              layer.style.top = '54%';
-            } else {
-              layer.style.width = '180px';
-              layer.style.left = '12%';
-              layer.style.top = '60%';
-            }
             layer.classList.remove('hidden');
           }
           placeholder?.classList.add('hidden');
-          resetCampaignTransform();
+          requestAnimationFrame(() => fitCampaignPhotoToSlot());
         };
         img.src = reader.result;
       };
@@ -6604,13 +6657,31 @@
       const ratio = stageRect.width > 0 ? W / stageRect.width : 1;
 
       if (campaignState.photoImg) {
+        const slot = document.getElementById('campaign-user-photo-slot');
         const layer = document.getElementById('campaign-user-photo-layer');
+        const slotRect = slot ? slot.getBoundingClientRect() : stageRect;
         const layerRect = layer.getBoundingClientRect();
+
+        const sx = (slotRect.left - stageRect.left) * ratio;
+        const sy = (slotRect.top - stageRect.top) * ratio;
+        const sw = slotRect.width * ratio;
+        const sh = slotRect.height * ratio;
+
         const dx = (layerRect.left - stageRect.left) * ratio;
         const dy = (layerRect.top - stageRect.top) * ratio;
         const dw = layerRect.width * ratio;
         const dh = layerRect.height * ratio;
+
+        ctx.save();
+        ctx.beginPath();
+        if (campaignState.mode === 'group') {
+          ctx.roundRect(sx, sy, sw, sh, 32);
+        } else {
+          ctx.rect(sx, sy, sw, sh);
+        }
+        ctx.clip();
         ctx.drawImage(campaignState.photoImg, dx, dy, dw, dh);
+        ctx.restore();
       }
 
       const overlayImgEl = document.getElementById('campaign-frame-overlay-img');
@@ -7037,20 +7108,46 @@
       const stageType = document.getElementById('adm-item-stage-type')?.value;
       const isGroup = document.getElementById('adm-item-group-type')?.value === 'Group';
       const rule = document.getElementById('adm-item-rule')?.value.trim();
+      if (!code || !name) return;
       await addDoc(collection(db, 'sammeelanam_items'), { code, name, category, stageType, isGroup, rule });
       e.target.reset();
       showToast('പുതിയ മത്സര ഇനം ചേർത്തു!');
     }
 
     async function deleteCompetitionItem(id) {
+      if (!(await customConfirm('ഈ മത്സര ഇനം നീക്കം ചെയ്യണമോ?'))) return;
       await deleteDoc(doc(db, 'sammeelanam_items', id));
       showToast('മത്സര ഇനം നീക്കം ചെയ്തു.');
     }
 
+    function formatCalendarDateToMalayalam(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate;
+      const [y, m, d] = isoDate.split('-').map((n) => parseInt(n, 10));
+      const mlMonths = [
+        '', 'ജനുവരി', 'ഫെബ്രുവരി', 'മാർച്ച്', 'ഏപ്രിൽ', 'മെയ്', 'ജൂൺ',
+        'ജൂലൈ', 'ഓഗസ്റ്റ്', 'സെപ്റ്റംബർ', 'ഒക്ടോബർ', 'നവംബർ', 'ഡിസംബർ'
+      ];
+      if (!y || !m || !d || !mlMonths[m]) return isoDate;
+      return `${y} ${mlMonths[m]} ${d}`;
+    }
+
+    function formatTime24To12(time24) {
+      if (!time24 || !time24.includes(':')) return time24;
+      const [hRaw, mRaw] = time24.split(':');
+      let h = parseInt(hRaw, 10);
+      const mins = String(mRaw || '00').padStart(2, '0');
+      if (Number.isNaN(h)) return time24;
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mins} ${suffix}`;
+    }
+
     async function addScheduleSlot(e) {
       e.preventDefault();
-      const date = document.getElementById('adm-sched-date')?.value;
-      const time = document.getElementById('adm-sched-time')?.value.trim();
+      const rawDate = document.getElementById('adm-sched-date')?.value;
+      const rawTime = document.getElementById('adm-sched-time')?.value.trim();
+      const date = formatCalendarDateToMalayalam(rawDate);
+      const time = formatTime24To12(rawTime);
       const item = document.getElementById('adm-sched-item')?.value.trim();
       const stage = document.getElementById('adm-sched-stage')?.value.trim();
       const status = document.getElementById('adm-sched-status')?.value;
@@ -7425,6 +7522,7 @@
       goToProjectorSlide,
       handleSelfieUpload,
       handleCampaignSelfieUpload,
+      openCampaignSelfieCamera,
       renderSelfieCanvas,
       renderCampaignSelfieCanvas,
       downloadCanvas,
