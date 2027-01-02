@@ -732,13 +732,22 @@
         </button>
 
         <!-- 13. VEHICLE RALLY (വാഹന വിളംബര ജാഥ) -->
-        <button onclick="openView('rally')" class="menu-card col-span-2 sm:col-span-1 rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer">
+        <button onclick="openView('rally')" class="menu-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-900 text-white icon-squircle flex items-center justify-center mb-3">
             <i class="fa-solid fa-car-side text-2xl sm:text-3xl"></i>
           </div>
           <span class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide">VEHICLE RALLY</span>
           <span class="font-malayalam font-bold text-xs sm:text-sm text-violet-800 mt-0.5">വാഹന വിളംബര ജാഥ</span>
         </button>
+
+        <!-- 14. COLLEGE WEBSITE (കോളേജ് വെബ്സൈറ്റ്) -->
+        <a href="https://noorulirfan.com/" target="_blank" rel="noopener" class="menu-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-900 text-white icon-squircle flex items-center justify-center mb-3">
+            <i class="fa-solid fa-globe text-2xl sm:text-3xl"></i>
+          </div>
+          <span class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide">COLLEGE WEBSITE</span>
+          <span class="font-malayalam font-bold text-xs sm:text-sm text-cyan-800 mt-0.5">കോളേജ് വെബ്സൈറ്റ്</span>
+        </a>
       </div>
 
       <!-- Scrolling Dark Purple Marquee Ticker -->
@@ -7764,16 +7773,24 @@ Celebrating six decades of educational and spiritual service alongside its 7th C
       campaignState.x = 0;
       campaignState.y = 0;
       campaignState.scale = 1;
+      const slider = document.getElementById('campaign-zoom-slider');
+      const lbl = document.getElementById('campaign-zoom-label');
+      if (slider) slider.value = '1';
+      if (lbl) lbl.textContent = '100%';
       applyCampaignPhotoTransform();
     }
 
     function setCampaignZoom(val) {
       campaignState.scale = Math.max(0.25, Math.min(3, parseFloat(val) || 1));
+      const lbl = document.getElementById('campaign-zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(campaignState.scale * 100)}%`;
       applyCampaignPhotoTransform();
     }
 
     function stepCampaignZoom(delta) {
       const next = Math.max(0.25, Math.min(3, Number((campaignState.scale + delta).toFixed(2))));
+      const slider = document.getElementById('campaign-zoom-slider');
+      if (slider) slider.value = String(next);
       setCampaignZoom(next);
     }
 
