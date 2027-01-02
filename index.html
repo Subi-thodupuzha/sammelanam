@@ -147,7 +147,26 @@
       const mode = img.dataset.mode || 'single';
       const fallbacks = mode === 'group'
         ? ['campaign-group.webp', 'single-group.png', 'group-frame.png', 'campaign_group.png', './campaign-group.png']
-        : ['campaign-single.png', 'single-frame.png', 'campaign_single.png', './campaign-single.webp', './campaign-single.png'];
+        : mode === 'selfie'
+          ? ['Selfie Frame.webp', 'selfie-frame.png', 'selfie-frame.webp', './Selfie Frame.png']
+          : ['campaign-single.png', 'single-frame.png', 'campaign_single.png', './campaign-single.webp', './campaign-single.png'];
+      const idx = parseInt(img.dataset.fbIdx || '0', 10);
+      if (idx < fallbacks.length) {
+        img.dataset.fbIdx = String(idx + 1);
+        img.src = fallbacks[idx];
+        return;
+      }
+      img.classList.add('hidden');
+      if (fallbackLayer) {
+        fallbackLayer.classList.remove('hidden');
+      }
+    };
+
+    window.handleSelfieFrameFallback = function () {
+      const img = document.getElementById('selfie-frame-overlay-img');
+      const fallbackLayer = document.getElementById('selfie-default-frame-layer');
+      if (!img) return;
+      const fallbacks = ['Selfie Frame.webp', 'selfie-frame.png', 'selfie-frame.webp', './Selfie Frame.png'];
       const idx = parseInt(img.dataset.fbIdx || '0', 10);
       if (idx < fallbacks.length) {
         img.dataset.fbIdx = String(idx + 1);
@@ -1377,57 +1396,22 @@
           </button>
         </div>
 
-        <!-- Integrated Selfie Studio inside Campaign Poster Menu -->
-        <div id="campaign-selfie-subpanel" class="hidden grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
-          <div class="space-y-3">
-            <div>
-              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. സെൽഫി എടുക്കുക അല്ലെങ്കിൽ ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="openCampaignSelfieCamera()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer">
-                  <i class="fa-solid fa-camera"></i>
-                  <span>ക്യാമറ തുറക്കുക</span>
-                </button>
-                <label class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-malayalam font-extrabold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer text-center">
-                  <i class="fa-regular fa-image"></i>
-                  <span>ഗ്യാലറി ഫോട്ടോ</span>
-                  <input id="campaign-selfie-gallery-input" type="file" accept="image/*" onchange="handleCampaignSelfieUpload(event)" class="hidden" />
-                </label>
-              </div>
-              <input id="campaign-selfie-camera-input" type="file" accept="image/*" capture="user" onchange="handleCampaignSelfieUpload(event)" class="hidden" />
-            </div>
-            <div>
-              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. പേര് / സന്ദേശം</label>
-              <input id="campaign-selfie-caption-input" type="text" oninput="renderCampaignSelfieCanvas()" placeholder="ഉദാ: ഞാനും സമ്മേളന നഗരിയിൽ" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam focus:outline-none focus:border-royal-700" />
-            </div>
-            <button type="button" onclick="downloadCanvas('campaign-selfie-canvas', 'Noorul-Irfan-Selfie.png')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-600 to-royal-900 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
-              <i class="fa-solid fa-download mr-1.5"></i> സെൽഫി പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
-            </button>
-          </div>
-          <div class="bg-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center">
-            <div onclick="openCampaignSelfieCamera()" title="ക്യാമറ തുറക്കാൻ ഫ്രെയിമിൽ തൊടുക" class="relative w-full max-w-xs cursor-pointer group">
-              <canvas id="campaign-selfie-canvas" width="800" height="800" class="w-full rounded-xl shadow-md transition group-hover:opacity-95"></canvas>
-              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/70 text-amber-300 font-malayalam font-bold text-[10px] flex items-center gap-1 shadow">
-                <i class="fa-solid fa-camera"></i> ക്യാമറയ്ക്ക് തൊടുക
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div id="campaign-poster-grid-wrapper" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- Single & Group Campaign Poster Subpanel -->
+        <div id="campaign-poster-subpanel" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start pt-1">
           <div class="space-y-4">
             <div>
-              <label id="campaign-photo-label" class="block font-malayalam font-bold text-xs text-slate-700 mb-1.5">1. നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</label>
-              <input id="campaign-file-input" type="file" accept="image/*" onchange="handleCampaignPhotoSelect(event)" class="w-full text-xs file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
+              <label id="camp-photo-label" class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. നിങ്ങളുടെ ഫോട്ടോ തിരഞ്ഞെടുക്കുക (Single Photo)</label>
+              <input id="campaign-photo-input" type="file" accept="image/*" onchange="handleCampaignPhotoSelect(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-royal-900 file:text-white file:font-bold cursor-pointer" />
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. പേര് (Name) *</label>
-                <input id="campaign-name-input" type="text" oninput="renderCampaignTextOverlay()" placeholder="പേര് ടൈപ്പ് ചെയ്യുക" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam focus:outline-none focus:border-royal-700" />
+                <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. പേര് (Name)</label>
+                <input id="campaign-name-input" type="text" oninput="renderCampaignTextOverlay()" placeholder="ഉദാ: അഹമ്മദ് മുസ്‌ലിയാർ" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
               </div>
               <div>
-                <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">3. സ്ഥലം (Place) *</label>
-                <input id="campaign-place-input" type="text" oninput="renderCampaignTextOverlay()" placeholder="ഉദാ: ആലുവ, കുന്നത്തേരി" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam focus:outline-none focus:border-royal-700" />
+                <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">3. സ്ഥലം (Place)</label>
+                <input id="campaign-place-input" type="text" oninput="renderCampaignTextOverlay()" placeholder="ഉദാ: ആലുവ, കുന്നത്തേരി" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-malayalam" />
               </div>
             </div>
 
@@ -1440,15 +1424,12 @@
                   Reset
                 </button>
               </div>
-              <p class="font-malayalam text-[11px] text-slate-600">
-                പോസ്റ്ററിലെ ഫോട്ടോയിൽ തൊട്ട് വലിച്ചാൽ (Drag) ഇഷ്ടമുള്ള സ്ഥലത്തേക്ക് നീക്കാം. താഴെയുള്ള സ്ലൈഡർ ഉപയോഗിച്ച് വലുപ്പം കൂട്ടാനും കുറയ്ക്കാനും സാധിക്കും.
-              </p>
               <div class="flex items-center gap-2.5">
-                <button type="button" onclick="stepCampaignZoom(-0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer" title="ചെറുതാക്കുക">
+                <button type="button" onclick="stepCampaignZoom(-0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer">
                   <i class="fa-solid fa-minus text-xs"></i>
                 </button>
                 <input id="campaign-zoom-slider" type="range" min="0.25" max="3" step="0.02" value="1" oninput="setCampaignZoom(this.value)" class="flex-1 accent-royal-900 cursor-pointer" />
-                <button type="button" onclick="stepCampaignZoom(0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer" title="വലുതാക്കുക">
+                <button type="button" onclick="stepCampaignZoom(0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer">
                   <i class="fa-solid fa-plus text-xs"></i>
                 </button>
                 <span id="campaign-zoom-label" class="font-poppins font-bold text-xs text-royal-900 w-11 text-right">100%</span>
@@ -1456,21 +1437,21 @@
             </div>
 
             <button type="button" onclick="downloadCampaignPoster()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
-              <i class="fa-solid fa-download mr-1.5"></i> ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക (4:5)
+              <i class="fa-solid fa-download mr-1.5"></i> ക്യാമ്പയിൻ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
             </button>
           </div>
 
           <div class="bg-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center">
-            <div id="campaign-poster-stage" class="relative w-full max-w-sm aspect-[4/5] rounded-xl shadow-lg overflow-hidden bg-slate-900 select-none touch-none cursor-grab active:cursor-grabbing">
-              <div id="campaign-user-photo-slot" class="absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] overflow-hidden z-0">
+            <div id="campaign-poster-stage" class="relative w-full max-w-sm aspect-[4/5] rounded-xl shadow-lg overflow-hidden bg-royal-950 select-none touch-none cursor-grab active:cursor-grabbing">
+              <div id="campaign-user-photo-slot" style="left: 15.5%; top: 65%; width: 22.5%; height: 22.5%;" class="absolute overflow-hidden z-0 rounded-xl">
                 <img
                   id="campaign-user-photo-layer"
-                  alt="Uploaded Participant Photo"
+                  alt="Uploaded Campaign Photo"
                   draggable="false"
                   class="hidden absolute max-w-none origin-center pointer-events-none select-none"
                 />
-                <div id="campaign-user-photo-placeholder" class="w-full h-full border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none">
-                  <i class="fa-regular fa-image text-amber-300 text-base mb-0.5"></i>
+                <div id="campaign-user-photo-placeholder" class="w-full h-full border-2 border-dashed border-amber-300/80 bg-white/10 flex flex-col items-center justify-center text-center px-1 pointer-events-none">
+                  <i class="fa-solid fa-user-plus text-amber-300 text-base mb-1"></i>
                   <span class="font-malayalam font-bold text-[9px] text-amber-200 leading-tight">ഫോട്ടോ ചേർക്കുക</span>
                 </div>
               </div>
@@ -1485,19 +1466,108 @@
                 class="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
               />
 
-              <div id="campaign-default-frame-layer" class="hidden absolute inset-0 border-4 border-amber-400/50 pointer-events-none z-10 flex items-end justify-center p-3">
-                <span class="px-3 py-1 rounded-lg bg-black/65 text-amber-200 font-malayalam text-[11px]">
-                  നിങ്ങളുടെ പോസ്റ്റർ ഫ്രെയിം (campaign-single.webp / Admin) ചേർക്കുക
+              <div id="campaign-default-frame-layer" class="hidden absolute inset-0 border-4 border-amber-400/70 pointer-events-none z-10 flex items-center justify-center p-4 text-center">
+                <span class="px-3 py-1.5 rounded-xl bg-black/75 text-amber-200 font-malayalam text-xs">
+                  പോസ്റ്റർ ഫ്രെയിം ലോഡ് ചെയ്യുന്നു...
                 </span>
               </div>
 
-              <div id="campaign-text-overlay" class="absolute z-20 pointer-events-none left-[41.5%] top-[67.5%] w-[53%] text-left flex flex-col justify-center">
-                <p id="campaign-overlay-name" class="font-malayalam font-black text-white text-sm sm:text-base leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] break-words"></p>
-                <p id="campaign-overlay-place" class="font-malayalam font-bold text-amber-300 text-xs sm:text-sm leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] mt-0.5 break-words"></p>
+              <div id="campaign-text-overlay" style="left: 41%; top: 72%; width: 53%;" class="absolute z-20 pointer-events-none text-left">
+                <p id="campaign-preview-name" class="font-malayalam font-black text-xs sm:text-sm text-white drop-shadow leading-tight truncate"></p>
+                <p id="campaign-preview-place" class="font-malayalam font-bold text-[10px] sm:text-xs text-amber-300 drop-shadow leading-tight truncate mt-0.5"></p>
               </div>
             </div>
             <p class="mt-2 text-[10px] font-poppins text-slate-500 text-center">
-              Instagram 4:5 (1080×1350) • Frame: <code id="camp-active-src-label" class="font-bold text-royal-800">campaign-single.webp</code>
+              Instagram 4:5 (1080×1350) • Frame: <code id="campaign-active-src-label" class="font-bold text-royal-800">campaign-single.webp</code>
+            </p>
+          </div>
+        </div>
+
+        <!-- Integrated Selfie Studio inside Campaign Poster Menu -->
+        <div id="campaign-selfie-subpanel" class="hidden grid-cols-1 lg:grid-cols-2 gap-6 items-start pt-1">
+          <div class="space-y-4">
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1.5">1. സെൽഫി എടുക്കുക അല്ലെങ്കിൽ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openCampaignSelfieCamera()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-malayalam font-extrabold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-camera"></i>
+                  <span>ക്യാമറ തുറക്കുക</span>
+                </button>
+                <label class="py-2.5 px-3 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-malayalam font-extrabold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer text-center">
+                  <i class="fa-regular fa-image"></i>
+                  <span>ഫോട്ടോ അപ്‌ലോഡ്</span>
+                  <input id="campaign-selfie-gallery-input" type="file" accept="image/*" onchange="handleCampaignSelfieUpload(event)" class="hidden" />
+                </label>
+              </div>
+              <input id="campaign-selfie-camera-input" type="file" accept="image/*" capture="user" onchange="handleCampaignSelfieUpload(event)" class="hidden" />
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-malayalam font-extrabold text-xs text-royal-950">
+                  <i class="fa-solid fa-up-down-left-right text-royal-700 mr-1"></i> 2. ഫോട്ടോ വലിച്ചും വലുതാക്കിയും ക്രമീകരിക്കുക
+                </span>
+                <button type="button" onclick="resetSelfieTransform()" class="text-[11px] font-malayalam font-bold text-crimson-600 hover:underline cursor-pointer">
+                  Reset
+                </button>
+              </div>
+              <p class="font-malayalam text-[11px] text-slate-600">
+                ഫ്രെയിമിൽ തൊട്ടാൽ ക്യാമറ തുറക്കും. ഫോട്ടോ ചേർത്ത ശേഷം വലിച്ചു നീക്കിയും (Drag) സൂം ചെയ്തും ക്രമീകരിക്കാം.
+              </p>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="stepSelfieZoom(-0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer" title="ചെറുതാക്കുക">
+                  <i class="fa-solid fa-minus text-xs"></i>
+                </button>
+                <input id="selfie-zoom-slider" type="range" min="0.25" max="3" step="0.02" value="1" oninput="setSelfieZoom(this.value)" class="flex-1 accent-royal-900 cursor-pointer" />
+                <button type="button" onclick="stepSelfieZoom(0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer" title="വലുതാക്കുക">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+                <span id="selfie-zoom-label" class="font-poppins font-bold text-xs text-royal-900 w-11 text-right">100%</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="downloadCampaignSelfiePoster()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-royal-900 to-crimson-600 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
+              <i class="fa-solid fa-download mr-1.5"></i> സെൽഫി പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
+            </button>
+          </div>
+
+          <div class="bg-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <div id="selfie-poster-stage" class="relative w-full max-w-sm aspect-[4/5] rounded-xl shadow-lg overflow-hidden bg-slate-900 select-none touch-none cursor-pointer">
+              <div id="selfie-user-photo-slot" class="absolute inset-0 overflow-hidden z-0">
+                <img
+                  id="selfie-user-photo-layer"
+                  alt="Uploaded Selfie Photo"
+                  draggable="false"
+                  class="hidden absolute max-w-none origin-center pointer-events-none select-none"
+                />
+                <div id="selfie-user-photo-placeholder" class="w-full h-full border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
+                  <i class="fa-solid fa-camera text-amber-300 text-2xl mb-1.5"></i>
+                  <span class="font-malayalam font-extrabold text-xs text-amber-200 leading-snug">ക്യാമറ തുറക്കാൻ ഫ്രെയിമിൽ തൊടുക</span>
+                  <span class="font-malayalam text-[10px] text-purple-200 mt-0.5">(അല്ലെങ്കിൽ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക)</span>
+                </div>
+              </div>
+
+              <img
+                id="selfie-frame-overlay-img"
+                src="Selfie Frame.png"
+                onload="handleSelfieFrameLoaded(this)"
+                onerror="handleSelfieFrameFallback()"
+                alt="Selfie Poster Frame"
+                class="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
+              />
+
+              <div id="selfie-default-frame-layer" class="hidden absolute inset-0 border-4 border-amber-400/60 pointer-events-none z-10 flex items-end justify-center p-3">
+                <span class="px-3 py-1 rounded-lg bg-black/70 text-amber-200 font-malayalam text-[11px]">
+                  GitHub-ൽ <strong>Selfie Frame.png</strong> അപ്‌ലോഡ് ചെയ്യുക
+                </span>
+              </div>
+
+              <button type="button" onclick="openCampaignSelfieCamera()" title="ക്യാമറ തുറക്കുക" class="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full bg-black/75 hover:bg-black text-amber-300 font-malayalam font-bold text-[10px] flex items-center gap-1 shadow cursor-pointer">
+                <i class="fa-solid fa-camera"></i> ക്യാമറ
+              </button>
+            </div>
+            <p class="mt-2 text-[10px] font-poppins text-slate-500 text-center">
+              Instagram 4:5 (1080×1350) • Frame: <code id="selfie-active-src-label" class="font-bold text-royal-800">Selfie Frame.png</code>
             </p>
           </div>
         </div>
@@ -1660,7 +1730,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="font-malayalam font-extrabold text-xs text-royal-950">1. ഞാനും പങ്കെടുക്കും (campaign-single.webp)</span>
+                    <span class="font-malayalam font-extrabold text-xs text-royal-900">1. ഞാനും പങ്കെടുക്കും (campaign-single.webp)</span>
                     <button type="button" onclick="resetAssetFrame('campaignFrame')" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset Default</button>
                   </div>
                   <div class="w-full h-36 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
@@ -1689,12 +1759,12 @@
 
                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="font-malayalam font-extrabold text-xs text-amber-800">3. സെൽഫി പോസ്റ്റർ ഫ്രെയിം</span>
+                    <span class="font-malayalam font-extrabold text-xs text-amber-800">3. സെൽഫി പോസ്റ്റർ ഫ്രെയിം (Selfie Frame.png)</span>
                     <button type="button" onclick="resetAssetFrame('selfieFrame')" class="text-[11px] font-malayalam font-bold text-rose-600 hover:underline cursor-pointer">Reset Default</button>
                   </div>
                   <div class="w-full h-36 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
                     <img id="preview-selfieFrame" alt="Selfie Frame Preview" class="hidden w-full h-full object-contain" />
-                    <span id="placeholder-selfieFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">Default Selfie Frame സജീവമാണ്</span>
+                    <span id="placeholder-selfieFrame" class="text-[11px] font-malayalam text-slate-500 text-center px-2">GitHub-ലെ <strong>Selfie Frame.png</strong> (അല്ലെങ്കിൽ ഇവിടെ അപ്‌ലോഡ് ചെയ്യുക)</span>
                   </div>
                   <input type="file" accept="image/*" onchange="uploadPosterTemplate(event, 'selfieFrame')" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-bold cursor-pointer" />
                   <label class="flex items-center gap-2 text-[11px] font-malayalam text-slate-700 cursor-pointer">
@@ -6247,16 +6317,39 @@
     // SELFIE BOOTH, GALLERY, NOTICES & DAY PROGRAMS, CAMPAIGN POSTER (4:5)
     // =========================================================================
     let selfieUserImg = null;
+    const selfieStageState = {
+      photoImg: null,
+      photoDataUrl: null,
+      x: 0,
+      y: 0,
+      scale: 1,
+      isDragging: false,
+      hasMoved: false,
+      startX: 0,
+      startY: 0,
+      startPosX: 0,
+      startPosY: 0
+    };
+
     function handleSelfieUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
+        selfieStageState.photoDataUrl = reader.result;
         const img = new Image();
         img.onload = () => {
           selfieUserImg = img;
+          selfieStageState.photoImg = img;
+          const layer = document.getElementById('selfie-user-photo-layer');
+          const placeholder = document.getElementById('selfie-user-photo-placeholder');
+          if (layer) {
+            layer.src = reader.result;
+            layer.classList.remove('hidden');
+          }
+          placeholder?.classList.add('hidden');
           renderSelfieCanvas();
-          renderCampaignSelfieCanvas();
+          requestAnimationFrame(() => fitSelfiePhotoToSlot());
         };
         img.src = reader.result;
       };
@@ -6275,8 +6368,134 @@
       }
     }
 
-    async function drawSelfieToCanvas(canvasId, captionInputId) {
-      const canvas = document.getElementById(canvasId);
+    function handleSelfieFrameLoaded(img) {
+      img?.classList.remove('hidden');
+      document.getElementById('selfie-default-frame-layer')?.classList.add('hidden');
+    }
+
+    function handleSelfieFrameFallback() {
+      const img = document.getElementById('selfie-frame-overlay-img');
+      const fallbackLayer = document.getElementById('selfie-default-frame-layer');
+      if (!img) return;
+      const fallbacks = ['Selfie Frame.webp', 'selfie-frame.png', 'selfie-frame.webp', './Selfie Frame.png'];
+      const idx = parseInt(img.dataset.fbIdx || '0', 10);
+      if (idx < fallbacks.length) {
+        img.dataset.fbIdx = String(idx + 1);
+        img.src = fallbacks[idx];
+        return;
+      }
+      img.classList.add('hidden');
+      fallbackLayer?.classList.remove('hidden');
+    }
+
+    function initSelfieStageDrag() {
+      const stage = document.getElementById('selfie-poster-stage');
+      if (!stage) return;
+
+      const onDown = (clientX, clientY) => {
+        selfieStageState.isDragging = true;
+        selfieStageState.hasMoved = false;
+        selfieStageState.startX = clientX;
+        selfieStageState.startY = clientY;
+        selfieStageState.startPosX = selfieStageState.x;
+        selfieStageState.startPosY = selfieStageState.y;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!selfieStageState.isDragging || !selfieStageState.photoDataUrl) return;
+        const dx = clientX - selfieStageState.startX;
+        const dy = clientY - selfieStageState.startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          selfieStageState.hasMoved = true;
+        }
+        selfieStageState.x = selfieStageState.startPosX + dx;
+        selfieStageState.y = selfieStageState.startPosY + dy;
+        applySelfiePhotoTransform();
+      };
+
+      const onUp = () => {
+        if (!selfieStageState.isDragging) return;
+        const wasTap = !selfieStageState.hasMoved;
+        selfieStageState.isDragging = false;
+        if (wasTap) {
+          openCampaignSelfieCamera();
+        }
+      };
+
+      stage.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        onDown(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      stage.addEventListener('touchmove', (e) => {
+        if (selfieStageState.isDragging && selfieStageState.photoDataUrl && e.touches[0]) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      stage.addEventListener('touchend', onUp);
+    }
+
+    function applySelfiePhotoTransform() {
+      const layer = document.getElementById('selfie-user-photo-layer');
+      if (!layer) return;
+      layer.style.transform = `translate(${selfieStageState.x}px, ${selfieStageState.y}px) scale(${selfieStageState.scale})`;
+    }
+
+    function fitSelfiePhotoToSlot() {
+      const slot = document.getElementById('selfie-user-photo-slot');
+      const layer = document.getElementById('selfie-user-photo-layer');
+      if (!slot || !layer || !selfieStageState.photoImg) return;
+
+      const slotW = slot.clientWidth || 360;
+      const slotH = slot.clientHeight || 450;
+      const imgW = selfieStageState.photoImg.naturalWidth || selfieStageState.photoImg.width || 1;
+      const imgH = selfieStageState.photoImg.naturalHeight || selfieStageState.photoImg.height || 1;
+
+      const coverRatio = Math.max(slotW / imgW, slotH / imgH);
+      const drawW = Math.round(imgW * coverRatio);
+      const drawH = Math.round(imgH * coverRatio);
+
+      layer.style.width = `${drawW}px`;
+      layer.style.height = `${drawH}px`;
+      layer.style.left = `${Math.round((slotW - drawW) / 2)}px`;
+      layer.style.top = `${Math.round((slotH - drawH) / 2)}px`;
+      resetSelfieTransform();
+    }
+
+    function resetSelfieTransform() {
+      selfieStageState.x = 0;
+      selfieStageState.y = 0;
+      selfieStageState.scale = 1;
+      const slider = document.getElementById('selfie-zoom-slider');
+      const lbl = document.getElementById('selfie-zoom-label');
+      if (slider) slider.value = '1';
+      if (lbl) lbl.textContent = '100%';
+      applySelfiePhotoTransform();
+    }
+
+    function setSelfieZoom(val) {
+      selfieStageState.scale = Math.max(0.25, Math.min(3, parseFloat(val) || 1));
+      const lbl = document.getElementById('selfie-zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(selfieStageState.scale * 100)}%`;
+      applySelfiePhotoTransform();
+    }
+
+    function stepSelfieZoom(delta) {
+      const next = Math.max(0.25, Math.min(3, Number((selfieStageState.scale + delta).toFixed(2))));
+      const slider = document.getElementById('selfie-zoom-slider');
+      if (slider) slider.value = String(next);
+      setSelfieZoom(next);
+    }
+
+    async function renderSelfieCanvas() {
+      const canvas = document.getElementById('selfie-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = 800;
@@ -6293,48 +6512,71 @@
         const dw = selfieUserImg.width * scale;
         const dh = selfieUserImg.height * scale;
         ctx.drawImage(selfieUserImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('ഫ്രെയിമിൽ തൊട്ട് ക്യാമറ തുറക്കുക', W / 2, H / 2 - 14);
-        ctx.fillStyle = '#FDE047';
-        ctx.font = '700 22px "Noto Sans Malayalam", sans-serif';
-        ctx.fillText('അല്ലെങ്കിൽ ഗ്യാലറിയിൽ നിന്ന് ഫോട്ടോ തിരഞ്ഞെടുക്കുക', W / 2, H / 2 + 26);
       }
 
-      if (appState.settings.selfieFrame) {
-        const frameImg = await loadImgAsync(appState.settings.selfieFrame);
-        if (frameImg) ctx.drawImage(frameImg, 0, 0, W, H);
-      } else {
-        ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 18;
-        ctx.strokeRect(18, 18, W - 36, H - 36);
-        ctx.fillStyle = 'rgba(39, 5, 48, 0.85)';
-        ctx.fillRect(28, H - 140, W - 56, 112);
-        ctx.fillStyle = '#FACC15';
-        ctx.font = '800 22px Poppins, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('MADRASA NOORUL IRFAN ARABIC COLLEGE • DIAMOND JUBILEE 2027', W / 2, H - 95);
-      }
+      const frameSrc = appState.settings.selfieFrame || 'Selfie Frame.png';
+      const frameImg = await loadImgAsync(frameSrc);
+      if (frameImg) ctx.drawImage(frameImg, 0, 0, W, H);
+    }
 
-      const caption = document.getElementById(captionInputId)?.value.trim();
-      if (caption && appState.settings.selfieShowTextOnFrame !== false) {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 32px "Noto Sans Malayalam", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(caption, W / 2, H - 48);
+    function renderCampaignSelfieCanvas() {
+      const overlayImg = document.getElementById('selfie-frame-overlay-img');
+      const lbl = document.getElementById('selfie-active-src-label');
+      if (overlayImg) {
+        delete overlayImg.dataset.fbIdx;
+        overlayImg.classList.remove('hidden');
+        document.getElementById('selfie-default-frame-layer')?.classList.add('hidden');
+        overlayImg.src = appState.settings.selfieFrame || 'Selfie Frame.png';
+      }
+      if (lbl) {
+        lbl.textContent = appState.settings.selfieFrame ? 'Custom Selfie Frame' : 'Selfie Frame.png';
+      }
+      if (selfieStageState.photoImg) {
+        requestAnimationFrame(() => fitSelfiePhotoToSlot());
       }
     }
 
-    async function renderSelfieCanvas() {
-      await drawSelfieToCanvas('selfie-canvas', 'selfie-caption-input');
+    async function downloadCampaignSelfiePoster() {
+      const stage = document.getElementById('selfie-poster-stage');
+      if (!stage) return;
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, H);
+
+      const stageRect = stage.getBoundingClientRect();
+      const ratio = stageRect.width > 0 ? W / stageRect.width : 1;
+
+      if (selfieStageState.photoImg) {
+        const layer = document.getElementById('selfie-user-photo-layer');
+        const layerRect = layer.getBoundingClientRect();
+        const dx = (layerRect.left - stageRect.left) * ratio;
+        const dy = (layerRect.top - stageRect.top) * ratio;
+        const dw = layerRect.width * ratio;
+        const dh = layerRect.height * ratio;
+        ctx.drawImage(selfieStageState.photoImg, dx, dy, dw, dh);
+      }
+
+      const overlayImgEl = document.getElementById('selfie-frame-overlay-img');
+      if (overlayImgEl && !overlayImgEl.classList.contains('hidden')) {
+        const frameLoaded = await loadImgAsync(overlayImgEl.src);
+        if (frameLoaded) ctx.drawImage(frameLoaded, 0, 0, W, H);
+      }
+
+      const link = document.createElement('a');
+      link.download = 'Noorul-Irfan-Selfie-Poster.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
     }
 
-    async function renderCampaignSelfieCanvas() {
-      await drawSelfieToCanvas('campaign-selfie-canvas', 'campaign-selfie-caption-input');
-    }
-
+    // =========================================================================
+    // PHOTO GALLERY, NOTICES & DAY PROGRAMS, AND CAMPAIGN POSTER (SINGLE/GROUP)
+    // =========================================================================
     function renderPublicGallery() {
       const grid = document.getElementById('public-gallery-grid');
       if (!grid) return;
@@ -6345,13 +6587,13 @@
         return;
       }
       grid.innerHTML = filtered.map((p) => `
-        <div onclick="openLightbox('${escapeHtml(p.url)}', '${escapeHtml(p.caption)}')" class="group rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs cursor-pointer">
-          <div class="aspect-[4/3] overflow-hidden">
-            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+        <div onclick="openLightbox('${escapeHtml(p.url)}', '${escapeHtml(p.caption)}')" class="group rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs cursor-pointer flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
           </div>
-          <div class="p-2.5 bg-white">
-            <span class="font-poppins font-bold text-[10px] text-emerald-700 uppercase">${escapeHtml(p.category || 'Campus')}</span>
-            <p class="font-malayalam font-bold text-xs text-royal-950 line-clamp-2">${escapeHtml(p.caption)}</p>
+          <div class="p-2.5 bg-white flex-1">
+            <span class="font-poppins font-bold text-[10px] text-emerald-700 uppercase">${escapeHtml(p.category || 'Gallery')}</span>
+            <p class="font-malayalam font-bold text-xs text-royal-950 line-clamp-2 mt-0.5">${escapeHtml(p.caption)}</p>
           </div>
         </div>
       `).join('');
@@ -6376,10 +6618,45 @@
       }
     }
 
+    function renderPublicNoticesAndPrograms() {
+      const nList = document.getElementById('public-notices-list');
+      if (nList) {
+        nList.innerHTML = appState.notices.length
+          ? appState.notices.map((n) => `
+              <div class="p-4 rounded-2xl border ${n.important ? 'border-crimson-600/40 bg-rose-50/60' : 'border-slate-200 bg-slate-50'} space-y-1.5 font-malayalam">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full ${n.important ? 'bg-crimson-600 text-white' : 'bg-royal-900 text-amber-300'} font-bold text-[10px]">${escapeHtml(n.date || 'അറിയിപ്പ്')}</span>
+                  ${n.important ? '<span class="font-poppins font-extrabold text-[10px] text-crimson-700 uppercase">Important</span>' : ''}
+                </div>
+                <h4 class="font-extrabold text-sm sm:text-base text-royal-950">${escapeHtml(n.title)}</h4>
+                <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(n.body)}</p>
+              </div>
+            `).join('')
+          : '<p class="font-malayalam text-xs text-slate-500 text-center py-4">നോട്ടീസുകൾ ലഭ്യമല്ല.</p>';
+      }
+
+      const dpList = document.getElementById('public-day-programs-list');
+      if (dpList) {
+        const filtered = appState.dayPrograms.filter((d) => currentDayProgramFilter === 'All' || String(d.day || '').startsWith(currentDayProgramFilter));
+        dpList.innerHTML = filtered.length
+          ? filtered.map((d) => `
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-malayalam">
+                <div class="space-y-0.5">
+                  <span class="font-extrabold text-xs text-emerald-700">${escapeHtml(d.day)} • ${escapeHtml(d.time)}</span>
+                  <h4 class="font-extrabold text-sm text-royal-950">${escapeHtml(d.title)}</h4>
+                  <p class="text-xs text-slate-600"><i class="fa-solid fa-location-dot text-crimson-600 mr-1"></i>${escapeHtml(d.venue)}</p>
+                </div>
+              </div>
+            `).join('')
+          : '<p class="font-malayalam text-xs text-slate-500 text-center py-4">ഈ ദിവസത്തെ പ്രോഗ്രാമുകൾ ലഭ്യമല്ല.</p>';
+      }
+    }
+
     function filterDayProgram(dayPrefix) {
-      currentDayProgramFilter = dayPrefix;
+      currentDayProgramFilter = dayPrefix || 'All';
       document.querySelectorAll('.day-prog-btn').forEach((btn) => {
-        const active = btn.textContent.trim() === (dayPrefix === 'All' ? 'എല്ലാം' : dayPrefix);
+        const label = btn.textContent.trim();
+        const active = (dayPrefix === 'All' && label === 'എല്ലാം') || label === dayPrefix;
         btn.className = active
           ? 'day-prog-btn px-3 py-1.5 rounded-lg bg-royal-900 text-white cursor-pointer'
           : 'day-prog-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer';
@@ -6387,119 +6664,33 @@
       renderPublicNoticesAndPrograms();
     }
 
-    function renderPublicNoticesAndPrograms() {
-      const nList = document.getElementById('public-notices-list');
-      if (nList) {
-        nList.innerHTML = appState.notices.map((n) => `
-          <div class="p-4 rounded-2xl border ${n.important ? 'border-rose-300 bg-rose-50/70' : 'border-slate-200 bg-slate-50'} space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-malayalam font-extrabold text-[11px] ${n.important ? 'text-crimson-700' : 'text-royal-800'}">${escapeHtml(n.date || '')}</span>
-              ${n.important ? '<span class="px-2 py-0.5 rounded-full bg-crimson-600 text-white font-poppins font-bold text-[10px]">IMPORTANT</span>' : ''}
-            </div>
-            <h4 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(n.title)}</h4>
-            <p class="font-malayalam text-xs text-slate-700 leading-relaxed">${escapeHtml(n.body)}</p>
-          </div>
-        `).join('');
+    function getCampaignSlotGeometry(mode) {
+      if (mode === 'group') {
+        return { leftPct: 19.8, topPct: 56.8, widthPct: 53.6, heightPct: 20.4, radiusPx: 26 };
       }
-
-      const dpList = document.getElementById('public-day-programs-list');
-      if (dpList) {
-        const filtered = appState.dayPrograms.filter((d) => currentDayProgramFilter === 'All' || String(d.day || '').startsWith(currentDayProgramFilter));
-        dpList.innerHTML = filtered.map((d) => `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span class="font-malayalam font-extrabold text-xs text-emerald-700">${escapeHtml(d.day)} • ${escapeHtml(d.time)}</span>
-              <h4 class="font-malayalam font-extrabold text-sm text-royal-950">${escapeHtml(d.title)}</h4>
-              <p class="font-malayalam text-xs text-slate-600">${escapeHtml(d.venue)}</p>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    // Campaign Poster 4:5 Drag & Zoom
-    function initCampaignStageDrag() {
-      const stage = document.getElementById('campaign-poster-stage');
-      if (!stage) return;
-
-      const onDown = (clientX, clientY) => {
-        if (!campaignState.photoDataUrl) return;
-        campaignState.isDragging = true;
-        campaignState.startX = clientX;
-        campaignState.startY = clientY;
-        campaignState.startPosX = campaignState.x;
-        campaignState.startPosY = campaignState.y;
-      };
-
-      const onMove = (clientX, clientY) => {
-        if (!campaignState.isDragging) return;
-        campaignState.x = campaignState.startPosX + (clientX - campaignState.startX);
-        campaignState.y = campaignState.startPosY + (clientY - campaignState.startY);
-        applyCampaignPhotoTransform();
-      };
-
-      const onUp = () => { campaignState.isDragging = false; };
-
-      stage.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
-      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
-      window.addEventListener('mouseup', onUp);
-
-      stage.addEventListener('touchstart', (e) => {
-        if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      stage.addEventListener('touchmove', (e) => {
-        if (campaignState.isDragging && e.touches[0]) {
-          e.preventDefault();
-          onMove(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: false });
-      stage.addEventListener('touchend', onUp);
-    }
-
-    function applyCampaignPhotoTransform() {
-      const layer = document.getElementById('campaign-user-photo-layer');
-      if (!layer) return;
-      layer.style.transform = `translate(${campaignState.x}px, ${campaignState.y}px) scale(${campaignState.scale})`;
-    }
-
-    function fitCampaignPhotoToSlot() {
-      const slot = document.getElementById('campaign-user-photo-slot');
-      const layer = document.getElementById('campaign-user-photo-layer');
-      if (!slot || !layer || !campaignState.photoImg) return;
-
-      const slotW = slot.clientWidth || (campaignState.mode === 'group' ? 206 : 86);
-      const slotH = slot.clientHeight || (campaignState.mode === 'group' ? 98 : 108);
-      const imgW = campaignState.photoImg.naturalWidth || campaignState.photoImg.width || 1;
-      const imgH = campaignState.photoImg.naturalHeight || campaignState.photoImg.height || 1;
-
-      const coverRatio = Math.max(slotW / imgW, slotH / imgH);
-      const drawW = Math.round(imgW * coverRatio);
-      const drawH = Math.round(imgH * coverRatio);
-
-      layer.style.width = `${drawW}px`;
-      layer.style.height = `${drawH}px`;
-      layer.style.left = `${Math.round((slotW - drawW) / 2)}px`;
-      layer.style.top = `${Math.round((slotH - drawH) / 2)}px`;
-      resetCampaignTransform();
+      return { leftPct: 15.5, topPct: 65.0, widthPct: 22.5, heightPct: 22.5, radiusPx: 22 };
     }
 
     function setCampaignMode(mode) {
-      campaignState.mode = mode;
-      const singleBtn = document.getElementById('camp-mode-single-btn');
-      const groupBtn = document.getElementById('camp-mode-group-btn');
-      const selfieBtn = document.getElementById('camp-mode-selfie-btn');
-      const activeCls = 'py-2.5 px-2 sm:px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-[11px] sm:text-sm shadow flex items-center justify-center gap-1.5 transition cursor-pointer';
-      const inactiveCls = 'py-2.5 px-2 sm:px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer';
-
-      if (singleBtn) singleBtn.className = mode === 'single' ? activeCls : inactiveCls;
-      if (groupBtn) groupBtn.className = mode === 'group' ? activeCls : inactiveCls;
-      if (selfieBtn) selfieBtn.className = mode === 'selfie' ? activeCls : inactiveCls;
-
-      const posterGrid = document.getElementById('campaign-poster-grid-wrapper');
+      campaignState.mode = mode || 'single';
+      const posterSub = document.getElementById('campaign-poster-subpanel');
       const selfieSub = document.getElementById('campaign-selfie-subpanel');
 
+      const updateTabBtn = (id, active) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = active
+          ? 'py-2.5 px-2 sm:px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-[11px] sm:text-sm shadow flex items-center justify-center gap-1.5 transition cursor-pointer'
+          : 'py-2.5 px-2 sm:px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer';
+      };
+
+      updateTabBtn('camp-mode-single-btn', mode === 'single');
+      updateTabBtn('camp-mode-group-btn', mode === 'group');
+      updateTabBtn('camp-mode-selfie-btn', mode === 'selfie');
+
       if (mode === 'selfie') {
-        posterGrid?.classList.add('hidden');
+        posterSub?.classList.add('hidden');
+        posterSub?.classList.remove('grid');
         selfieSub?.classList.remove('hidden');
         selfieSub?.classList.add('grid');
         renderCampaignSelfieCanvas();
@@ -6508,33 +6699,47 @@
 
       selfieSub?.classList.add('hidden');
       selfieSub?.classList.remove('grid');
-      posterGrid?.classList.remove('hidden');
+      posterSub?.classList.remove('hidden');
+      posterSub?.classList.add('grid');
 
-      const photoLabel = document.getElementById('campaign-photo-label');
-      if (photoLabel) {
-        photoLabel.textContent = mode === 'group'
-          ? '1. നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക'
-          : '1. നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക';
+      const photoLbl = document.getElementById('camp-photo-label');
+      if (photoLbl) {
+        photoLbl.textContent = mode === 'group'
+          ? '1. നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ തിരഞ്ഞെടുക്കുക (Group Photo)'
+          : '1. നിങ്ങളുടെ ഫോട്ടോ തിരഞ്ഞെടുക്കുക (Single Photo)';
       }
 
-      const photoSlot = document.getElementById('campaign-user-photo-slot');
-      if (photoSlot) {
-        photoSlot.className = mode === 'group'
-          ? 'absolute left-[19.8%] top-[56.8%] w-[53.6%] h-[20.4%] rounded-2xl overflow-hidden z-0'
-          : 'absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] overflow-hidden z-0';
+      const slot = document.getElementById('campaign-user-photo-slot');
+      const geom = getCampaignSlotGeometry(mode);
+      if (slot) {
+        slot.style.left = `${geom.leftPct}%`;
+        slot.style.top = `${geom.topPct}%`;
+        slot.style.width = `${geom.widthPct}%`;
+        slot.style.height = `${geom.heightPct}%`;
       }
 
-      const placeholder = document.getElementById('campaign-user-photo-placeholder');
-      if (placeholder) {
-        placeholder.className = mode === 'group'
-          ? 'w-full h-full rounded-2xl border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-2 pointer-events-none'
-          : 'w-full h-full border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none';
+      const textOverlay = document.getElementById('campaign-text-overlay');
+      const nameEl = document.getElementById('campaign-preview-name');
+      const placeEl = document.getElementById('campaign-preview-place');
+      if (textOverlay) {
+        if (mode === 'group') {
+          textOverlay.style.left = '12%';
+          textOverlay.style.top = '78.2%';
+          textOverlay.style.width = '76%';
+          textOverlay.className = 'absolute z-20 pointer-events-none text-center';
+          if (nameEl) nameEl.className = 'font-malayalam font-black text-xs sm:text-sm text-white drop-shadow leading-tight truncate';
+          if (placeEl) placeEl.className = 'font-malayalam font-bold text-[10px] sm:text-xs text-amber-300 drop-shadow leading-tight truncate mt-0.5';
+        } else {
+          textOverlay.style.left = '41%';
+          textOverlay.style.top = '72%';
+          textOverlay.style.width = '53%';
+          textOverlay.className = 'absolute z-20 pointer-events-none text-left';
+          if (nameEl) nameEl.className = 'font-malayalam font-black text-xs sm:text-sm text-white drop-shadow leading-tight truncate';
+          if (placeEl) placeEl.className = 'font-malayalam font-bold text-[10px] sm:text-xs text-amber-300 drop-shadow leading-tight truncate mt-0.5';
+        }
       }
 
       renderCampaignPoster();
-      if (campaignState.photoImg) {
-        requestAnimationFrame(() => fitCampaignPhotoToSlot());
-      }
     }
 
     function renderCampaignPoster() {
@@ -6542,28 +6747,26 @@
         renderCampaignSelfieCanvas();
         return;
       }
-      const photoSlot = document.getElementById('campaign-user-photo-slot');
-      if (photoSlot) {
-        photoSlot.className = campaignState.mode === 'group'
-          ? 'absolute left-[19.8%] top-[56.8%] w-[53.6%] h-[20.4%] rounded-2xl overflow-hidden z-0'
-          : 'absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] overflow-hidden z-0';
-      }
+      const mode = campaignState.mode || 'single';
       const overlayImg = document.getElementById('campaign-frame-overlay-img');
-      const lbl = document.getElementById('camp-active-src-label');
+      const lbl = document.getElementById('campaign-active-src-label');
+      const defaultSrc = mode === 'group' ? 'campaign-group.png' : 'campaign-single.webp';
+      const customSrc = mode === 'group' ? appState.settings.campaignGroupFrame : appState.settings.campaignFrame;
+
       if (overlayImg) {
-        overlayImg.dataset.mode = campaignState.mode;
         delete overlayImg.dataset.fbIdx;
+        overlayImg.dataset.mode = mode;
         overlayImg.classList.remove('hidden');
         document.getElementById('campaign-default-frame-layer')?.classList.add('hidden');
-        if (campaignState.mode === 'group') {
-          overlayImg.src = appState.settings.campaignGroupFrame || 'campaign-group.png';
-          if (lbl) lbl.textContent = appState.settings.campaignGroupFrame ? 'Custom Group Frame' : 'campaign-group.png';
-        } else {
-          overlayImg.src = appState.settings.campaignFrame || 'campaign-single.webp';
-          if (lbl) lbl.textContent = appState.settings.campaignFrame ? 'Custom Single Frame' : 'campaign-single.webp';
-        }
+        overlayImg.src = customSrc || defaultSrc;
+      }
+      if (lbl) {
+        lbl.textContent = customSrc ? 'Custom Frame' : defaultSrc;
       }
       renderCampaignTextOverlay();
+      if (campaignState.photoImg) {
+        requestAnimationFrame(() => fitCampaignPhotoToSlot());
+      }
     }
 
     function handleCampaignFrameLoaded(img) {
@@ -6581,17 +6784,44 @@
         img.onload = () => {
           campaignState.photoImg = img;
           const layer = document.getElementById('campaign-user-photo-layer');
-          const placeholder = document.getElementById('campaign-user-photo-placeholder');
+          const ph = document.getElementById('campaign-user-photo-placeholder');
           if (layer) {
             layer.src = reader.result;
             layer.classList.remove('hidden');
           }
-          placeholder?.classList.add('hidden');
+          ph?.classList.add('hidden');
           requestAnimationFrame(() => fitCampaignPhotoToSlot());
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    function fitCampaignPhotoToSlot() {
+      const slot = document.getElementById('campaign-user-photo-slot');
+      const layer = document.getElementById('campaign-user-photo-layer');
+      if (!slot || !layer || !campaignState.photoImg) return;
+
+      const slotW = slot.clientWidth || 120;
+      const slotH = slot.clientHeight || 120;
+      const imgW = campaignState.photoImg.naturalWidth || campaignState.photoImg.width || 1;
+      const imgH = campaignState.photoImg.naturalHeight || campaignState.photoImg.height || 1;
+
+      const coverRatio = Math.max(slotW / imgW, slotH / imgH);
+      const drawW = Math.round(imgW * coverRatio);
+      const drawH = Math.round(imgH * coverRatio);
+
+      layer.style.width = `${drawW}px`;
+      layer.style.height = `${drawH}px`;
+      layer.style.left = `${Math.round((slotW - drawW) / 2)}px`;
+      layer.style.top = `${Math.round((slotH - drawH) / 2)}px`;
+      resetCampaignTransform();
+    }
+
+    function applyCampaignPhotoTransform() {
+      const layer = document.getElementById('campaign-user-photo-layer');
+      if (!layer) return;
+      layer.style.transform = `translate(${campaignState.x}px, ${campaignState.y}px) scale(${campaignState.scale})`;
     }
 
     function resetCampaignTransform() {
@@ -6619,30 +6849,66 @@
       setCampaignZoom(next);
     }
 
+    function initCampaignStageDrag() {
+      const stage = document.getElementById('campaign-poster-stage');
+      if (!stage) return;
+
+      const onDown = (cx, cy) => {
+        if (!campaignState.photoDataUrl) return;
+        campaignState.isDragging = true;
+        campaignState.startX = cx;
+        campaignState.startY = cy;
+        campaignState.startPosX = campaignState.x;
+        campaignState.startPosY = campaignState.y;
+      };
+      const onMove = (cx, cy) => {
+        if (!campaignState.isDragging) return;
+        campaignState.x = campaignState.startPosX + (cx - campaignState.startX);
+        campaignState.y = campaignState.startPosY + (cy - campaignState.startY);
+        applyCampaignPhotoTransform();
+      };
+      const onUp = () => { campaignState.isDragging = false; };
+
+      stage.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      stage.addEventListener('touchmove', (e) => {
+        if (campaignState.isDragging && e.touches[0]) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      stage.addEventListener('touchend', onUp);
+    }
+
     function renderCampaignTextOverlay() {
-      const box = document.getElementById('campaign-text-overlay');
-      const nameEl = document.getElementById('campaign-overlay-name');
-      const placeEl = document.getElementById('campaign-overlay-place');
-      if (!box) return;
-      if (appState.settings.campaignShowTextOnFrame === false) {
-        box.classList.add('hidden');
+      const showText = appState.settings.campaignShowTextOnFrame !== false;
+      const overlay = document.getElementById('campaign-text-overlay');
+      const nameEl = document.getElementById('campaign-preview-name');
+      const placeEl = document.getElementById('campaign-preview-place');
+      if (!overlay || !nameEl || !placeEl) return;
+      if (!showText) {
+        overlay.classList.add('hidden');
         return;
       }
-      box.classList.remove('hidden');
-
-      if (campaignState.mode === 'group') {
-        box.className = 'absolute z-20 pointer-events-none left-[10%] top-[78.2%] w-[76%] text-center flex flex-col items-center justify-center';
-      } else {
-        box.className = 'absolute z-20 pointer-events-none left-[41.5%] top-[67.5%] w-[53%] text-left flex flex-col justify-center';
-      }
-
-      if (nameEl) nameEl.textContent = document.getElementById('campaign-name-input')?.value || '';
-      if (placeEl) placeEl.textContent = document.getElementById('campaign-place-input')?.value || '';
+      overlay.classList.remove('hidden');
+      nameEl.textContent = document.getElementById('campaign-name-input')?.value.trim() || '';
+      placeEl.textContent = document.getElementById('campaign-place-input')?.value.trim() || '';
     }
 
     async function downloadCampaignPoster() {
+      if (campaignState.mode === 'selfie') {
+        await downloadCampaignSelfiePoster();
+        return;
+      }
       const stage = document.getElementById('campaign-poster-stage');
-      if (!stage) return;
+      const slot = document.getElementById('campaign-user-photo-slot');
+      if (!stage || !slot) return;
+
       const W = 1080;
       const H = 1350;
       const canvas = document.createElement('canvas');
@@ -6650,36 +6916,31 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#2D0636';
       ctx.fillRect(0, 0, W, H);
 
-      const stageRect = stage.getBoundingClientRect();
-      const ratio = stageRect.width > 0 ? W / stageRect.width : 1;
+      const mode = campaignState.mode || 'single';
+      const geom = getCampaignSlotGeometry(mode);
+      const slotX = Math.round((geom.leftPct / 100) * W);
+      const slotY = Math.round((geom.topPct / 100) * H);
+      const slotW = Math.round((geom.widthPct / 100) * W);
+      const slotH = Math.round((geom.heightPct / 100) * H);
 
       if (campaignState.photoImg) {
-        const slot = document.getElementById('campaign-user-photo-slot');
+        const slotRect = slot.getBoundingClientRect();
         const layer = document.getElementById('campaign-user-photo-layer');
-        const slotRect = slot ? slot.getBoundingClientRect() : stageRect;
         const layerRect = layer.getBoundingClientRect();
-
-        const sx = (slotRect.left - stageRect.left) * ratio;
-        const sy = (slotRect.top - stageRect.top) * ratio;
-        const sw = slotRect.width * ratio;
-        const sh = slotRect.height * ratio;
-
-        const dx = (layerRect.left - stageRect.left) * ratio;
-        const dy = (layerRect.top - stageRect.top) * ratio;
-        const dw = layerRect.width * ratio;
-        const dh = layerRect.height * ratio;
+        const ratio = slotRect.width > 0 ? slotW / slotRect.width : 1;
 
         ctx.save();
         ctx.beginPath();
-        if (campaignState.mode === 'group') {
-          ctx.roundRect(sx, sy, sw, sh, 32);
-        } else {
-          ctx.rect(sx, sy, sw, sh);
-        }
+        ctx.roundRect(slotX, slotY, slotW, slotH, geom.radiusPx);
         ctx.clip();
+
+        const dx = slotX + (layerRect.left - slotRect.left) * ratio;
+        const dy = slotY + (layerRect.top - slotRect.top) * ratio;
+        const dw = layerRect.width * ratio;
+        const dh = layerRect.height * ratio;
         ctx.drawImage(campaignState.photoImg, dx, dy, dw, dh);
         ctx.restore();
       }
@@ -6691,33 +6952,38 @@
       }
 
       if (appState.settings.campaignShowTextOnFrame !== false) {
-        const nameVal = document.getElementById('campaign-name-input')?.value.trim() || '';
-        const placeVal = document.getElementById('campaign-place-input')?.value.trim() || '';
-        ctx.shadowColor = 'rgba(0,0,0,0.85)';
-        ctx.shadowBlur = 8;
-
-        if (campaignState.mode === 'group') {
+        const nameTxt = document.getElementById('campaign-name-input')?.value.trim() || '';
+        const placeTxt = document.getElementById('campaign-place-input')?.value.trim() || '';
+        if (mode === 'group') {
           ctx.textAlign = 'center';
-          const centerX = W * 0.48;
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '900 42px "Noto Sans Malayalam", sans-serif';
-          ctx.fillText(nameVal, centerX, H * 0.822);
-          ctx.fillStyle = '#FDE047';
-          ctx.font = '700 32px "Noto Sans Malayalam", sans-serif';
-          ctx.fillText(placeVal, centerX, H * 0.862);
+          if (nameTxt) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 34px "Noto Sans Malayalam", sans-serif';
+            ctx.fillText(nameTxt, W / 2, Math.round(0.818 * H));
+          }
+          if (placeTxt) {
+            ctx.fillStyle = '#FDE047';
+            ctx.font = '700 26px "Noto Sans Malayalam", sans-serif';
+            ctx.fillText(placeTxt, W / 2, Math.round(0.852 * H));
+          }
         } else {
           ctx.textAlign = 'left';
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '900 40px "Noto Sans Malayalam", sans-serif';
-          ctx.fillText(nameVal, W * 0.415, H * 0.72);
-          ctx.fillStyle = '#FDE047';
-          ctx.font = '700 32px "Noto Sans Malayalam", sans-serif';
-          ctx.fillText(placeVal, W * 0.415, H * 0.765);
+          const tx = Math.round(0.41 * W);
+          if (nameTxt) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 32px "Noto Sans Malayalam", sans-serif';
+            ctx.fillText(nameTxt, tx, Math.round(0.755 * H));
+          }
+          if (placeTxt) {
+            ctx.fillStyle = '#FDE047';
+            ctx.font = '700 25px "Noto Sans Malayalam", sans-serif';
+            ctx.fillText(placeTxt, tx, Math.round(0.79 * H));
+          }
         }
       }
 
       const link = document.createElement('a');
-      link.download = `Mehfil-e-Irfan-Campaign-${campaignState.mode}.png`;
+      link.download = mode === 'group' ? 'Noorul-Irfan-Group-Campaign.png' : 'Noorul-Irfan-Campaign-Poster.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
     }
@@ -7523,6 +7789,12 @@
       handleSelfieUpload,
       handleCampaignSelfieUpload,
       openCampaignSelfieCamera,
+      handleSelfieFrameLoaded,
+      handleSelfieFrameFallback,
+      resetSelfieTransform,
+      stepSelfieZoom,
+      setSelfieZoom,
+      downloadCampaignSelfiePoster,
       renderSelfieCanvas,
       renderCampaignSelfieCanvas,
       downloadCanvas,
@@ -7578,6 +7850,7 @@
     initStarfield();
     startCountdown();
     initCampaignStageDrag();
+    initSelfieStageDrag();
     syncAllUI();
     initFirestoreListeners();
   </script>
