@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="Noorul Irfan" />
   <title>Madrasa Noorul Irfan Arabic College — Diamond Jubilee &amp; 7th Convocation</title>
 
-  <!-- App Icon & PWA Manifest (Uses Header Left Logo: logo-01.webp) -->
-  <link id="app-favicon" rel="icon" type="image/webp" href="logo-01.webp" />
-  <link id="app-apple-icon" rel="apple-touch-icon" href="logo-01.webp" />
+  <!-- App Icon & PWA Manifest (Uses logo-01.png for clean WebAPK installation) -->
+  <link id="app-favicon" rel="icon" type="image/png" href="logo-01.png" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="logo-01.png" />
   <link rel="manifest" href="manifest.json" />
 
   <!-- Google Fonts: Noto Sans Malayalam & Poppins -->
@@ -74,7 +74,7 @@
       const img = document.getElementById('hero-campus-photo');
       const fallbackBox = document.getElementById('hero-campus-fallback');
       if (!img) return;
-      const fallbacks = ['WhatsApp Image 2026-09-23 at 2.15.17 AM_2.jpeg', 'noorul irfan-_2.png', 'images (3)_4.png'];
+      const fallbacks = ['images (3)_3.png', 'images (3)_2.png', 'images (3).png', 'campus.png', 'campus.jpg'];
       const idx = parseInt(img.dataset.fbIdx || '0', 10);
       if (idx < fallbacks.length) {
         img.dataset.fbIdx = String(idx + 1);
@@ -160,6 +160,7 @@
       }
     };
 
+    // Instant fallback navigation before Firebase module finishes loading
     window.openView = function (viewName) {
       ['home', 'mehfil', 'location', 'selfie', 'reels', 'gallery', 'campaign', 'notices', 'admin'].forEach(function (v) {
         var el = document.getElementById('view-' + v);
@@ -191,13 +192,6 @@
       background-color: #f8fafc;
       overflow-x: hidden;
       max-width: 100%;
-    }
-
-    /* Hide Install App button automatically when opened as an installed PWA */
-    @media all and (display-mode: standalone) {
-      #install-app-btn {
-        display: none !important;
-      }
     }
 
     /* Hero Royal Purple-Magenta Gradient with Starfield */
@@ -318,6 +312,9 @@
       background-color: #f8fafc;
       vertical-align: top;
     }
+    .a4-sheet-page:last-child {
+      margin-bottom: 0;
+    }
 
     @media print {
       @page {
@@ -402,14 +399,14 @@
     <!-- Top Curved White Header Card with Dual Logos & Slogan -->
     <div class="relative z-10 max-w-xl mx-auto px-3 sm:px-4">
       <div class="bg-white text-slate-900 rounded-b-3xl shadow-xl px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b-2 border-amber-300 overflow-hidden">
-        <!-- Left Logo: Diamond Jubilee & 7th Convocation 60 Logo (logo-01.webp) -->
+        <!-- Left Logo: Madrasa Noorul Irfan Arabic College Crest -->
         <div class="w-12 h-12 sm:w-16 sm:h-16 min-w-[48px] max-w-[48px] sm:min-w-[64px] sm:max-w-[64px] rounded-full bg-white border border-emerald-200 flex items-center justify-center shrink-0 overflow-hidden shadow-xs p-0.5">
           <img
             id="header-left-logo"
-            src="logo-01.webp"
-            data-alt-src="WhatsApp Image 2026-09-23 at 2.15.17 AM_2.jpeg"
+            src="noorul irfan-_2.png"
+            data-alt-src="noorul irfan-.png"
             onerror="handleLogoFallback('left')"
-            alt="Diamond Jubilee & 7th Convocation Logo"
+            alt="Madrasa Noorul Irfan Arabic College Logo"
             class="w-full h-full max-w-full max-h-full object-contain block"
           />
           <svg id="header-left-svg" viewBox="0 0 140 140" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg">
@@ -485,19 +482,20 @@
       </div>
     </div>
 
-    <!-- Top Theme Logo Frame: സൂഫികൾ ദീനിന്റെ കാവലാൾ -->
+    <!-- Top College Campus Photo Frame -->
     <div class="relative z-10 max-w-xl mx-auto px-3 sm:px-4 pt-3.5 sm:pt-4">
       <div class="rounded-2xl overflow-hidden border-2 border-amber-300/80 shadow-2xl bg-royal-950/60">
         <img
           id="hero-campus-photo"
-          src="logo-01.webp"
+          src="images (3)_4.png"
           onerror="handleCampusImgFallback()"
-          alt="സൂഫികൾ ദീനിന്റെ കാവലാൾ — സമ്മേളന ലോഗോ"
+          alt="Madrasa Noorul Irfan Arabic College Campus"
           class="w-full h-44 sm:h-56 object-cover block"
         />
         <div id="hero-campus-fallback" class="hidden h-40 sm:h-48 flex-col items-center justify-center text-center px-4 bg-gradient-to-r from-royal-950/90 via-royal-900/90 to-royal-800/90 space-y-1.5">
-          <i class="fa-solid fa-mosque text-amber-300 text-2xl"></i>
-          <p class="font-malayalam font-black text-base sm:text-xl text-white">സൂഫികൾ ദീനിന്റെ കാവലാൾ</p>
+          <i class="fa-solid fa-building-columns text-amber-300 text-2xl"></i>
+          <p class="font-poppins font-bold text-xs sm:text-sm text-white">Madrasa Noorul Irfan Arabic College</p>
+          <p class="font-poppins font-semibold text-[11px] text-amber-200 uppercase tracking-wider">Aluva • Kunnatheri</p>
         </div>
       </div>
     </div>
@@ -557,7 +555,7 @@
           </div>
         </div>
 
-        <button id="install-app-btn" onclick="triggerInstallPrompt()" class="bg-white hover:bg-amber-50 text-slate-900 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl shadow-xl border-2 border-emerald-400 flex flex-col items-center justify-center min-w-[70px] sm:min-w-[78px] transition active:scale-95 cursor-pointer">
+        <button onclick="triggerInstallPrompt()" class="bg-white hover:bg-amber-50 text-slate-900 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl shadow-xl border-2 border-emerald-400 flex flex-col items-center justify-center min-w-[70px] sm:min-w-[78px] transition active:scale-95 cursor-pointer">
           <i class="fa-solid fa-mobile-screen-button text-emerald-600 text-base sm:text-xl"></i>
           <span class="font-poppins font-extrabold text-[10px] text-emerald-700 leading-tight mt-0.5">INSTALL</span>
           <span class="font-malayalam font-bold text-[10px] text-slate-700 leading-tight">ആപ്പ്</span>
@@ -1572,20 +1570,20 @@
             <div class="space-y-3.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h4 class="font-malayalam font-extrabold text-sm text-royal-950">
-                  <i class="fa-solid fa-building-columns text-amber-600 mr-1.5"></i> മുകളിലെ സമ്മേളന തീം ലോഗോ &amp; ലോഗോകൾ മാറ്റുക
+                  <i class="fa-solid fa-building-columns text-amber-600 mr-1.5"></i> മുകളിലെ കോളേജ് ഫോട്ടോ &amp; ലോഗോകൾ മാറ്റുക
                 </h4>
                 <button type="button" onclick="resetCampusPhoto()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-malayalam font-bold cursor-pointer">
-                  തീം ലോഗോ Reset
+                  കോളേജ് ഫോട്ടോ Reset
                 </button>
               </div>
 
               <div class="bg-white p-3.5 rounded-xl border border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
-                <div class="w-full h-36 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center p-2">
-                  <img id="preview-campusPhoto" src="logo-01.webp" alt="Theme Logo Preview" class="h-full w-auto object-contain" />
+                <div class="w-full h-36 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center">
+                  <img id="preview-campusPhoto" src="images (3)_4.png" alt="College Campus Photo Preview" class="w-full h-full object-cover" />
                 </div>
                 <div class="space-y-2">
                   <label class="block font-malayalam font-extrabold text-xs text-royal-950">
-                    ആപ്പിന്റെ മുകളിലുള്ള സമ്മേളന തീം ലോഗോ മാറ്റുക
+                    ആപ്പിന്റെ മുകളിലുള്ള കോളേജിന്റെ വലിയ ഫോട്ടോ മാറ്റുക
                   </label>
                   <p class="font-malayalam text-[11px] text-slate-500">
                     പുതിയ ഫോട്ടോ തിരഞ്ഞെടുത്താലുടൻ ആപ്പിന്റെ മുകൾഭാഗത്ത് എല്ലാവർക്കും തത്സമയം അപ്ഡേറ്റ് ആകും.
@@ -2207,9 +2205,6 @@
     </div>
   </div>
 
-  <!-- Datalist for official competition items -->
-  <datalist id="official-items-datalist"></datalist>
-
   <!-- ===================================================================== -->
   <!-- FIREBASE v10 MODULAR SDK & REAL-TIME FIRESTORE APPLICATION LOGIC      -->
   <!-- ===================================================================== -->
@@ -2223,6 +2218,7 @@
       addDoc,
       getDocs,
       deleteDoc,
+      deleteField,
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -2311,7 +2307,7 @@
         { id: 'sj_on_1', code: 'SJ-ON-01', name: 'ഖിറാഅത്ത്', category: 'Sub-Junior', stageType: 'On Stage', rule: 'സബ്ജൂനിയർ • On Stage' },
         { id: 'sj_on_2', code: 'SJ-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Sub-Junior', stageType: 'On Stage', rule: 'സബ്ജൂനിയർ • On Stage' },
         { id: 'sj_on_3', code: 'SJ-ON-03', name: 'മദ്ഹ് ഗാനം', category: 'Sub-Junior', stageType: 'On Stage', rule: 'സബ്ജൂനിയർ • On Stage' },
-        { id: 'sj_on_4', code: 'SJ-ON-04', name: 'സംഘഗാനം', category: 'Sub-Junior', stageType: 'On Stage', isGroup: true, rule: 'സബ്ജൂനിയർ • On Stage (Group)' },
+        { id: 'sj_on_4', code: 'SJ-ON-04', name: 'സംഘഗാനം', category: 'Sub-Junior', stageType: 'On Stage', rule: 'സബ്ജൂനിയർ • On Stage (Group)' },
         { id: 'sj_on_5', code: 'SJ-ON-05', name: 'ഹിഫ്ള് (28,29,30 ജുസ്അ് )', category: 'Sub-Junior', stageType: 'On Stage', rule: 'സബ്ജൂനിയർ • On Stage' },
         // 1. സബ്ജൂനിയർ (Sub-Junior) - Off Stage
         { id: 'sj_off_1', code: 'SJ-OFF-01', name: 'കഥ പൂർത്തിയാക്കൽ', category: 'Sub-Junior', stageType: 'Off Stage', rule: 'സബ്ജൂനിയർ • Off Stage' },
@@ -2324,7 +2320,7 @@
         { id: 'jr_on_1', code: 'JR-ON-01', name: 'ഖിറാഅത്ത്', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
         { id: 'jr_on_2', code: 'JR-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
         { id: 'jr_on_3', code: 'JR-ON-03', name: 'മദ്ഹ് ഗാനം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
-        { id: 'jr_on_4', code: 'JR-ON-04', name: 'സംഘഗാനം', category: 'Junior', stageType: 'On Stage', isGroup: true, rule: 'ജൂനിയർ • On Stage (Group)' },
+        { id: 'jr_on_4', code: 'JR-ON-04', name: 'സംഘഗാനം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage (Group)' },
         { id: 'jr_on_5', code: 'JR-ON-05', name: 'ഹിഫ്ള് (1, 2, 3 ജുസ്അ് )', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
         // 2. ജൂനിയർ (Junior) - Off Stage
         { id: 'jr_off_1', code: 'JR-OFF-01', name: 'Advertisement Poster Creation', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
@@ -2334,14 +2330,14 @@
         { id: 'jr_off_5', code: 'JR-OFF-05', name: 'Hand writing (Malayalam,English, Arabic)', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
 
         // 3. ജൂനിയർ കോമൺ (Junior Common) - On Stage
-        { id: 'jrc_on_1', code: 'JRC-ON-01', name: 'ബുർദ', category: 'Junior Common', stageType: 'On Stage', isGroup: true, rule: 'ജൂനിയർ കോമൺ • On Stage (Group)' },
+        { id: 'jrc_on_1', code: 'JRC-ON-01', name: 'ബുർദ', category: 'Junior Common', stageType: 'On Stage', rule: 'ജൂനിയർ കോമൺ • On Stage (Group)' },
 
         // 4. സീനിയർ (Senior) - On Stage
         { id: 'sr_on_1', code: 'SR-ON-01', name: 'ഖിറാഅത്ത്', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
         { id: 'sr_on_2', code: 'SR-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
         { id: 'sr_on_3', code: 'SR-ON-03', name: 'മദ്ഹ് ഗാനം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
         { id: 'sr_on_4', code: 'SR-ON-04', name: 'പ്രസംഗം (English )', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
-        { id: 'sr_on_5', code: 'SR-ON-05', name: 'സംഘഗാനം', category: 'Senior', stageType: 'On Stage', isGroup: true, rule: 'സീനിയർ • On Stage (Group)' },
+        { id: 'sr_on_5', code: 'SR-ON-05', name: 'സംഘഗാനം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage (Group)' },
         { id: 'sr_on_6', code: 'SR-ON-06', name: 'മാലപ്പാട്ട്', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
         // 4. സീനിയർ (Senior) - Off Stage
         { id: 'sr_off_1', code: 'SR-OFF-01', name: 'ചിത്ര രചന', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
@@ -2371,8 +2367,8 @@
         // 6. സീനിയർ കോമൺ (Senior Common) - On Stage
         { id: 'src_on_1', code: 'SRC-ON-01', name: 'ഹിഫ്ള് (11-15 ജുസ് ഉകൾ)', category: 'Senior Common', stageType: 'On Stage', rule: 'സീനിയർ കോമൺ • On Stage' },
         { id: 'src_on_2', code: 'SRC-ON-02', name: 'കഥാ പ്രസംഗം (സീറാ പാരായണം)', category: 'Senior Common', stageType: 'On Stage', rule: 'സീനിയർ കോമൺ • On Stage' },
-        { id: 'src_on_3', code: 'SRC-ON-03', name: 'ഖവ്വാലി', category: 'Senior Common', stageType: 'On Stage', isGroup: true, rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
-        { id: 'src_on_4', code: 'SRC-ON-04', name: 'ബുർദ', category: 'Senior Common', stageType: 'On Stage', isGroup: true, rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
+        { id: 'src_on_3', code: 'SRC-ON-03', name: 'ഖവ്വാലി', category: 'Senior Common', stageType: 'On Stage', rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
+        { id: 'src_on_4', code: 'SRC-ON-04', name: 'ബുർദ', category: 'Senior Common', stageType: 'On Stage', rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
         // 6. സീനിയർ കോമൺ (Senior Common) - Off Stage
         { id: 'src_off_1', code: 'SRC-OFF-01', name: 'മാപ്പിളപ്പാട്ട് രചന', category: 'Senior Common', stageType: 'Off Stage', rule: 'സീനിയർ കോമൺ • Off Stage' },
         { id: 'src_off_2', code: 'SRC-OFF-02', name: 'Live Reporting', category: 'Senior Common', stageType: 'Off Stage', rule: 'സീനിയർ കോമൺ • Off Stage' },
@@ -2897,30 +2893,26 @@
       setInterval(update, 1000);
     }
 
-    function updateInstallButtonVisibility() {
-      const btn = document.getElementById('install-app-btn');
-      if (!btn) return;
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) {
-        btn.classList.add('hidden');
-      } else {
-        btn.classList.remove('hidden');
-      }
-    }
-
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      updateInstallButtonVisibility();
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      const btn = document.getElementById('install-app-btn');
-      if (btn) btn.classList.add('hidden');
       closeInstallGuideModal();
       showToast('ആപ്പ് ഫോണിലേക്ക് വിജയകരമായി ഇൻസ്റ്റാൾ ചെയ്തു!');
     });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sammelanam/sw.js', { scope: '/sammelanam/' })
+          .catch(() => navigator.serviceWorker.register('sw.js'))
+          .catch((err) => {
+            console.warn('ServiceWorker registration skipped:', err);
+          });
+      });
+    }
 
     function closeInstallGuideModal() {
       const modal = document.getElementById('pwa-install-guide-modal');
@@ -2936,7 +2928,6 @@
         const choice = await deferredInstallPrompt.userChoice;
         if (choice && choice.outcome === 'accepted') {
           deferredInstallPrompt = null;
-          document.getElementById('install-app-btn')?.classList.add('hidden');
         }
       } else {
         const modal = document.getElementById('pwa-install-guide-modal');
@@ -2974,10 +2965,6 @@
           lImg.src = s.leftLogo;
           document.getElementById('header-left-svg')?.classList.add('hidden');
         }
-        const favEl = document.getElementById('app-favicon');
-        const appleIconEl = document.getElementById('app-apple-icon');
-        if (favEl) favEl.href = s.leftLogo;
-        if (appleIconEl) appleIconEl.href = s.leftLogo;
       }
       if (s.rightLogo) {
         const rImg = document.getElementById('header-right-logo');
@@ -3989,16 +3976,36 @@
       const contentHtml = document.getElementById('a4-print-content')?.innerHTML || '';
       const printWin = window.open('', '_blank', 'width=900,height=1100');
       if (printWin) {
-        printWin.document.write(
-          '<!DOCTYPE html><html lang="ml"><head><meta charset="UTF-8" />' +
-          '<title>' + escapeHtml(currentA4Filename) + '</title>' +
-          '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700;800;900&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet" />' +
-          '<script src="https://cdn.tailwindcss.com"><' + '/script>' +
-          '<style>@page{size:A4 portrait;margin:10mm;}*{box-sizing:border-box;}body{font-family:"Noto Sans Malayalam","Poppins",sans-serif;background:#fff;color:#0f172a;margin:0;padding:8px;}.a4-sheet-page{width:100%;page-break-after:always;break-after:page;padding-bottom:10px;}.a4-sheet-page:last-child{page-break-after:auto;break-after:auto;}.a4-sheet-page table{width:100%;table-layout:fixed;border-collapse:collapse;}.a4-sheet-page th,.a4-sheet-page td{word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;}.a4-winners-row{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:6px;margin-bottom:10px;}.a4-winners-row td{border:1px solid #94a3b8;border-radius:6px;padding:6px 8px;background:#f8fafc;vertical-align:top;}</style>' +
-          '</head><body>' + contentHtml +
-          '<script>window.onload=function(){setTimeout(function(){window.print();},450);};<' + '/script>' +
-          '</body></html>'
-        );
+        printWin.document.write(`
+          <!DOCTYPE html>
+          <html lang="ml">
+          <head>
+            <meta charset="UTF-8" />
+            <title>${escapeHtml(currentA4Filename)}</title>
+            <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700;800;900&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet" />
+            <script src="https://cdn.tailwindcss.com"><\/script>
+            <style>
+              @page { size: A4 portrait; margin: 10mm; }
+              * { box-sizing: border-box; }
+              body { font-family: 'Noto Sans Malayalam', 'Poppins', sans-serif; background: #fff; color: #0f172a; margin: 0; padding: 8px; }
+              .a4-sheet-page { width: 100%; page-break-after: always; break-after: page; padding-bottom: 10px; }
+              .a4-sheet-page:last-child { page-break-after: auto; break-after: auto; }
+              .a4-sheet-page table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+              .a4-sheet-page th, .a4-sheet-page td { word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; }
+              .a4-winners-row { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 6px; margin-bottom: 10px; }
+              .a4-winners-row td { border: 1px solid #94a3b8; border-radius: 6px; padding: 6px 8px; background: #f8fafc; vertical-align: top; }
+            </style>
+          </head>
+          <body>
+            ${contentHtml}
+            <script>
+              window.onload = function () {
+                setTimeout(function () { window.print(); }, 450);
+              };
+            <\/script>
+          </body>
+          </html>
+        `);
         printWin.document.close();
       } else {
         window.print();
@@ -4513,6 +4520,7 @@
       let rawList = [];
       const isGrp = activeItem ? isGroupItem(activeItem) : (matchedResult ? getNormalizedResultScale(matchedResult)[0] === 10 : false);
 
+      // Helper to gather up to 6 registered team members for a group item
       const collectGroupMembersForTeam = (teamName, fallbackPerson) => {
         if (!teamName) return [];
         const itemRegStudents = activeItem ? getRegisteredStudentsForItem(activeItem) : [];
@@ -4535,6 +4543,7 @@
         return members;
       };
 
+      // 1. Check live judge marks in registrations first so tied 1st/2nd/3rd winners appear automatically
       if (activeItem) {
         const students = getRegisteredStudentsForItem(activeItem);
         const scored = students.map((st) => {
@@ -4569,6 +4578,7 @@
         }
       }
 
+      // 2. Fallback to saved result winnersList or first/second/third fields
       if (!rawList.length && matchedResult) {
         if (Array.isArray(matchedResult.winnersList) && matchedResult.winnersList.length) {
           matchedResult.winnersList.forEach((w) => {
@@ -4614,6 +4624,7 @@
         }
       }
 
+      // Podium arrangement matching uploaded poster: 2nd on left, 1st elevated in center, 3rd on right
       const firsts = rawList.filter((w) => w.rank === 1);
       const seconds = rawList.filter((w) => w.rank === 2);
       const thirds = rawList.filter((w) => w.rank === 3);
@@ -4689,6 +4700,7 @@
       const W = 1080;
       const H = 1350;
 
+      // 1. Soft Light Lavender-White Background matching uploaded poster theme
       const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
       bgGrad.addColorStop(0, '#F5F4FA');
       bgGrad.addColorStop(0.5, '#EFEFF8');
@@ -4696,12 +4708,14 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
+      // Subtle outer framing border
       ctx.strokeStyle = '#DCD9EE';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.roundRect(22, 22, W - 44, H - 44, 42);
       ctx.stroke();
 
+      // 2. Top Heading: "മെഹ്ഫിലെ ഇർഫാൻ 2027" + Properly Proportioned Mehfil-e-Irfan Logo
       ctx.textAlign = 'center';
       ctx.fillStyle = '#3B0A45';
       ctx.font = '900 44px "Noto Sans Malayalam", sans-serif';
@@ -4724,6 +4738,7 @@
         ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
       }
 
+      // 3. Competition Item Title & Category Pill
       const activeItem = appState.items.find((it) => it.id === winnerPosterState.itemId);
       const catMl = CATEGORY_META[winnerPosterState.cat]?.ml || winnerPosterState.cat;
 
@@ -4741,6 +4756,7 @@
       ctx.fillStyle = '#4A0E4E';
       ctx.fillText(catBadgeText, W / 2, 525);
 
+      // 4. Main White Podium Card Container (matching uploaded reference layout)
       const cardX = 48;
       const cardY = 556;
       const cardW = W - 96;
@@ -4762,6 +4778,7 @@
       ctx.roundRect(cardX, cardY, cardW, cardH, 46);
       ctx.stroke();
 
+      // 5. Podium Winners Layout (2nd Left, 1st Center Elevated, 3rd Right; auto-adjusts for multiple winners)
       const winners = winnerPosterState.winnersList || [];
       if (!winners.length) {
         ctx.textAlign = 'center';
@@ -4803,6 +4820,7 @@
           const boxY = cardY + (spec.isFirst ? 64 : 118);
           const cornerR = Math.round(28 * scaleFit);
 
+          // Soft elevation shadow behind photo box
           ctx.save();
           ctx.shadowColor = 'rgba(24, 21, 38, 0.14)';
           ctx.shadowBlur = 22;
@@ -4813,6 +4831,7 @@
           ctx.fill();
           ctx.restore();
 
+          // Photo or Initials Card Fill (Supports Single Winner or 6-Member 3x2 Automatic Collage)
           const groupMembers = Array.isArray(spec.w.members) ? spec.w.members.slice(0, 6) : [];
           const hasGroupCollage = spec.w.isGroupEntry && groupMembers.length > 0;
           const primaryPhotoSrc = spec.w.photoDataUrl;
@@ -4824,6 +4843,7 @@
           ctx.clip();
 
           if (hasGroupCollage) {
+            // 6-Member 3x2 Grid Collage inside the Podium Card
             const cols = 3;
             const rows = 2;
             const pad = 6;
@@ -4880,6 +4900,7 @@
             const dh = avatar.height * imgScale;
             ctx.drawImage(avatar, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
           } else {
+            // Purple gradient monogram box when photo is absent
             const monoGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
             monoGrad.addColorStop(0, '#6A2C91');
             monoGrad.addColorStop(1, '#4C1D70');
@@ -4900,12 +4921,14 @@
           }
           ctx.restore();
 
+          // Outer Frame Border (Gold for 1st, White for 2nd & 3rd)
           ctx.strokeStyle = theme.border;
           ctx.lineWidth = spec.isFirst ? 8 : 7;
           ctx.beginPath();
           ctx.roundRect(boxX, boxY, boxW, boxH, cornerR);
           ctx.stroke();
 
+          // Circular Rank Badge on Top-Right Corner (1st / 2nd / 3rd)
           const badgeR = Math.round((spec.isFirst ? 44 : 38) * scaleFit);
           const badgeCx = boxX + boxW - Math.round(badgeR * 0.45);
           const badgeCy = boxY - Math.round(badgeR * 0.25);
@@ -4927,6 +4950,7 @@
           ctx.font = `900 ${Math.round((spec.isFirst ? 28 : 24) * scaleFit)}px Poppins, sans-serif`;
           ctx.fillText(theme.label, badgeCx, badgeCy + Math.round(9 * scaleFit));
 
+          // Typography Below Photo Card: #RegID, Bold Name, 6 Group Member Names (if group), Institution / Team
           const centerX = boxX + boxW / 2;
           const maxTextW = boxW + Math.round(gap * 0.65);
           let textY = boxY + boxH + 40;
@@ -4985,11 +5009,13 @@
         }
       }
 
+      // 6. Optional Custom Admin Frame Overlay
       if (appState.settings.winnerFrame) {
         const customFrame = await loadImgAsync(appState.settings.winnerFrame);
         if (customFrame) ctx.drawImage(customFrame, 0, 0, W, H);
       }
 
+      // 7. Clean Bottom College Footer Pill
       ctx.textAlign = 'center';
       ctx.fillStyle = '#4A0E4E';
       ctx.font = '800 20px Poppins, sans-serif';
@@ -5127,6 +5153,7 @@
       const rankMap = computeItemRankingsMap(activeItem, students);
       saveBtn?.classList.remove('hidden');
 
+      // Sort participants strictly in alphabetical Code Letter order (A -> Z)
       const sortedStudents = [...students].sort((a, b) => {
         const codeA = String(a.itemCodes?.[activeItem.id] || '').trim().toUpperCase();
         const codeB = String(b.itemCodes?.[activeItem.id] || '').trim().toUpperCase();
@@ -5523,6 +5550,7 @@
         }).join('');
       }
 
+      // Individual Championship (Single Items Only)
       const indListEl = document.getElementById('student-leaderboard-list');
       if (indListEl) {
         const catFilter = document.getElementById('ind-champ-cat-filter')?.value || 'All';
@@ -5558,6 +5586,7 @@
           : '<p class="font-malayalam text-xs text-slate-500 py-2">വ്യക്തിഗത പോയിന്റുകൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.</p>';
       }
 
+      // Published Item Results + Dropdown
       const pubCatFilter = document.getElementById('published-res-cat-filter')?.value || 'All';
       const filteredResults = appState.results.filter((r) => pubCatFilter === 'All' || r.category === pubCatFilter);
 
@@ -6016,6 +6045,7 @@
           return members;
         };
 
+        // Build winner cards including student photos or 6-member 3x2 group collages
         let winnerCards = [];
         if (Array.isArray(res.winnersList) && res.winnersList.length) {
           res.winnersList.forEach((w) => {
@@ -6605,6 +6635,7 @@
         const preserveAlpha = file.type === 'image/png' || file.type === 'image/webp';
         let dataUrl = await compressImageFile(file, maxDim, 0.82, preserveAlpha);
 
+        // Ensure Data URL stays well below Firestore's 1MB document limit
         if (dataUrl.length > 750000) {
           dataUrl = await compressImageFile(file, isSmallLogo ? 280 : 720, 0.72, false);
         }
@@ -7310,16 +7341,9 @@
 
     initStarfield();
     startCountdown();
-    updateInstallButtonVisibility();
     initCampaignStageDrag();
     syncAllUI();
     initFirestoreListeners();
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW registration skipped:', err));
-      });
-    }
   </script>
 </body>
 </html>
