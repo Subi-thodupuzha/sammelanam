@@ -1540,11 +1540,11 @@
                   draggable="false"
                   class="hidden absolute max-w-none origin-center pointer-events-none select-none"
                 />
-                <div id="selfie-user-photo-placeholder" class="w-full h-full border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
+                <label for="campaign-selfie-camera-input" id="selfie-user-photo-placeholder" class="w-full h-full border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-3 cursor-pointer">
                   <i class="fa-solid fa-camera text-amber-300 text-2xl mb-1.5"></i>
                   <span class="font-malayalam font-extrabold text-xs text-amber-200 leading-snug">ക്യാമറ തുറക്കാൻ ഫ്രെയിമിൽ തൊടുക</span>
                   <span class="font-malayalam text-[10px] text-purple-200 mt-0.5">(അല്ലെങ്കിൽ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക)</span>
-                </div>
+                </label>
               </div>
 
               <img
@@ -1562,9 +1562,9 @@
                 </span>
               </div>
 
-              <button type="button" onclick="openCampaignSelfieCamera()" title="ക്യാമറ തുറക്കുക" class="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full bg-black/75 hover:bg-black text-amber-300 font-malayalam font-bold text-[10px] flex items-center gap-1 shadow cursor-pointer">
+              <label for="campaign-selfie-camera-input" title="ക്യാമറ തുറക്കുക" class="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full bg-black/75 hover:bg-black text-amber-300 font-malayalam font-bold text-[10px] flex items-center gap-1 shadow cursor-pointer">
                 <i class="fa-solid fa-camera"></i> ക്യാമറ
-              </button>
+              </label>
             </div>
             <p class="mt-2 text-[10px] font-poppins text-slate-500 text-center">
               Instagram 4:5 (1080×1350) • Frame: <code id="selfie-active-src-label" class="font-bold text-royal-800">Selfie Frame.png</code>
@@ -6363,7 +6363,6 @@
     function openCampaignSelfieCamera() {
       const camInput = document.getElementById('campaign-selfie-camera-input');
       if (camInput) {
-        camInput.value = '';
         camInput.click();
       }
     }
@@ -6415,7 +6414,7 @@
 
       const onUp = () => {
         if (!selfieStageState.isDragging) return;
-        const wasTap = !selfieStageState.hasMoved;
+        const wasTap = !selfieStageState.hasMoved && Boolean(selfieStageState.photoDataUrl);
         selfieStageState.isDragging = false;
         if (wasTap) {
           openCampaignSelfieCamera();
@@ -6423,14 +6422,14 @@
       };
 
       stage.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button') || e.target.closest('label')) return;
         onDown(e.clientX, e.clientY);
       });
       window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
       window.addEventListener('mouseup', onUp);
 
       stage.addEventListener('touchstart', (e) => {
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button') || e.target.closest('label')) return;
         if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
       stage.addEventListener('touchmove', (e) => {
