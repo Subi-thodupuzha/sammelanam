@@ -610,16 +610,7 @@
           <span class="font-malayalam font-bold text-xs sm:text-sm text-crimson-600 mt-0.5">സമ്മേളന നഗരി</span>
         </button>
 
-        <!-- 3. SELFIE POINT (സെൽഫി പോയിന്റ്) -->
-        <button onclick="openView('selfie')" class="menu-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white icon-squircle flex items-center justify-center mb-3">
-            <i class="fa-solid fa-camera-retro text-2xl sm:text-3xl"></i>
-          </div>
-          <span class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide">SELFIE POINT</span>
-          <span class="font-malayalam font-bold text-xs sm:text-sm text-amber-700 mt-0.5">സെൽഫി പോയിന്റ്</span>
-        </button>
-
-        <!-- 4. REELS VIDEO (റീൽസ് - ബൈറ്റ്സ്) -->
+        <!-- 3. REELS VIDEO (റീൽസ് - ബൈറ്റ്സ്) -->
         <button onclick="openView('reels')" class="menu-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-red-500 to-rose-700 text-white icon-squircle flex items-center justify-center mb-3">
             <i class="fa-solid fa-clapperboard text-2xl sm:text-3xl"></i>
@@ -637,7 +628,7 @@
           <span class="font-malayalam font-bold text-xs sm:text-sm text-emerald-700 mt-0.5">ഫോട്ടോ ഗ്യാലറി</span>
         </button>
 
-        <!-- 6. CAMPAIGN POSTER (ക്യാമ്പയിൻ പോസ്റ്റർ) -->
+        <!-- 5. CAMPAIGN POSTER (ക്യാമ്പയിൻ പോസ്റ്റർ) -->
         <button onclick="openView('campaign')" class="menu-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-purple-600 to-royal-900 text-white icon-squircle flex items-center justify-center mb-3">
             <i class="fa-solid fa-bullhorn text-2xl sm:text-3xl"></i>
@@ -646,15 +637,13 @@
           <span class="font-malayalam font-bold text-xs sm:text-sm text-purple-800 mt-0.5">ക്യാമ്പയിൻ പോസ്റ്റർ</span>
         </button>
 
-        <!-- 7. NOTICES & DAY PROGRAMS (നോട്ടീസുകൾ & ഡേ പ്രോഗ്രാമുകൾ) -->
-        <button onclick="openView('notices')" class="col-span-2 sm:col-span-3 menu-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left cursor-pointer">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-royal-900 text-white icon-squircle flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-newspaper text-xl sm:text-2xl"></i>
+        <!-- 6. NOTICES & DAY PROGRAMS (നോട്ടീസുകൾ & ഡേ പ്രോഗ്രാമുകൾ) -->
+        <button onclick="openView('notices')" class="menu-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-royal-900 text-white icon-squircle flex items-center justify-center mb-3">
+            <i class="fa-solid fa-newspaper text-2xl sm:text-3xl"></i>
           </div>
-          <div>
-            <span class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide block">NOTICES &amp; DAY PROGRAMS</span>
-            <span class="font-malayalam font-bold text-xs sm:text-sm text-indigo-700">ഔദ്യോഗിക നോട്ടീസുകളും ഡേ പ്രോഗ്രാമുകളും</span>
-          </div>
+          <span class="font-poppins font-extrabold text-xs sm:text-sm text-royal-950 tracking-wide">NOTICES &amp; PROGRAMS</span>
+          <span class="font-malayalam font-bold text-xs sm:text-sm text-indigo-700 mt-0.5">നോട്ടീസുകൾ &amp; പ്രോഗ്രാമുകൾ</span>
         </button>
       </div>
 
@@ -1359,31 +1348,57 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW: CAMPAIGN POSTER (ക്യാമ്പയിൻ പോസ്റ്റർ - 4:5 RECTANGULAR FRAME)  -->
+    <!-- VIEW: CAMPAIGN POSTER (ക്യാമ്പയിൻ പോസ്റ്റർ)                          -->
     <!-- =================================================================== -->
     <section id="view-campaign" class="hidden max-w-4xl mx-auto px-4 pt-5 space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 space-y-4">
         <div class="flex items-center justify-between border-b pb-3">
           <div>
-            <h2 class="font-malayalam font-black text-xl text-royal-950"><i class="fa-solid fa-bullhorn text-purple-700 mr-2"></i>ക്യാമ്പയിൻ പോസ്റ്റർ നിർമ്മാണം</h2>
-            <p class="font-poppins font-semibold text-[11px] text-slate-500">Instagram Post Size (4:5 • 1080×1350) • Rectangular Photo Frame</p>
+            <span class="font-poppins font-bold text-[10px] uppercase tracking-wider text-purple-700">Campaign Poster Studio</span>
+            <h2 class="font-malayalam font-black text-xl text-royal-950">
+              <i class="fa-solid fa-bullhorn text-purple-700 mr-2"></i>ക്യാമ്പയിൻ പോസ്റ്റർ നിർമ്മാണം
+            </h2>
           </div>
           <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
         </div>
 
-        <!-- Single Photo vs Group Photo Selector -->
-        <div class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
-          <button type="button" id="camp-mode-single-btn" onclick="setCampaignMode('single')" class="py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer">
+        <!-- Single Photo vs Group Photo vs Selfie Selector -->
+        <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+          <button type="button" id="camp-mode-single-btn" onclick="setCampaignMode('single')" class="py-2.5 px-2 sm:px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-[11px] sm:text-sm shadow flex items-center justify-center gap-1.5 transition cursor-pointer">
             <i class="fa-solid fa-user"></i>
-            <span>ഞാനും പങ്കെടുക്കും <span class="hidden sm:inline font-poppins text-[11px] font-semibold opacity-85">(Single)</span></span>
+            <span>ഞാനും പങ്കെടുക്കും <span class="hidden md:inline font-poppins text-[11px] font-semibold opacity-85">(Single)</span></span>
           </button>
-          <button type="button" id="camp-mode-group-btn" onclick="setCampaignMode('group')" class="py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <button type="button" id="camp-mode-group-btn" onclick="setCampaignMode('group')" class="py-2.5 px-2 sm:px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
             <i class="fa-solid fa-users"></i>
-            <span>ഞങ്ങളും പങ്കെടുക്കും <span class="hidden sm:inline font-poppins text-[11px] font-semibold opacity-85">(Group)</span></span>
+            <span>ഞങ്ങളും പങ്കെടുക്കും <span class="hidden md:inline font-poppins text-[11px] font-semibold opacity-85">(Group)</span></span>
+          </button>
+          <button type="button" id="camp-mode-selfie-btn" onclick="setCampaignMode('selfie')" class="py-2.5 px-2 sm:px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-camera-retro"></i>
+            <span>സെൽഫി <span class="hidden md:inline font-poppins text-[11px] font-semibold opacity-85">(Selfie)</span></span>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- Integrated Selfie Studio inside Campaign Poster Menu -->
+        <div id="campaign-selfie-subpanel" class="hidden grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
+          <div class="space-y-3">
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">1. നിങ്ങളുടെ സെൽഫി ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label>
+              <input type="file" accept="image/*" onchange="handleCampaignSelfieUpload(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-amber-600 file:text-white file:font-bold cursor-pointer" />
+            </div>
+            <div>
+              <label class="block font-malayalam font-bold text-xs text-slate-700 mb-1">2. പേര് / സന്ദേശം</label>
+              <input id="campaign-selfie-caption-input" type="text" oninput="renderCampaignSelfieCanvas()" placeholder="ഉദാ: ഞാനും സമ്മേളന നഗരിയിൽ" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-malayalam focus:outline-none focus:border-royal-700" />
+            </div>
+            <button type="button" onclick="downloadCanvas('campaign-selfie-canvas', 'Noorul-Irfan-Selfie.png')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-600 to-royal-900 hover:opacity-95 text-white font-malayalam font-extrabold text-sm shadow-lg cursor-pointer">
+              <i class="fa-solid fa-download mr-1.5"></i> സെൽഫി പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക
+            </button>
+          </div>
+          <div class="bg-slate-100 rounded-2xl p-3 flex justify-center">
+            <canvas id="campaign-selfie-canvas" width="800" height="800" class="w-full max-w-xs rounded-xl shadow-md"></canvas>
+          </div>
+        </div>
+
+        <div id="campaign-poster-grid-wrapper" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <div class="space-y-4">
             <div>
               <label id="campaign-photo-label" class="block font-malayalam font-bold text-xs text-slate-700 mb-1.5">1. നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</label>
@@ -2320,82 +2335,83 @@
         { id: 'sj_off_5', code: 'SJ-OFF-05', name: 'Hand writing (Malayalam,English, Arabic)', category: 'Sub-Junior', stageType: 'Off Stage', rule: 'സബ്ജൂനിയർ • Off Stage' },
 
         // 2. ജൂനിയർ (Junior) - On Stage
-        { id: 'jr_on_1', code: 'JR-ON-01', name: 'ഖിറാഅത്ത്', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
-        { id: 'jr_on_2', code: 'JR-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
-        { id: 'jr_on_3', code: 'JR-ON-03', name: 'മദ്ഹ് ഗാനം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
-        { id: 'jr_on_4', code: 'JR-ON-04', name: 'സംഘഗാനം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage (Group)' },
-        { id: 'jr_on_5', code: 'JR-ON-05', name: 'ഹിഫ്ള് (1, 2, 3 ജുസ്അ് )', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
+        { id: 'jn_on_1', code: 'JN-ON-01', name: 'ഖിറാഅത്ത്', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
+        { id: 'jn_on_2', code: 'JN-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
+        { id: 'jn_on_3', code: 'JN-ON-03', name: 'അറബി പ്രസംഗം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
+        { id: 'jn_on_4', code: 'JN-ON-04', name: 'മദ്ഹ് ഗാനം', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
+        { id: 'jn_on_5', code: 'JN-ON-05', name: 'ഹിഫ്ള് (25,26,27,28,29,30 ജുസ്അ് )', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
+        { id: 'jn_on_6', code: 'JN-ON-06', name: 'ബാങ്ക് വിളി', category: 'Junior', stageType: 'On Stage', rule: 'ജൂനിയർ • On Stage' },
         // 2. ജൂനിയർ (Junior) - Off Stage
-        { id: 'jr_off_1', code: 'JR-OFF-01', name: 'Advertisement Poster Creation', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
-        { id: 'jr_off_2', code: 'JR-OFF-02', name: 'പ്രബന്ധ രചന (Malayalam )', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
-        { id: 'jr_off_3', code: 'JR-OFF-03', name: 'Maths puzzle', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
-        { id: 'jr_off_4', code: 'JR-OFF-04', name: 'Word Puzzle', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
-        { id: 'jr_off_5', code: 'JR-OFF-05', name: 'Hand writing (Malayalam,English, Arabic)', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
+        { id: 'jn_off_1', code: 'JN-OFF-01', name: 'ഉപന്യാസ രചന (മലയാളം)', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
+        { id: 'jn_off_2', code: 'JN-OFF-02', name: 'കഥാ രചന (മലയാളം)', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
+        { id: 'jn_off_3', code: 'JN-OFF-03', name: 'കവിതാ രചന (മലയാളം)', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
+        { id: 'jn_off_4', code: 'JN-OFF-04', name: 'അറബി പദപയറ്റ്', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
+        { id: 'jn_off_5', code: 'JN-OFF-05', name: 'പെൻസിൽ ഡ്രോയിങ്', category: 'Junior', stageType: 'Off Stage', rule: 'ജൂനിയർ • Off Stage' },
 
         // 3. ജൂനിയർ കോമൺ (Junior Common) - On Stage
-        { id: 'jrc_on_1', code: 'JRC-ON-01', name: 'ബുർദ', category: 'Junior Common', stageType: 'On Stage', rule: 'ജൂനിയർ കോമൺ • On Stage (Group)' },
+        { id: 'jc_on_1', code: 'JC-ON-01', name: 'സംഘഗാനം', category: 'Junior Common', stageType: 'On Stage', isGroup: true, rule: 'ജൂനിയർ കോമൺ • On Stage (Group)' },
+        { id: 'jc_on_2', code: 'JC-ON-02', name: 'ബുർദ ആലാപനം', category: 'Junior Common', stageType: 'On Stage', isGroup: true, rule: 'ജൂനിയർ കോമൺ • On Stage (Group)' },
+        { id: 'jc_on_3', code: 'JC-ON-03', name: 'ക്വിസ് മത്സരം', category: 'Junior Common', stageType: 'On Stage', isGroup: true, rule: 'ജൂനിയർ കോമൺ • On Stage (Group)' },
 
         // 4. സീനിയർ (Senior) - On Stage
-        { id: 'sr_on_1', code: 'SR-ON-01', name: 'ഖിറാഅത്ത്', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
-        { id: 'sr_on_2', code: 'SR-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
-        { id: 'sr_on_3', code: 'SR-ON-03', name: 'മദ്ഹ് ഗാനം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
-        { id: 'sr_on_4', code: 'SR-ON-04', name: 'പ്രസംഗം (English )', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
-        { id: 'sr_on_5', code: 'SR-ON-05', name: 'സംഘഗാനം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage (Group)' },
-        { id: 'sr_on_6', code: 'SR-ON-06', name: 'മാലപ്പാട്ട്', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
+        { id: 'sn_on_1', code: 'SN-ON-01', name: 'ഖിറാഅത്ത്', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
+        { id: 'sn_on_2', code: 'SN-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
+        { id: 'sn_on_3', code: 'SN-ON-03', name: 'അറബി പ്രസംഗം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
+        { id: 'sn_on_4', code: 'SN-ON-04', name: 'ഇംഗ്ലീഷ് പ്രസംഗം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
+        { id: 'sn_on_5', code: 'SN-ON-05', name: 'ഉറുദു പ്രസംഗം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
+        { id: 'sn_on_6', code: 'SN-ON-06', name: 'മദ്ഹ് ഗാനം', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
+        { id: 'sn_on_7', code: 'SN-ON-07', name: 'ഹിഫ്ള് (10 ജുസ്അ് )', category: 'Senior', stageType: 'On Stage', rule: 'സീനിയർ • On Stage' },
         // 4. സീനിയർ (Senior) - Off Stage
-        { id: 'sr_off_1', code: 'SR-OFF-01', name: 'ചിത്ര രചന', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
-        { id: 'sr_off_2', code: 'SR-OFF-02', name: 'പ്രബന്ധ രചന (Malayalam )', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
-        { id: 'sr_off_3', code: 'SR-OFF-03', name: 'Translation (Arabic – English)', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
-        { id: 'sr_off_4', code: 'SR-OFF-04', name: 'പ്രബന്ധ രചന (English )', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
-        { id: 'sr_off_5', code: 'SR-OFF-05', name: 'സ്വറഫ്', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
-        { id: 'sr_off_6', code: 'SR-OFF-06', name: 'ബുക്ക് ടെസ്റ്റ്', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
-        { id: 'sr_off_7', code: 'SR-OFF-07', name: 'E poster designing', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
+        { id: 'sn_off_1', code: 'SN-OFF-01', name: 'ഉപന്യാസ രചന (മലയാളം)', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
+        { id: 'sn_off_2', code: 'SN-OFF-02', name: 'ഉപന്യാസ രചന (അറബി)', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
+        { id: 'sn_off_3', code: 'SN-OFF-03', name: 'കഥാ രചന (മലയാളം)', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
+        { id: 'sn_off_4', code: 'SN-OFF-04', name: 'കവിതാ രചന (മലയാളം)', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
+        { id: 'sn_off_5', code: 'SN-OFF-05', name: 'കവിതാ രചന (അറബി)', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
+        { id: 'sn_off_6', code: 'SN-OFF-06', name: 'പോസ്റ്റർ ഡിസൈനിങ്', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
+        { id: 'sn_off_7', code: 'SN-OFF-07', name: 'കാലീഗ്രഫി (അറബി)', category: 'Senior', stageType: 'Off Stage', rule: 'സീനിയർ • Off Stage' },
 
         // 5. സൂപ്പർ സീനിയർ (Super Senior) - On Stage
-        { id: 'ssr_on_1', code: 'SSR-ON-01', name: 'ഖിറാഅത്ത്', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
-        { id: 'ssr_on_2', code: 'SSR-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
-        { id: 'ssr_on_3', code: 'SSR-ON-03', name: 'മദ്ഹ് ഗാനം', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
-        { id: 'ssr_on_4', code: 'SSR-ON-04', name: 'പ്രസംഗം (Arabic )', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
-        { id: 'ssr_on_5', code: 'SSR-ON-05', name: 'മൻഖൂസ് മൗലിദ്', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
-        { id: 'ssr_on_6', code: 'SSR-ON-06', name: 'ഖിസ്സപ്പാട്ട്', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
+        { id: 'ss_on_1', code: 'SS-ON-01', name: 'ഖിറാഅത്ത്', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
+        { id: 'ss_on_2', code: 'SS-ON-02', name: 'മലയാള പ്രസംഗം', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
+        { id: 'ss_on_3', code: 'SS-ON-03', name: 'അറബി പ്രസംഗം', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
+        { id: 'ss_on_4', code: 'SS-ON-04', name: 'ഇംഗ്ലീഷ് പ്രസംഗം', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
+        { id: 'ss_on_5', code: 'SS-ON-05', name: 'വഅള് (പ്രഭാഷണം)', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
+        { id: 'ss_on_6', code: 'SS-ON-06', name: 'തദ്‌രീസ് (കിതാബ് വായന)', category: 'Super Senior', stageType: 'On Stage', rule: 'സൂപ്പർ സീനിയർ • On Stage' },
         // 5. സൂപ്പർ സീനിയർ (Super Senior) - Off Stage
-        { id: 'ssr_off_1', code: 'SSR-OFF-01', name: 'Translation (Mal – English)', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
-        { id: 'ssr_off_2', code: 'SSR-OFF-02', name: 'പ്രബന്ധ രചന (Malayalam )', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
-        { id: 'ssr_off_3', code: 'SSR-OFF-03', name: 'തദ്രീസ്', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
-        { id: 'ssr_off_4', code: 'SSR-OFF-04', name: 'പ്രബന്ധ രചന (Arabic)', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
-        { id: 'ssr_off_5', code: 'SSR-OFF-05', name: 'അൽഫിയ്യ മുസാബഖ', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
-        { id: 'ssr_off_6', code: 'SSR-OFF-06', name: 'ബുക്ക് ടെസ്റ്റ്', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
-        { id: 'ssr_off_7', code: 'SSR-OFF-07', name: 'ടൈപ്പിംഗ് ടെസ്റ്റ് (Arabic)', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
+        { id: 'ss_off_1', code: 'SS-OFF-01', name: 'ഗവേഷണ പ്രബന്ധം (മലയാളം)', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
+        { id: 'ss_off_2', code: 'SS-OFF-02', name: 'ഗവേഷണ പ്രബന്ധം (അറബി)', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
+        { id: 'ss_off_3', code: 'SS-OFF-03', name: 'ഫീച്ചർ രചന (മലയാളം)', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
+        { id: 'ss_off_4', code: 'SS-OFF-04', name: 'ഫത്‌വ രചന (അറബി)', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
+        { id: 'ss_off_5', code: 'SS-OFF-05', name: 'വിവർത്തനം (അറബി - മലയാളം)', category: 'Super Senior', stageType: 'Off Stage', rule: 'സൂപ്പർ സീനിയർ • Off Stage' },
 
         // 6. സീനിയർ കോമൺ (Senior Common) - On Stage
-        { id: 'src_on_1', code: 'SRC-ON-01', name: 'ഹിഫ്ള് (11-15 ജുസ് ഉകൾ)', category: 'Senior Common', stageType: 'On Stage', rule: 'സീനിയർ കോമൺ • On Stage' },
-        { id: 'src_on_2', code: 'SRC-ON-02', name: 'കഥാ പ്രസംഗം (സീറാ പാരായണം)', category: 'Senior Common', stageType: 'On Stage', rule: 'സീനിയർ കോമൺ • On Stage' },
-        { id: 'src_on_3', code: 'SRC-ON-03', name: 'ഖവ്വാലി', category: 'Senior Common', stageType: 'On Stage', rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
-        { id: 'src_on_4', code: 'SRC-ON-04', name: 'ബുർദ', category: 'Senior Common', stageType: 'On Stage', rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
-        // 6. സീനിയർ കോമൺ (Senior Common) - Off Stage
-        { id: 'src_off_1', code: 'SRC-OFF-01', name: 'മാപ്പിളപ്പാട്ട് രചന', category: 'Senior Common', stageType: 'Off Stage', rule: 'സീനിയർ കോമൺ • Off Stage' },
-        { id: 'src_off_2', code: 'SRC-OFF-02', name: 'Live Reporting', category: 'Senior Common', stageType: 'Off Stage', rule: 'സീനിയർ കോമൺ • Off Stage' },
-        { id: 'src_off_3', code: 'SRC-OFF-03', name: 'A.I Video creation', category: 'Senior Common', stageType: 'Off Stage', rule: 'സീനിയർ കോമൺ • Off Stage' },
+        { id: 'sc_on_1', code: 'SC-ON-01', name: 'ബുർദ ആലാപനം', category: 'Senior Common', stageType: 'On Stage', isGroup: true, rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
+        { id: 'sc_on_2', code: 'SC-ON-02', name: 'ഖവ്വാലി', category: 'Senior Common', stageType: 'On Stage', isGroup: true, rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
+        { id: 'sc_on_3', code: 'SC-ON-03', name: 'ക്വിസ് മത്സരം', category: 'Senior Common', stageType: 'On Stage', isGroup: true, rule: 'സീനിയർ കോമൺ • On Stage (Group)' },
 
-        // 7. ജനറൽ (General) - On Stage (Quiz = Group Item) & Off Stage
-        { id: 'gn_on_1', code: 'GN-ON-01', name: 'ക്വിസ്', category: 'General', stageType: 'On Stage', isGroup: true, rule: 'ജനറൽ • On Stage (Group)' },
-        { id: 'gn_off_1', code: 'GN-OFF-01', name: 'Calligraphy (Arabic)', category: 'General', stageType: 'Off Stage', isGroup: false, rule: 'ജനറൽ • Off Stage' }
+        // 7. ജനറൽ (General) - On & Off Stage
+        { id: 'gn_on_1', code: 'GN-ON-01', name: 'മുശാഅറ (കവിയരങ്ങ്)', category: 'General', stageType: 'On Stage', rule: 'ജനറൽ • On Stage' },
+        { id: 'gn_on_2', code: 'GN-ON-02', name: 'സംവാദം', category: 'General', stageType: 'On Stage', isGroup: true, rule: 'ജനറൽ • On Stage (Group)' },
+        { id: 'gn_off_1', code: 'GN-OFF-01', name: 'മാഗസിൻ നിർമ്മാണം', category: 'General', stageType: 'Off Stage', isGroup: true, rule: 'ജനറൽ • Off Stage (Group)' },
+        { id: 'gn_off_2', code: 'GN-OFF-02', name: 'പതിപ്പ് നിർമ്മാണം', category: 'General', stageType: 'Off Stage', isGroup: true, rule: 'ജനറൽ • Off Stage (Group)' }
       ],
       schedule: [
-        { id: 's1', date: '2027 ഏപ്രിൽ 14', time: '09:30 AM', item: 'Off Stage മത്സരങ്ങൾ (കഥ പൂർത്തിയാക്കൽ, പ്രബന്ധ രചന, Translation, Calligraphy, A.I Video creation)', stage: 'Off Stage Halls - നൂറുൽ ഇർഫാൻ ക്യാമ്പസ്', status: 'Upcoming' },
-        { id: 's2', date: '2027 ഏപ്രിൽ 14', time: '02:00 PM', item: 'സബ്ജൂനിയർ & ജൂനിയർ On Stage മത്സരങ്ങൾ (ഖിറാഅത്ത്, ഹിഫ്ള്, മലയാള പ്രസംഗം, മദ്ഹ് ഗാനം, ബുർദ)', stage: 'Stage 1 & Stage 2', status: 'Upcoming' },
-        { id: 's3', date: '2027 ഏപ്രിൽ 15', time: '09:30 AM', item: 'സീനിയർ & സൂപ്പർ സീനിയർ On Stage മത്സരങ്ങൾ (പ്രസംഗം English/Arabic, മൻഖൂസ് മൗലിദ്, ഖിസ്സപ്പാട്ട്, മാലപ്പാട്ട്)', stage: 'Stage 1 - നൂറുൽ ഇർഫാൻ നഗർ', status: 'Upcoming' },
-        { id: 's4', date: '2027 ഏപ്രിൽ 15', time: '02:30 PM', item: 'സീനിയർ കോമൺ & ജനറൽ (കഥാ പ്രസംഗം, ഖവ്വാലി, ബുർദ, ക്വിസ്)', stage: 'Stage 1 - മെയിൻ വേദി', status: 'Upcoming' },
-        { id: 's5', date: '2027 ഏപ്രിൽ 16', time: '04:00 PM', item: 'ഡയമണ്ട് ജൂബിലി & 7th കോൺവൊക്കേഷൻ സമ്മേളന ഉദ്ഘാടനം & അവാർഡ് ദാനം', stage: 'Stage 1 - നൂറുൽ ഇർഫാൻ നഗർ', status: 'Upcoming' }
+        { id: 'sc1', date: '2027 ഏപ്രിൽ 14', time: '09:30 AM', item: 'ഖിറാഅത്ത് & ഹിഫ്ള് (എല്ലാ വിഭാഗങ്ങളും)', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' },
+        { id: 'sc2', date: '2027 ഏപ്രിൽ 14', time: '02:00 PM', item: 'മലയാളം, അറബി, ഇംഗ്ലീഷ് പ്രസംഗ മത്സരങ്ങൾ', stage: 'Stage 1 & 2', status: 'Upcoming' },
+        { id: 'sc3', date: '2027 ഏപ്രിൽ 15', time: '09:30 AM', item: 'മദ്ഹ് ഗാനം, സംഘഗാനം & ബുർദ ആലാപനം', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' },
+        { id: 'sc4', date: '2027 ഏപ്രിൽ 15', time: '02:30 PM', item: 'ക്വിസ് മത്സരം & ഖവ്വാലി', stage: 'Stage 1 (മെയിൻ വേദി)', status: 'Upcoming' }
       ],
       results: [
         {
-          id: 'r1',
+          id: 'seed_res_1',
+          itemId: 'sj_on_1',
           itemName: 'ഖിറാഅത്ത് (സബ്ജൂനിയർ - On Stage)',
           category: 'Sub-Junior',
-          first: { name: 'മുഹമ്മദ് റയ്യാൻ', team: 'തസ്‌കിയ (Thazkiya)', pts: 5 },
-          second: { name: 'അബ്ദുല്ല അൻവർ', team: 'തസ്‌ഫിയ (Thasfiya)', pts: 3 },
-          third: { name: 'ഫാസിൽ അഹമ്മദ്', team: 'തർബിയ (Tharbiya)', pts: 1 }
+          isGroup: false,
+          first: { name: 'മുഹമ്മദ് റയ്യാൻ കെ', team: 'തസ്‌കിയ (Thazkiya)', pts: 5 },
+          second: { name: 'അബ്ദുല്ല പി എസ്', team: 'തസ്‌ഫിയ (Thasfiya)', pts: 3 },
+          third: { name: 'മുഹമ്മദ് സിനാൻ', team: 'തർബിയ (Tharbiya)', pts: 1 },
+          publishedAtMs: 1700000000000
         }
       ],
       registrations: [
@@ -6212,14 +6228,19 @@
         img.onload = () => {
           selfieUserImg = img;
           renderSelfieCanvas();
+          renderCampaignSelfieCanvas();
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
 
-    async function renderSelfieCanvas() {
-      const canvas = document.getElementById('selfie-canvas');
+    function handleCampaignSelfieUpload(e) {
+      handleSelfieUpload(e);
+    }
+
+    async function drawSelfieToCanvas(canvasId, captionInputId) {
+      const canvas = document.getElementById(canvasId);
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = 800;
@@ -6258,13 +6279,21 @@
         ctx.fillText('MADRASA NOORUL IRFAN ARABIC COLLEGE • DIAMOND JUBILEE 2027', W / 2, H - 95);
       }
 
-      const caption = document.getElementById('selfie-caption-input')?.value.trim();
+      const caption = document.getElementById(captionInputId)?.value.trim();
       if (caption && appState.settings.selfieShowTextOnFrame !== false) {
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '900 32px "Noto Sans Malayalam", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(caption, W / 2, H - 48);
       }
+    }
+
+    async function renderSelfieCanvas() {
+      await drawSelfieToCanvas('selfie-canvas', 'selfie-caption-input');
+    }
+
+    async function renderCampaignSelfieCanvas() {
+      await drawSelfieToCanvas('campaign-selfie-canvas', 'campaign-selfie-caption-input');
     }
 
     function renderPublicGallery() {
@@ -6398,18 +6427,65 @@
       campaignState.mode = mode;
       const singleBtn = document.getElementById('camp-mode-single-btn');
       const groupBtn = document.getElementById('camp-mode-group-btn');
-      if (singleBtn && groupBtn) {
-        singleBtn.className = mode === 'single'
-          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
-          : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
-        groupBtn.className = mode === 'group'
-          ? 'py-2.5 px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer'
-          : 'py-2.5 px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer';
+      const selfieBtn = document.getElementById('camp-mode-selfie-btn');
+      const activeCls = 'py-2.5 px-2 sm:px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-[11px] sm:text-sm shadow flex items-center justify-center gap-1.5 transition cursor-pointer';
+      const inactiveCls = 'py-2.5 px-2 sm:px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer';
+
+      if (singleBtn) singleBtn.className = mode === 'single' ? activeCls : inactiveCls;
+      if (groupBtn) groupBtn.className = mode === 'group' ? activeCls : inactiveCls;
+      if (selfieBtn) selfieBtn.className = mode === 'selfie' ? activeCls : inactiveCls;
+
+      const posterGrid = document.getElementById('campaign-poster-grid-wrapper');
+      const selfieSub = document.getElementById('campaign-selfie-subpanel');
+
+      if (mode === 'selfie') {
+        posterGrid?.classList.add('hidden');
+        selfieSub?.classList.remove('hidden');
+        selfieSub?.classList.add('grid');
+        renderCampaignSelfieCanvas();
+        return;
       }
+
+      selfieSub?.classList.add('hidden');
+      selfieSub?.classList.remove('grid');
+      posterGrid?.classList.remove('hidden');
+
+      const photoLabel = document.getElementById('campaign-photo-label');
+      if (photoLabel) {
+        photoLabel.textContent = mode === 'group'
+          ? '1. നിങ്ങളുടെ ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക'
+          : '1. നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക';
+      }
+
+      const placeholder = document.getElementById('campaign-user-photo-placeholder');
+      if (placeholder) {
+        placeholder.className = mode === 'group'
+          ? 'absolute left-[19.8%] top-[56.8%] w-[53.6%] h-[20.4%] rounded-2xl border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-2 pointer-events-none'
+          : 'absolute left-[15.5%] top-[65%] w-[22.5%] h-[22.5%] border-2 border-dashed border-amber-300/80 bg-white/5 flex flex-col items-center justify-center text-center px-1 pointer-events-none';
+      }
+
+      const layer = document.getElementById('campaign-user-photo-layer');
+      if (layer && campaignState.photoDataUrl) {
+        if (mode === 'group') {
+          layer.style.width = '240px';
+          layer.style.left = '18%';
+          layer.style.top = '54%';
+        } else {
+          layer.style.width = '180px';
+          layer.style.left = '12%';
+          layer.style.top = '60%';
+        }
+        resetCampaignTransform();
+      }
+
       renderCampaignPoster();
     }
 
     function renderCampaignPoster() {
+      if (campaignState.mode === 'selfie') {
+        renderCampaignSelfieCanvas();
+        return;
+      }
       const overlayImg = document.getElementById('campaign-frame-overlay-img');
       const lbl = document.getElementById('camp-active-src-label');
       if (overlayImg) {
@@ -6446,9 +6522,15 @@
           const placeholder = document.getElementById('campaign-user-photo-placeholder');
           if (layer) {
             layer.src = reader.result;
-            layer.style.width = '180px';
-            layer.style.left = '12%';
-            layer.style.top = '60%';
+            if (campaignState.mode === 'group') {
+              layer.style.width = '240px';
+              layer.style.left = '18%';
+              layer.style.top = '54%';
+            } else {
+              layer.style.width = '180px';
+              layer.style.left = '12%';
+              layer.style.top = '60%';
+            }
             layer.classList.remove('hidden');
           }
           placeholder?.classList.add('hidden');
@@ -6494,6 +6576,13 @@
         return;
       }
       box.classList.remove('hidden');
+
+      if (campaignState.mode === 'group') {
+        box.className = 'absolute z-20 pointer-events-none left-[10%] top-[78.2%] w-[76%] text-center flex flex-col items-center justify-center';
+      } else {
+        box.className = 'absolute z-20 pointer-events-none left-[41.5%] top-[67.5%] w-[53%] text-left flex flex-col justify-center';
+      }
+
       if (nameEl) nameEl.textContent = document.getElementById('campaign-name-input')?.value || '';
       if (placeEl) placeEl.textContent = document.getElementById('campaign-place-input')?.value || '';
     }
@@ -6533,15 +6622,27 @@
       if (appState.settings.campaignShowTextOnFrame !== false) {
         const nameVal = document.getElementById('campaign-name-input')?.value.trim() || '';
         const placeVal = document.getElementById('campaign-place-input')?.value.trim() || '';
-        ctx.textAlign = 'left';
         ctx.shadowColor = 'rgba(0,0,0,0.85)';
         ctx.shadowBlur = 8;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 40px "Noto Sans Malayalam", sans-serif';
-        ctx.fillText(nameVal, W * 0.415, H * 0.72);
-        ctx.fillStyle = '#FDE047';
-        ctx.font = '700 32px "Noto Sans Malayalam", sans-serif';
-        ctx.fillText(placeVal, W * 0.415, H * 0.765);
+
+        if (campaignState.mode === 'group') {
+          ctx.textAlign = 'center';
+          const centerX = W * 0.48;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 42px "Noto Sans Malayalam", sans-serif';
+          ctx.fillText(nameVal, centerX, H * 0.822);
+          ctx.fillStyle = '#FDE047';
+          ctx.font = '700 32px "Noto Sans Malayalam", sans-serif';
+          ctx.fillText(placeVal, centerX, H * 0.862);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 40px "Noto Sans Malayalam", sans-serif';
+          ctx.fillText(nameVal, W * 0.415, H * 0.72);
+          ctx.fillStyle = '#FDE047';
+          ctx.font = '700 32px "Noto Sans Malayalam", sans-serif';
+          ctx.fillText(placeVal, W * 0.415, H * 0.765);
+        }
       }
 
       const link = document.createElement('a');
@@ -7323,7 +7424,9 @@
       stepProjectorSlide,
       goToProjectorSlide,
       handleSelfieUpload,
+      handleCampaignSelfieUpload,
       renderSelfieCanvas,
+      renderCampaignSelfieCanvas,
       downloadCanvas,
       renderPublicGallery,
       openLightbox,
