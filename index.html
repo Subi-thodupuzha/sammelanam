@@ -686,17 +686,17 @@
                 src="Mehfil Logo-01.webp"
                 onerror="handleMehfilHeaderLogoFallback()"
                 alt="Mehfil-e-Irfan Logo"
-                class="w-full h-full object-contain block"
+                class="w-full h-full object-contain"
               />
-              <i id="mehfil-header-fallback-icon" class="fa-solid fa-award text-xl sm:text-2xl text-royal-900 hidden"></i>
+              <i id="mehfil-header-fallback-icon" class="fa-solid fa-award text-xl text-indigo-700 hidden"></i>
             </div>
             <div>
-              <span class="font-poppins font-bold text-[10px] sm:text-xs uppercase tracking-wider text-crimson-600">Literary Fest</span>
-              <h2 class="font-malayalam font-black text-lg sm:text-xl text-royal-950 leading-tight">മെഹ്‌ഫിലെ ഇർഫാൻ 2027</h2>
+              <span class="font-poppins font-bold text-[10px] uppercase tracking-wider text-crimson-600">Arts &amp; Literary Fest</span>
+              <h2 class="font-malayalam font-black text-lg sm:text-xl text-royal-950">മെഹ്‌ഫിലെ ഇർഫാൻ 2026-27</h2>
             </div>
           </div>
           <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">
-            <i class="fa-solid fa-arrow-left mr-1"></i> ഹോം
+            <i class="fa-solid fa-house mr-1"></i> ഹോം
           </button>
         </div>
 
@@ -1380,19 +1380,19 @@
           <button onclick="openView('home')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-malayalam font-bold text-xs cursor-pointer">ഹോം</button>
         </div>
 
-        <!-- Single Photo vs Group Photo vs Selfie Selector -->
-        <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
-          <button type="button" id="camp-mode-single-btn" onclick="setCampaignMode('single')" class="py-2.5 px-2 sm:px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-[11px] sm:text-sm shadow flex items-center justify-center gap-1.5 transition cursor-pointer">
-            <i class="fa-solid fa-user"></i>
-            <span>ഞാനും പങ്കെടുക്കും <span class="hidden md:inline font-poppins text-[11px] font-semibold opacity-85">(Single)</span></span>
+        <!-- Single Photo vs Group Photo vs Selfie Selector (3 Distinct Buttons) -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" id="camp-mode-single-btn" onclick="setCampaignMode('single')" class="py-3 px-2 sm:px-3 rounded-2xl border-2 border-royal-900 bg-royal-900 text-white font-malayalam font-extrabold text-[11px] sm:text-sm shadow-md flex flex-col sm:flex-row items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-user text-sm sm:text-base text-amber-300"></i>
+            <span class="leading-tight text-center">ഞാനും പങ്കെടുക്കും</span>
           </button>
-          <button type="button" id="camp-mode-group-btn" onclick="setCampaignMode('group')" class="py-2.5 px-2 sm:px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
-            <i class="fa-solid fa-users"></i>
-            <span>ഞങ്ങളും പങ്കെടുക്കും <span class="hidden md:inline font-poppins text-[11px] font-semibold opacity-85">(Group)</span></span>
+          <button type="button" id="camp-mode-group-btn" onclick="setCampaignMode('group')" class="py-3 px-2 sm:px-3 rounded-2xl border-2 border-slate-300 bg-white hover:border-purple-400 hover:bg-purple-50 text-royal-950 font-malayalam font-extrabold text-[11px] sm:text-sm shadow-xs flex flex-col sm:flex-row items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-users text-sm sm:text-base text-crimson-600"></i>
+            <span class="leading-tight text-center">ഞങ്ങളും പങ്കെടുക്കും</span>
           </button>
-          <button type="button" id="camp-mode-selfie-btn" onclick="setCampaignMode('selfie')" class="py-2.5 px-2 sm:px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
-            <i class="fa-solid fa-camera-retro"></i>
-            <span>സെൽഫി <span class="hidden md:inline font-poppins text-[11px] font-semibold opacity-85">(Selfie)</span></span>
+          <button type="button" id="camp-mode-selfie-btn" onclick="setCampaignMode('selfie')" class="py-3 px-2 sm:px-3 rounded-2xl border-2 border-slate-300 bg-white hover:border-purple-400 hover:bg-purple-50 text-royal-950 font-malayalam font-extrabold text-[11px] sm:text-sm shadow-xs flex flex-col sm:flex-row items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-camera-retro text-sm sm:text-base text-emerald-600"></i>
+            <span class="leading-tight text-center">സെൽഫി</span>
           </button>
         </div>
 
@@ -1418,21 +1418,38 @@
             <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3">
               <div class="flex items-center justify-between">
                 <span class="font-malayalam font-extrabold text-xs text-royal-950">
-                  <i class="fa-solid fa-up-down-left-right text-royal-700 mr-1"></i> 4. ഫോട്ടോ വലിച്ചും വലുതാക്കിയും ക്രമീകരിക്കുക
+                  <i class="fa-solid fa-up-down-left-right text-royal-700 mr-1"></i> 2. ഫോട്ടോ തൊട്ട് സൂം ചെയ്തും തിരിച്ചും മറിച്ചും ക്രമീകരിക്കുക
                 </span>
-                <button type="button" onclick="resetCampaignTransform()" class="text-[11px] font-malayalam font-bold text-crimson-600 hover:underline cursor-pointer">
+                <button type="button" onclick="resetSelfieTransform()" class="text-[11px] font-malayalam font-bold text-crimson-600 hover:underline cursor-pointer">
                   Reset
                 </button>
               </div>
+              <p class="font-malayalam text-[11px] text-slate-600">
+                ഫോട്ടോയിൽ ഒരു വിരൽ കൊണ്ട് നീക്കിയും (Drag), രണ്ട് വിരലുകൾ കൊണ്ട് സൂം ചെയ്തും തിരിച്ചും (Pinch &amp; Rotate), താഴെയുള്ള ബട്ടണുകൾ ഉപയോഗിച്ച് മറിച്ചും ക്രമീകരിക്കാം.
+              </p>
               <div class="flex items-center gap-2.5">
-                <button type="button" onclick="stepCampaignZoom(-0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer">
+                <button type="button" onclick="stepSelfieZoom(-0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer" title="ചെറുതാക്കുക">
                   <i class="fa-solid fa-minus text-xs"></i>
                 </button>
-                <input id="campaign-zoom-slider" type="range" min="0.25" max="3" step="0.02" value="1" oninput="setCampaignZoom(this.value)" class="flex-1 accent-royal-900 cursor-pointer" />
-                <button type="button" onclick="stepCampaignZoom(0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer">
+                <input id="selfie-zoom-slider" type="range" min="0.25" max="3" step="0.02" value="1" oninput="setSelfieZoom(this.value)" class="flex-1 accent-royal-900 cursor-pointer" />
+                <button type="button" onclick="stepSelfieZoom(0.1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 text-royal-950 font-bold flex items-center justify-center shadow-2xs cursor-pointer" title="വലുതാക്കുക">
                   <i class="fa-solid fa-plus text-xs"></i>
                 </button>
-                <span id="campaign-zoom-label" class="font-poppins font-bold text-xs text-royal-900 w-11 text-right">100%</span>
+                <span id="selfie-zoom-label" class="font-poppins font-bold text-xs text-royal-900 w-11 text-right">100%</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                <button type="button" onclick="rotateSelfieBy(-90)" class="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-royal-950 font-malayalam font-bold text-[11px] flex items-center justify-center gap-1 shadow-2xs cursor-pointer" title="ഇടത്തോട്ട് തിരിക്കുക">
+                  <i class="fa-solid fa-rotate-left text-royal-800"></i> തിരിക്കുക
+                </button>
+                <button type="button" onclick="rotateSelfieBy(90)" class="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-royal-950 font-malayalam font-bold text-[11px] flex items-center justify-center gap-1 shadow-2xs cursor-pointer" title="വലത്തോട്ട് തിരിക്കുക">
+                  <i class="fa-solid fa-rotate-right text-royal-800"></i> തിരിക്കുക
+                </button>
+                <button type="button" onclick="flipSelfieHorizontal()" class="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-royal-950 font-malayalam font-bold text-[11px] flex items-center justify-center gap-1 shadow-2xs cursor-pointer" title="ഇടം-വലം മറിക്കുക">
+                  <i class="fa-solid fa-left-right text-emerald-700"></i> മറിക്കുക
+                </button>
+                <button type="button" onclick="flipSelfieVertical()" class="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-royal-950 font-malayalam font-bold text-[11px] flex items-center justify-center gap-1 shadow-2xs cursor-pointer" title="മേൽ-കീഴ് മറിക്കുക">
+                  <i class="fa-solid fa-up-down text-amber-700"></i> തലകീഴ്
+                </button>
               </div>
             </div>
 
@@ -6323,12 +6340,20 @@
       x: 0,
       y: 0,
       scale: 1,
+      rotate: 0,
+      flipX: 1,
+      flipY: 1,
       isDragging: false,
+      isPinching: false,
       hasMoved: false,
       startX: 0,
       startY: 0,
       startPosX: 0,
-      startPosY: 0
+      startPosY: 0,
+      pinchStartDist: 0,
+      pinchStartScale: 1,
+      pinchStartAngle: 0,
+      pinchStartRotate: 0
     };
 
     function handleSelfieUpload(e) {
@@ -6391,6 +6416,15 @@
       const stage = document.getElementById('selfie-poster-stage');
       if (!stage) return;
 
+      const getTouchMetrics = (t1, t2) => {
+        const dx = t2.clientX - t1.clientX;
+        const dy = t2.clientY - t1.clientY;
+        return {
+          dist: Math.hypot(dx, dy),
+          angle: (Math.atan2(dy, dx) * 180) / Math.PI
+        };
+      };
+
       const onDown = (clientX, clientY) => {
         selfieStageState.isDragging = true;
         selfieStageState.hasMoved = false;
@@ -6413,9 +6447,10 @@
       };
 
       const onUp = () => {
-        if (!selfieStageState.isDragging) return;
-        const wasTap = !selfieStageState.hasMoved && Boolean(selfieStageState.photoDataUrl);
+        if (!selfieStageState.isDragging && !selfieStageState.isPinching) return;
+        const wasTap = !selfieStageState.hasMoved && !selfieStageState.isPinching && Boolean(selfieStageState.photoDataUrl);
         selfieStageState.isDragging = false;
+        selfieStageState.isPinching = false;
         if (wasTap) {
           openCampaignSelfieCamera();
         }
@@ -6428,23 +6463,65 @@
       window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
       window.addEventListener('mouseup', onUp);
 
+      stage.addEventListener('wheel', (e) => {
+        if (!selfieStageState.photoDataUrl) return;
+        e.preventDefault();
+        stepSelfieZoom(e.deltaY < 0 ? 0.08 : -0.08);
+      }, { passive: false });
+
       stage.addEventListener('touchstart', (e) => {
         if (e.target.closest('button') || e.target.closest('label')) return;
-        if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
+        if (e.touches.length >= 2 && selfieStageState.photoDataUrl) {
+          selfieStageState.isDragging = false;
+          selfieStageState.isPinching = true;
+          selfieStageState.hasMoved = true;
+          const m = getTouchMetrics(e.touches[0], e.touches[1]);
+          selfieStageState.pinchStartDist = m.dist || 1;
+          selfieStageState.pinchStartScale = selfieStageState.scale;
+          selfieStageState.pinchStartAngle = m.angle;
+          selfieStageState.pinchStartRotate = selfieStageState.rotate;
+        } else if (e.touches[0]) {
+          selfieStageState.isPinching = false;
+          onDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
       }, { passive: true });
+
       stage.addEventListener('touchmove', (e) => {
-        if (selfieStageState.isDragging && selfieStageState.photoDataUrl && e.touches[0]) {
+        if (!selfieStageState.photoDataUrl) return;
+        if (e.touches.length >= 2) {
+          e.preventDefault();
+          selfieStageState.isPinching = true;
+          selfieStageState.hasMoved = true;
+          const m = getTouchMetrics(e.touches[0], e.touches[1]);
+          const nextScale = Math.max(0.25, Math.min(3, selfieStageState.pinchStartScale * (m.dist / (selfieStageState.pinchStartDist || 1))));
+          selfieStageState.scale = nextScale;
+          selfieStageState.rotate = selfieStageState.pinchStartRotate + (m.angle - selfieStageState.pinchStartAngle);
+          const slider = document.getElementById('selfie-zoom-slider');
+          const lbl = document.getElementById('selfie-zoom-label');
+          if (slider) slider.value = String(nextScale.toFixed(2));
+          if (lbl) lbl.textContent = `${Math.round(nextScale * 100)}%`;
+          applySelfiePhotoTransform();
+        } else if (selfieStageState.isDragging && !selfieStageState.isPinching && e.touches[0]) {
           e.preventDefault();
           onMove(e.touches[0].clientX, e.touches[0].clientY);
         }
       }, { passive: false });
-      stage.addEventListener('touchend', onUp);
+
+      stage.addEventListener('touchend', (e) => {
+        if (e.touches.length === 1 && selfieStageState.isPinching) {
+          selfieStageState.isPinching = false;
+          onDown(e.touches[0].clientX, e.touches[0].clientY);
+          selfieStageState.hasMoved = true;
+        } else if (e.touches.length === 0) {
+          onUp();
+        }
+      });
     }
 
     function applySelfiePhotoTransform() {
       const layer = document.getElementById('selfie-user-photo-layer');
       if (!layer) return;
-      layer.style.transform = `translate(${selfieStageState.x}px, ${selfieStageState.y}px) scale(${selfieStageState.scale})`;
+      layer.style.transform = `translate(${selfieStageState.x}px, ${selfieStageState.y}px) rotate(${selfieStageState.rotate}deg) scale(${selfieStageState.scale * selfieStageState.flipX}, ${selfieStageState.scale * selfieStageState.flipY})`;
     }
 
     function fitSelfiePhotoToSlot() {
@@ -6472,10 +6549,28 @@
       selfieStageState.x = 0;
       selfieStageState.y = 0;
       selfieStageState.scale = 1;
+      selfieStageState.rotate = 0;
+      selfieStageState.flipX = 1;
+      selfieStageState.flipY = 1;
       const slider = document.getElementById('selfie-zoom-slider');
       const lbl = document.getElementById('selfie-zoom-label');
       if (slider) slider.value = '1';
       if (lbl) lbl.textContent = '100%';
+      applySelfiePhotoTransform();
+    }
+
+    function rotateSelfieBy(deg) {
+      selfieStageState.rotate = (selfieStageState.rotate + deg) % 360;
+      applySelfiePhotoTransform();
+    }
+
+    function flipSelfieHorizontal() {
+      selfieStageState.flipX *= -1;
+      applySelfiePhotoTransform();
+    }
+
+    function flipSelfieVertical() {
+      selfieStageState.flipY *= -1;
       applySelfiePhotoTransform();
     }
 
@@ -6553,12 +6648,22 @@
 
       if (selfieStageState.photoImg) {
         const layer = document.getElementById('selfie-user-photo-layer');
-        const layerRect = layer.getBoundingClientRect();
-        const dx = (layerRect.left - stageRect.left) * ratio;
-        const dy = (layerRect.top - stageRect.top) * ratio;
-        const dw = layerRect.width * ratio;
-        const dh = layerRect.height * ratio;
-        ctx.drawImage(selfieStageState.photoImg, dx, dy, dw, dh);
+        const baseW = parseFloat(layer.style.width) || stageRect.width;
+        const baseH = parseFloat(layer.style.height) || stageRect.height;
+        const baseLeft = parseFloat(layer.style.left) || 0;
+        const baseTop = parseFloat(layer.style.top) || 0;
+
+        const centerX = (baseLeft + baseW / 2 + selfieStageState.x) * ratio;
+        const centerY = (baseTop + baseH / 2 + selfieStageState.y) * ratio;
+        const drawW = baseW * ratio;
+        const drawH = baseH * ratio;
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate((selfieStageState.rotate * Math.PI) / 180);
+        ctx.scale(selfieStageState.scale * selfieStageState.flipX, selfieStageState.scale * selfieStageState.flipY);
+        ctx.drawImage(selfieStageState.photoImg, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
       }
 
       const overlayImgEl = document.getElementById('selfie-frame-overlay-img');
@@ -6675,17 +6780,23 @@
       const posterSub = document.getElementById('campaign-poster-subpanel');
       const selfieSub = document.getElementById('campaign-selfie-subpanel');
 
-      const updateTabBtn = (id, active) => {
+      const updateTabBtn = (id, active, inactiveIconColor) => {
         const btn = document.getElementById(id);
         if (!btn) return;
+        const icon = btn.querySelector('i');
+        if (icon) {
+          icon.className = icon.className
+            .replace(/\btext-(?:amber-300|crimson-600|emerald-600)\b/g, '')
+            .trim() + ' ' + (active ? 'text-amber-300' : inactiveIconColor);
+        }
         btn.className = active
-          ? 'py-2.5 px-2 sm:px-3 rounded-xl bg-royal-900 text-white font-malayalam font-extrabold text-[11px] sm:text-sm shadow flex items-center justify-center gap-1.5 transition cursor-pointer'
-          : 'py-2.5 px-2 sm:px-3 rounded-xl bg-transparent text-slate-700 hover:bg-white/70 font-malayalam font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer';
+          ? 'py-3 px-2 sm:px-3 rounded-2xl border-2 border-royal-900 bg-royal-900 text-white font-malayalam font-extrabold text-[11px] sm:text-sm shadow-md flex flex-col sm:flex-row items-center justify-center gap-1.5 transition cursor-pointer'
+          : 'py-3 px-2 sm:px-3 rounded-2xl border-2 border-slate-300 bg-white hover:border-purple-400 hover:bg-purple-50 text-royal-950 font-malayalam font-extrabold text-[11px] sm:text-sm shadow-xs flex flex-col sm:flex-row items-center justify-center gap-1.5 transition cursor-pointer';
       };
 
-      updateTabBtn('camp-mode-single-btn', mode === 'single');
-      updateTabBtn('camp-mode-group-btn', mode === 'group');
-      updateTabBtn('camp-mode-selfie-btn', mode === 'selfie');
+      updateTabBtn('camp-mode-single-btn', mode === 'single', 'text-royal-800');
+      updateTabBtn('camp-mode-group-btn', mode === 'group', 'text-crimson-600');
+      updateTabBtn('camp-mode-selfie-btn', mode === 'selfie', 'text-emerald-600');
 
       if (mode === 'selfie') {
         posterSub?.classList.add('hidden');
@@ -7791,6 +7902,9 @@
       handleSelfieFrameLoaded,
       handleSelfieFrameFallback,
       resetSelfieTransform,
+      rotateSelfieBy,
+      flipSelfieHorizontal,
+      flipSelfieVertical,
       stepSelfieZoom,
       setSelfieZoom,
       downloadCampaignSelfiePoster,
