@@ -362,6 +362,12 @@
       }
     }
 
+    @media all and (display-mode: standalone), all and (display-mode: fullscreen), all and (display-mode: minimal-ui) {
+      #install-app-btn {
+        display: none !important;
+      }
+    }
+
     /* Live Stage Projector Screen Animations */
     @keyframes projectorSlideEnter {
       0% {
@@ -555,7 +561,7 @@
           </div>
         </div>
 
-        <button onclick="triggerInstallPrompt()" class="bg-white hover:bg-amber-50 text-slate-900 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl shadow-xl border-2 border-emerald-400 flex flex-col items-center justify-center min-w-[70px] sm:min-w-[78px] transition active:scale-95 cursor-pointer">
+        <button id="install-app-btn" onclick="triggerInstallPrompt()" class="bg-white hover:bg-amber-50 text-slate-900 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl shadow-xl border-2 border-emerald-400 flex flex-col items-center justify-center min-w-[70px] sm:min-w-[78px] transition active:scale-95 cursor-pointer">
           <i class="fa-solid fa-mobile-screen-button text-emerald-600 text-base sm:text-xl"></i>
           <span class="font-poppins font-extrabold text-[10px] text-emerald-700 leading-tight mt-0.5">INSTALL</span>
           <span class="font-malayalam font-bold text-[10px] text-slate-700 leading-tight">ആപ്പ്</span>
@@ -2864,7 +2870,7 @@
         const left = (i * 29 + 7) % 100;
         const top = (i * 43 + 11) % 100;
         const size = (i % 3) + 2;
-        const delay = ((i % 7) * 0.5).toFixed(1);
+        const delay = (i % 5) * 0.7;
         html += `<span class="star-particle" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-delay:${delay}s;"></span>`;
       }
       container.innerHTML = html;
@@ -2873,34 +2879,66 @@
     function startCountdown() {
       const update = () => {
         const targetStr = appState.settings.countdownTarget || '2027-04-16T09:00';
-        const targetMs = new Date(targetStr).getTime();
-        const diff = Math.max(0, targetMs - Date.now());
+        const target = new Date(targetStr).getTime();
+        const now = Date.now();
+        const diff = Math.max(0, target - now);
+
         const days = Math.floor(diff / (1000 * 60 * 60 * 24));
         const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
         const mins = Math.floor((diff / (1000 * 60)) % 60);
         const secs = Math.floor((diff / 1000) % 60);
 
-        const dEl = document.getElementById('cd-days');
-        const hEl = document.getElementById('cd-hours');
-        const mEl = document.getElementById('cd-mins');
-        const sEl = document.getElementById('cd-secs');
-        if (dEl) dEl.textContent = String(days).padStart(3, '0');
-        if (hEl) hEl.textContent = String(hours).padStart(2, '0');
-        if (mEl) mEl.textContent = String(mins).padStart(2, '0');
-        if (sEl) sEl.textContent = String(secs).padStart(2, '0');
+        const setPad = (id, val, pad = 2) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = String(val).padStart(pad, '0');
+        };
+        setPad('cd-days', days, 3);
+        setPad('cd-hours', hours, 2);
+        setPad('cd-mins', mins, 2);
+        setPad('cd-secs', secs, 2);
       };
       update();
       setInterval(update, 1000);
     }
 
+    function updateInstallButtonVisibility() {
+      const btn = document.getElementById('install-app-btn');
+      if (!btn) return;
+      const isStandalone =
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+        (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) ||
+        window.navigator.standalone === true ||
+        document.referrer.startsWith('android-app://');
+      if (isStandalone) {
+        btn.classList.add('hidden');
+        btn.style.display = 'none';
+      } else {
+        btn.classList.remove('hidden');
+        btn.style.display = '';
+      }
+    }
+
+    updateInstallButtonVisibility();
+    window.addEventListener('DOMContentLoaded', updateInstallButtonVisibility);
+    if (window.matchMedia) {
+      window.matchMedia('(display-mode: standalone)').addEventListener('change', updateInstallButtonVisibility);
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+      updateInstallButtonVisibility();
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       closeInstallGuideModal();
+      const btn = document.getElementById('install-app-btn');
+      if (btn) {
+        btn.classList.add('hidden');
+        btn.style.display = 'none';
+      }
       showToast('ആപ്പ് ഫോണിലേക്ക് വിജയകരമായി ഇൻസ്റ്റാൾ ചെയ്തു!');
     });
 
